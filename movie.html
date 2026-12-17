@@ -311,6 +311,7 @@
 <div class="form-container fade-up" id="movieFormContainer">
 
   <div id="mpStep1">
+      <p id="emailNotice" role="status" style="font-size:13px;line-height:1.5;margin:0 0 14px;opacity:.85"></p>
     <div class="form-card">
       <div class="form-card-title">Your Details</div>
       <div class="form-card-sub">Please enter your information to proceed</div>
@@ -530,10 +531,10 @@
     collection,
     addDoc,
     onSnapshot,
-    serverTimestamp,
-    query,
-    orderBy
+    serverTimestamp
   } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+  import { getAuth, onAuthStateChanged }
+    from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
 
   const firebaseConfig = {
     apiKey:              "AIzaSyDcShIu9jboeypiOtTczFNh4PS7BD2NTSw",
@@ -545,8 +546,64 @@
     measurementId:       "G-GNNYBNTQFC"
   };
 
-  const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+  // Main website project. It must be the DEFAULT app (no name), exactly as in
+  // index.html, so this page finds the login already saved by the main site.
+  const mainApp = initializeApp({
+    apiKey:      "AIzaSyDXi-_b6QwjAbC9b7DPw37u6LefeMaTwl0",
+    authDomain:  "nitstelugu.firebaseapp.com",
+    projectId:   "nitstelugu",
+    appId:       "1:480146246426:web:f779fd4a7ea4de12073aa3"
+  });
+  const studentAuth = getAuth(mainApp);
+
+  // Booking project (second, named app).
+  const app = initializeApp(firebaseConfig, "movie");
   const db  = getFirestore(app);
+
+  // Paste your Apps Script Web App URL (ends in /exec) here.
+  const EMAIL_API_URL = "https://script.google.com/macros/s/AKfycbyL2LZboWrfO9C-qCyuXLDgSFPH3ElO251sDDfqRU-iHJ_UTD2iXbY5Zo0Qgx8HFNGO/exec";
+  const PENDING_KEY = "movieEmailRegistrations";
+
+  const readPending = () => { try { return JSON.parse(localStorage.getItem(PENDING_KEY)) || []; } catch (e) { return []; } };
+  const writePending = list => { try { localStorage.setItem(PENDING_KEY, JSON.stringify(list)); } catch (e) {} };
+
+  const toHex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+
+  // Links saved bookings to the signed-in student. Anything that fails is
+  // kept in this browser and retried the next time the page is opened.
+  async function registerPending() {
+    const user = studentAuth.currentUser;
+    if (!user || !EMAIL_API_URL.startsWith("https://")) return;
+    for (const item of readPending().filter(p => p.uid === user.uid)) {
+      try {
+        const res = await fetch(EMAIL_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "register", idToken: await user.getIdToken(),
+            bookingDocId: item.id, claim: item.claim
+          })
+        });
+        const out = await res.json();
+        if (out.ok) writePending(readPending().filter(p => p.id !== item.id));
+        else console.warn("Email registration:", out.error);
+      } catch (e) {
+        console.warn("Email registration will be retried:", e.message);
+      }
+    }
+  }
+
+  onAuthStateChanged(studentAuth, user => {
+    const note = document.getElementById("emailNotice");
+    if (note) {
+      note.textContent = user && user.email
+        ? "📧 Confirmation will be emailed to " + user.email + " after your payment is verified."
+        : user
+          ? "Your account has no email address, so no confirmation email will be sent. You can still book."
+          : "You are not logged in, so no confirmation email will be sent. You can still book, or log in on the main site first.";
+    }
+    registerPending();
+  });
   console.log("✅ Firebase ready | project:", firebaseConfig.projectId);
 
   window.saveToFirestore = async function(data) {
@@ -567,9 +624,26 @@
       timestamp: data.timestamp || "",
       createdAt: serverTimestamp()
     };
+
+    // Wait (max 5s) for the saved login to load. No new login is ever requested.
+    await Promise.race([studentAuth.authStateReady(), new Promise(r => setTimeout(r, 5000))]);
+    const user = studentAuth.currentUser;
+    payload.studentSignedIn = !!user;
+    let claim = "";
+    if (user) {
+      claim = toHex(crypto.getRandomValues(new Uint8Array(32)));
+      payload.claimHash = toHex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(claim)));
+    }
+    const linkStudent = id => {
+      if (!user) return;
+      writePending([...readPending(), { id, claim, uid: user.uid }]);
+      registerPending();          // not awaited: the success screen is not delayed
+    };
+
     try {
       const docRef = await addDoc(collection(db, "movieBookings"), payload);
       localStorage.setItem("movieBookingId", payload.bookingId);
+      linkStudent(docRef.id);
       return { id: docRef.id, screenshotType: payload.screenshotType };
     } catch (err) {
       console.error("❌ Firestore addDoc FAILED:", err.code, err.message);
@@ -579,6 +653,7 @@
           const retry = { ...payload, screenshotUrl: "", screenshotType: "missing" };
           const docRef = await addDoc(collection(db, "movieBookings"), retry);
           localStorage.setItem("movieBookingId", retry.bookingId);
+          linkStudent(docRef.id);
           console.warn("⚠️ Saved booking without screenshot after initial failure.");
           return { id: docRef.id, screenshotType: "missing" };
         } catch (err2) {
@@ -588,18 +663,6 @@
       return null;
     }
   };
-
-  try {
-    const q = query(collection(db, "movieBookings"), orderBy("createdAt", "desc"));
-    onSnapshot(q, (snapshot) => {
-      const bookings = [];
-      snapshot.forEach(d => bookings.push({ id: d.id, ...d.data() }));
-    }, (err) => {
-      console.error("❌ onSnapshot error:", err.code, err.message);
-    });
-  } catch (err) {
-    console.error("❌ Failed to attach listener:", err.message);
-  }
 
   window._firestoreIsReady = true;
   if (typeof window._firestoreReadyResolve === "function") {
