@@ -965,9 +965,8 @@ a.tel{color:inherit;text-decoration:none;white-space:nowrap}
 .export-list span{display:flex;flex-direction:column}
 .export-list small{font-size:12px;color:var(--text-secondary)}
 
-.year-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.chip{padding:6px 14px;border-radius:999px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-primary);font-family:var(--font-body);font-size:13px;font-weight:500;cursor:pointer}
-.chip.active{background:var(--primary);border-color:var(--primary);color:#FFFFFF}
+.report-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.year-filter{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary);font-weight:500}
 .report-note{margin-bottom:14px;padding:10px 14px;border-radius:8px;background:var(--warning-soft);color:#8A4B00;font-size:13px;font-weight:500}
 
 .settings{max-width:720px}
@@ -985,6 +984,21 @@ a.tel{color:inherit;text-decoration:none;white-space:nowrap}
 .switch input:checked+i{background:var(--success)}
 .switch input:checked+i::after{transform:translateX(18px)}
 .switch input:focus-visible+i{outline:2px solid var(--primary);outline-offset:2px}
+
+/* Top bar heading, plain icon buttons, search beside titles */
+.top-title{min-width:0}
+.top-title h1{font-size:19px;font-weight:500;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-title p{font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-left{flex:1}
+.topbar-right .live-pill{background:transparent;padding:0 4px}
+.topbar-right .hdr-btn,.topbar-right .hdr-btn.primary{background:transparent;border-color:transparent;color:var(--text-primary)}
+.topbar-right .hdr-btn:hover,.topbar-right .hdr-btn.primary:hover{background:var(--primary-soft);border-color:transparent}
+.ico-btn{border-color:transparent;background:transparent}
+.panel-title-wrap{flex-wrap:wrap;min-width:0}
+.panel-title-wrap .xsearch{height:34px;width:34px;border-color:transparent;background:transparent;flex-shrink:0}
+.panel-title-wrap .xsearch.open{width:300px;border-color:var(--border);background:var(--bg-card)}
+.panel-title-wrap .xsearch-btn,.panel-title-wrap .xsearch-close{flex-basis:32px;height:32px}
+@media(max-width:600px){.top-title p{display:none}.top-title h1{font-size:16px}.live-pill{display:none}.topbar-right{gap:2px}}
 
 /* Print Stylesheet */
 @media print{
@@ -1163,6 +1177,10 @@ a.tel{color:inherit;text-decoration:none;white-space:nowrap}
               <line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>
             </svg>
           </button>
+          <div class="top-title">
+            <h1 id="page-heading">Overview</h1>
+            <p id="page-subheading">Live summary of bookings, payment verification, and seat allocations.</p>
+          </div>
         </div>
 
         <div class="topbar-right">
@@ -1208,14 +1226,6 @@ a.tel{color:inherit;text-decoration:none;white-space:nowrap}
       <main class="workspace">
         <!-- 1. DASHBOARD OVERVIEW -->
         <section class="page-view active" id="view-dashboard">
-          <div class="page-top">
-            <div>
-              <div class="page-kicker">ADMIN DASHBOARD</div>
-              <h1 class="page-title dashboard-title">Overview</h1>
-              <p class="page-sub">Live summary of bookings, payment verification, and seat allocations.</p>
-            </div>
-          </div>
-
           <div class="kpi-grid kpi-3">
             <div class="kpi-card">
               <div class="kpi-icon indigo">
@@ -1363,43 +1373,16 @@ a.tel{color:inherit;text-decoration:none;white-space:nowrap}
 
         <!-- 2. BOOKINGS PAGE -->
         <section class="page-view" id="view-bookings">
-          <div class="page-top">
-            <div>
-              <div class="page-kicker">BOOKINGS MANAGEMENT</div>
-              <h1 class="page-title">All Bookings</h1>
-              <p class="page-sub">Search, filter, verify, or export ticket bookings.</p>
-            </div>
-          </div>
           <div id="bookings-page-table-host"></div>
         </section>
 
         <!-- 3. SEAT MAPPING PAGE -->
         <section class="page-view" id="view-seats">
-          <div class="page-top">
-            <div>
-              <div class="page-kicker">AUDITORIUM LAYOUT</div>
-              <h1 class="page-title">Seat Mapping</h1>
-              <p class="page-sub">184-seat layout synced with verified bookings and year-wise priority allocation.</p>
-            </div>
-          </div>
           <div id="seat-page-host"></div>
         </section>
 
         <!-- 4. PAYMENTS PAGE -->
         <section class="page-view" id="view-payments">
-          <div class="page-top">
-            <div>
-              <div class="page-kicker">PAYMENT RECONCILIATION</div>
-              <h1 class="page-title">Payments</h1>
-              <p class="page-sub">Track received payments, UTR references, and verification status.</p>
-            </div>
-            <div class="ico-actions">
-          <button class="ico-btn" onclick="printData('payments')" title="Print" aria-label="Print"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg></button>
-          <button class="ico-btn" onclick="exportPDF('payments')" title="Download PDF" aria-label="Download PDF"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg><span>PDF</span></button>
-          <button class="ico-btn" onclick="exportCSV('payments')" title="Download CSV" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM11 19H5v-4h6v4zm0-6H5V9h6v4zm8 6h-6v-4h6v4zm0-6h-6V9h6v4z"/></svg><span>CSV</span></button>
-        </div>
-          </div>
-
           <div class="kpi-grid kpi-1">
             <div class="kpi-card">
               <div class="kpi-icon green">
@@ -1418,7 +1401,17 @@ a.tel{color:inherit;text-decoration:none;white-space:nowrap}
               <div class="panel-title-wrap">
                 <span class="panel-title">Payment Transactions</span>
                 <span class="count-chip" id="pay-badge">0 records</span>
+                <div class="xsearch pay-search">
+          <button type="button" class="xsearch-btn" onclick="openSearch(this)" title="Search" aria-label="Search"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
+          <input class="tbl-search-in" type="search" id="pay-q" placeholder="Search name, booking ID or UTR" oninput="renderPaymentsView()">
+          <button type="button" class="xsearch-close" onclick="closeSearch(this)" aria-label="Clear search">&times;</button>
+        </div>
               </div>
+              <div class="ico-actions">
+          <button class="ico-btn" onclick="printData('paylist')" title="Print" aria-label="Print"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg></button>
+          <button class="ico-btn" onclick="exportPDF('paylist')" title="Download PDF" aria-label="Download PDF"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg><span>PDF</span></button>
+          <button class="ico-btn" onclick="exportCSV('paylist')" title="Download CSV" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM11 19H5v-4h6v4zm0-6H5V9h6v4zm8 6h-6v-4h6v4zm0-6h-6V9h6v4z"/></svg><span>CSV</span></button>
+        </div>
             </div>
             <div class="table-wrap">
               <table>
@@ -1442,14 +1435,6 @@ a.tel{color:inherit;text-decoration:none;white-space:nowrap}
 
         <!-- EMAIL MANAGEMENT -->
         <section class="page-view" id="view-email">
-          <div class="page-top">
-            <div>
-              <div class="page-kicker">CONFIRMATION EMAILS</div>
-              <h1 class="page-title">Email Management</h1>
-              <p class="page-sub">Calculated live from booking records. "Not sent" includes failed and pending.</p>
-            </div>
-          </div>
-
           <div class="kpi-grid em-kpis">
             <div class="kpi-card"><div><div class="kpi-val" id="em-verified">0</div><div class="kpi-lbl">Verified bookings</div></div></div>
             <div class="kpi-card"><div><div class="kpi-val" id="em-eligible">0</div><div class="kpi-lbl">Eligible booked people</div></div></div>
@@ -1464,6 +1449,11 @@ a.tel{color:inherit;text-decoration:none;white-space:nowrap}
               <div class="panel-title-wrap">
                 <span class="panel-title" id="em-title">Emails Sent</span>
                 <span class="count-chip" id="em-count">0 records</span>
+                <div class="xsearch em-search">
+          <button type="button" class="xsearch-btn" onclick="openSearch(this)" title="Search" aria-label="Search"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
+          <input class="tbl-search-in" type="search" id="em-q" placeholder="Search name, booking ID or email">
+          <button type="button" class="xsearch-close" onclick="closeSearch(this)" aria-label="Clear search">&times;</button>
+        </div>
               </div>
               <div class="toolbar-actions">
               <div class="toolbar-actions" id="em-tabs">
@@ -1479,13 +1469,6 @@ a.tel{color:inherit;text-decoration:none;white-space:nowrap}
         </div>
               </div>
             </div>
-            <div class="em-filters">
-              <div class="xsearch em-search">
-          <button type="button" class="xsearch-btn" onclick="openSearch(this)" title="Search" aria-label="Search"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
-          <input class="tbl-search-in" type="search" id="em-q" placeholder="Search name, booking ID or email">
-          <button type="button" class="xsearch-close" onclick="closeSearch(this)" aria-label="Clear search">&times;</button>
-        </div>
-            </div>
             <div class="table-wrap"><table>
               <thead id="em-head"></thead>
               <tbody id="em-body"></tbody>
@@ -1495,33 +1478,28 @@ a.tel{color:inherit;text-decoration:none;white-space:nowrap}
 
         <!-- 6. REPORTS PAGE -->
         <section class="page-view" id="view-reports">
-          <div class="page-top">
-            <div>
-              <div class="page-kicker">REPORTS &amp; EXPORTS</div>
-              <h1 class="page-title" id="report-heading">Booking Report</h1>
-              <p class="page-sub" id="report-sub">Filter by year, then print or download.</p>
-            </div>
-            <div class="ico-actions">
-          <button class="ico-btn" onclick="printData('report')" title="Print" aria-label="Print"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg></button>
-          <button class="ico-btn" onclick="exportPDF('report')" title="Download PDF" aria-label="Download PDF"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg><span>PDF</span></button>
-          <button class="ico-btn" onclick="exportCSV('report')" title="Download CSV" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM11 19H5v-4h6v4zm0-6H5V9h6v4zm8 6h-6v-4h6v4zm0-6h-6V9h6v4z"/></svg><span>CSV</span></button>
-        </div>
-          </div>
-
           <div class="report-note" id="report-note" hidden></div>
-          <div class="year-chips" id="report-years" role="group" aria-label="Filter by year">
-            <button class="chip active" data-year="all">All Years</button>
-            <button class="chip" data-year="1">1st Year</button>
-            <button class="chip" data-year="2">2nd Year</button>
-            <button class="chip" data-year="3">3rd Year</button>
-            <button class="chip" data-year="4">4th Year</button>
-          </div>
-
           <div class="panel">
             <div class="panel-top">
               <div class="panel-title-wrap">
                 <span class="panel-title" id="report-table-title">Report Preview</span>
                 <span class="count-chip" id="report-count-badge">0 records</span>
+              </div>
+              <div class="report-tools">
+                <label class="year-filter">Year
+                  <select class="sel-filter" id="report-year">
+                    <option value="all">All Years</option>
+                    <option value="1">1st Year</option>
+                    <option value="2">2nd Year</option>
+                    <option value="3">3rd Year</option>
+                    <option value="4">4th Year</option>
+                  </select>
+                </label>
+                <div class="ico-actions">
+          <button class="ico-btn" onclick="printData('report')" title="Print" aria-label="Print"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg></button>
+          <button class="ico-btn" onclick="exportPDF('report')" title="Download PDF" aria-label="Download PDF"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg><span>PDF</span></button>
+          <button class="ico-btn" onclick="exportCSV('report')" title="Download CSV" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM11 19H5v-4h6v4zm0-6H5V9h6v4zm8 6h-6v-4h6v4zm0-6h-6V9h6v4z"/></svg><span>CSV</span></button>
+        </div>
               </div>
             </div>
             <div class="table-wrap" id="report-table-wrap"></div>
@@ -1530,14 +1508,6 @@ a.tel{color:inherit;text-decoration:none;white-space:nowrap}
 
         <!-- 7. SETTINGS PAGE -->
         <section class="page-view" id="view-settings">
-          <div class="page-top">
-            <div>
-              <div class="page-kicker">SYSTEM CONFIGURATION</div>
-              <h1 class="page-title">Settings</h1>
-              <p class="page-sub">Admin profile, live sync status, and seat allocation settings.</p>
-            </div>
-          </div>
-
           <div class="settings">
             <h2 class="set-h">Account</h2>
             <div class="set-group">
@@ -1580,6 +1550,11 @@ a.tel{color:inherit;text-decoration:none;white-space:nowrap}
       <div class="panel-title-wrap">
         <span class="panel-title">Bookings</span>
         <span class="count-chip rec-badge">Loading…</span>
+        <div class="xsearch bk-search">
+          <button type="button" class="xsearch-btn" onclick="openSearch(this)" title="Search" aria-label="Search"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
+          <input class="tbl-search-in" type="search" placeholder="Search name, mobile, UTR, booking ID" oninput="applySearch()">
+          <button type="button" class="xsearch-close" onclick="closeSearch(this)" aria-label="Clear search">&times;</button>
+        </div>
       </div>
       <div class="ico-actions">
           <button class="ico-btn" onclick="printData('list')" title="Print" aria-label="Print"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg></button>
@@ -1589,12 +1564,6 @@ a.tel{color:inherit;text-decoration:none;white-space:nowrap}
     </div>
 
     <div class="filter-bar">
-      <div class="xsearch bk-search">
-          <button type="button" class="xsearch-btn" onclick="openSearch(this)" title="Search" aria-label="Search"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
-          <input class="tbl-search-in" type="search" placeholder="Search name, mobile, UTR, booking ID" oninput="applySearch()">
-          <button type="button" class="xsearch-close" onclick="closeSearch(this)" aria-label="Clear search">&times;</button>
-        </div>
-
       <select class="sel-filter f-year" onchange="setFilterSelect('year', this.value)">
         <option value="all">Year: All</option>
         <option value="1st Year">1st Year</option>
@@ -2366,7 +2335,22 @@ a.tel{color:inherit;text-decoration:none;white-space:nowrap}
     parent.classList.toggle('open');
   };
 
+  const HEADINGS = {
+    'dashboard': ['Overview', 'Live summary of bookings, payment verification, and seat allocations.'],
+    'bookings': ['All Bookings', 'Search, filter, verify, or export ticket bookings.'],
+    'seats': ['Seat Mapping', '184-seat layout synced with verified bookings and year-wise priority allocation.'],
+    'payments': ['Payments', 'Received payments, UTR references, and verification status.'],
+    'email': ['Email Management', '"Not sent" includes failed and pending.'],
+    'report-bookings': ['Booking Report', 'Filter by year, then print or download.'],
+    'report-payments': ['Payment Report', 'Filter by year, then print or download.'],
+    'report-seats': ['Seat Allocation Report', 'Filter by year, then print or download.'],
+    'settings': ['Settings', 'Account, notifications, and seat allocation.']
+  };
+
   window.navigateTo = function(route) {
+    const [heading, sub] = HEADINGS[route] || HEADINGS.dashboard;
+    document.getElementById('page-heading').textContent = heading;
+    document.getElementById('page-subheading').textContent = sub;
     closeMobileDrawer();
     document.getElementById('notif-pop').classList.remove('open');
 
@@ -2777,19 +2761,27 @@ a.tel{color:inherit;text-decoration:none;white-space:nowrap}
     }
   };
 
+  function paymentRows() {
+    const q = document.getElementById('pay-q').value.trim().toLowerCase();
+    return (window._allDocs || []).filter(d => !q || [d.name, d.bookingId || d.id, d.utr || d.txnId]
+      .some(v => String(v || '').toLowerCase().includes(q)));
+  }
+  window.renderPaymentsView = renderPaymentsView;
+
   function renderPaymentsView() {
     const docs = window._allDocs || [];
     const amtOf = d => Number(d.amount) || 300;
     const recSum = docs.filter(d => (d.status || '').toLowerCase() === 'verified').reduce((s, d) => s + amtOf(d), 0);
     document.getElementById('pay-received').textContent = '₹' + recSum.toLocaleString('en-IN');
-    document.getElementById('pay-badge').textContent = `${docs.length} records`;
+    const rows = paymentRows();
+    document.getElementById('pay-badge').textContent = `${rows.length} records`;
 
     const tb = document.getElementById('payments-tbody');
-    if (!docs.length) {
+    if (!rows.length) {
       tb.innerHTML = `<tr><td class="empty-td" colspan="8">No payment records found.</td></tr>`;
       return;
     }
-    tb.innerHTML = docs.map((d, i) => {
+    tb.innerHTML = rows.map((d, i) => {
       const exp = amtOf(d);
       const isVer = (d.status || '').toLowerCase() === 'verified';
       const rec = isVer ? exp : 0;
@@ -2832,12 +2824,13 @@ a.tel{color:inherit;text-decoration:none;white-space:nowrap}
         ])
       };
     }
-    if (kind === 'payments') {
+    if (kind === 'payments' || kind === 'paylist') {
+      const source = kind === 'paylist' ? paymentRows() : newest.filter(d => inYear(d.year));
       return {
         file: 'payment_report',
         title: 'Payment Report' + suffix,
         headers: ['#', 'Name', 'Year', 'Booking ID', 'UTR / Transaction ID', 'Received', 'Status', 'Timestamp'],
-        rows: newest.filter(d => inYear(d.year)).map((d, i) => [
+        rows: source.map((d, i) => [
           String(i + 1), d.name || '—', d.year || '—', d.bookingId || d.id || '—', d.utr || d.txnId || '—',
           `₹${(d.status || '').toLowerCase() === 'verified' ? Number(d.amount) || 300 : 0}`,
           d.status || 'Pending', docTimeFull(d)
@@ -2859,7 +2852,6 @@ a.tel{color:inherit;text-decoration:none;white-space:nowrap}
 
   function renderReportPreview() {
     const ds = getDataset(activeReportKind);
-    document.getElementById('report-heading').textContent = ds.title;
     document.getElementById('report-table-title').textContent = ds.title;
     document.getElementById('report-count-badge').textContent = `${ds.rows.length} records`;
     const note = document.getElementById('report-note');
@@ -2878,11 +2870,8 @@ a.tel{color:inherit;text-decoration:none;white-space:nowrap}
     if (activeReportKind === 'seats' && document.getElementById('view-reports').classList.contains('active')) renderReportPreview();
   };
 
-  document.getElementById('report-years').addEventListener('click', e => {
-    const chip = e.target.closest('[data-year]');
-    if (!chip) return;
-    reportYear = chip.dataset.year;
-    document.querySelectorAll('#report-years .chip').forEach(c => c.classList.toggle('active', c === chip));
+  document.getElementById('report-year').addEventListener('change', e => {
+    reportYear = e.target.value;
     renderReportPreview();
   });
 
