@@ -14,13 +14,9 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-  <!-- Lightweight client-side QR Code library for instant, lag-free generation -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 
   <style>
-    /* ==========================================================================
-        SYSTEM ARCHITECTURE & RESET (Premium Minimal Light Aesthetic)
-        ========================================================================== */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
@@ -28,12 +24,10 @@
       --secondary: #0EA5E9;
       --dark: #0F172A;
       --surface: #FFFFFF;
-      --surface-card: #F8FAFC;
       --ui-border: #E2E8F0;
       --text: #1E293B;
       --muted: #64748B;
       --bms-red: #FF3366;
-      --bms-red-glow: rgba(255, 51, 102, 0.15);
       --bg: #F1F5F9;
 
       --font-heading: 'Poppins', sans-serif;
@@ -55,18 +49,16 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Micro-Animations */
     @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes pulseGlow { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
-    @keyframes popIn { 0% { transform: scale(0.95); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes popIn { 0% { transform: scale(0.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
     @keyframes drawTick { to { stroke-dashoffset: 0; } }
     @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    @keyframes barShimmer { 0% { background-position: 0 0; } 100% { background-position: 28px 0; } }
 
     .fade-up { animation: fadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
-    /* ==========================================================================
-        CINEMATIC COMPACT HEADER (Optimized Spacing)
-        ========================================================================== */
+    /* Header */
     .movie-page-hero { padding: 1rem 1rem 0.5rem; text-align: center; }
     .movie-badge {
       display: inline-flex; align-items: center; gap: 0.3rem;
@@ -92,10 +84,8 @@
       .hero-title { font-size: 1.5rem; }
     }
 
-    /* ==========================================================================
-        COMPACT STEP STEWARD COMPONENT (Optimized Spacing)
-        ========================================================================== */
-    .step-indicator { display: flex; align-items: center; justify-content: center; gap: 0; margin: 0.5rem auto 0.75rem; max-width: 280px; padding: 0; }
+    /* Step Indicator */
+    .step-indicator { display: flex; align-items: center; justify-content: center; gap: 0; margin: 0.5rem auto 0.75rem; max-width: 280px; }
     .step-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
     .step-dot {
       width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
@@ -108,9 +98,42 @@
     .step-line.done { background: var(--primary); }
     .step-label { font-size: 0.6rem; font-weight: 600; color: var(--muted); text-align: center; margin-top: 0.2rem; white-space: nowrap; }
 
-    /* ==========================================================================
-        PREMIUM FORM & CARD INTERFACE
-        ========================================================================== */
+    /* Email Detection Notice (Spinner -> Checkmark) */
+    .email-notice {
+      display: flex; align-items: flex-start; gap: 0.55rem;
+      background: #FFFFFF; border: 1px solid var(--ui-border); border-radius: var(--radius-md);
+      padding: 0.55rem 0.75rem; margin: 0 0 0.75rem;
+      font-size: 0.75rem; line-height: 1.4; color: var(--muted);
+      transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    }
+    .email-notice.is-ready { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+    .email-notice.is-info { background: #F8FAFC; border-color: var(--ui-border); color: var(--muted); }
+    .email-notice-icon {
+      width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .mini-spinner {
+      width: 15px; height: 15px; border-radius: 50%;
+      border: 2px solid #CBD5E1; border-top-color: var(--secondary);
+      animation: spin 0.75s linear infinite; display: block;
+    }
+    .status-check-circle {
+      width: 18px; height: 18px; border-radius: 50%; background: var(--primary);
+      display: inline-flex; align-items: center; justify-content: center;
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      flex-shrink: 0;
+    }
+    .status-check-circle svg { width: 11px; height: 11px; stroke: #FFFFFF; }
+    .status-info-circle {
+      width: 18px; height: 18px; border-radius: 50%; background: #E2E8F0; color: #475569;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-size: 0.68rem; font-weight: 800;
+      animation: popIn 0.25s ease both; flex-shrink: 0;
+    }
+    .email-notice-text { flex: 1; min-width: 0; word-break: break-word; }
+    .email-notice-text strong { color: #047857; font-weight: 600; }
+
+    /* Form & Card */
     .form-container { max-width: 400px; margin: 0 auto; padding: 0 1.25rem 1.5rem; width: 100%; }
     .form-card {
       background: var(--surface); border: 1px solid var(--ui-border); border-radius: var(--radius-lg); padding: 1rem;
@@ -129,7 +152,10 @@
     .form-input:focus { border-color: var(--secondary); box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12); background: #FFFFFF; }
     .form-input.error { border-color: var(--bms-red); box-shadow: 0 0 0 3px rgba(255, 51, 102, 0.1); }
 
-    select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748B'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 0.9rem; padding-right: 2rem; }
+    select.form-input {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748B'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 0.9rem; padding-right: 2rem;
+    }
 
     .error-msg { font-size: 0.7rem; color: var(--bms-red); margin-top: 0.2rem; font-weight: 500; display: none; }
     .error-msg.show { display: block; }
@@ -144,19 +170,17 @@
     .checkbox-row label { font-size: 0.75rem; color: var(--muted); line-height: 1.35; cursor: pointer; }
     .checkbox-row label span { color: var(--bms-red); font-weight: 500; }
 
-    /* Interactive Buttons */
-    .btn-primary, .submit-btn, .confirm-btn, .download-btn {
+    /* Buttons */
+    .submit-btn, .confirm-btn, .download-btn {
       width: 100%; padding: 0.65rem; color: #FFF; border: none; border-radius: var(--radius-md);
       font-family: var(--font-display); font-size: 0.85rem; font-weight: 700; cursor: pointer;
       transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; gap: 0.3rem;
     }
-    .btn-primary { background: #FFFFFF; border: 1px solid var(--ui-border); color: var(--text); }
-    .btn-primary:hover:not(:disabled) { border-color: var(--secondary); background: #F0F9FF; }
-    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .submit-btn:disabled, .confirm-btn:disabled, .download-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .submit-btn { background: var(--primary); margin-top: 0.75rem; }
+    .submit-btn:hover:not(:disabled) { background: #059669; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2); }
 
-    /* ==========================================================================
-        COMPACT PAYMENT SECTION
-        ========================================================================== */
+    /* Payment Section */
     .qr-section { text-align: center; margin-bottom: 0.75rem; }
     .qr-label { font-family: var(--font-display); font-size: 0.65rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.3rem; }
     .qr-box { display: inline-block; background: #FFF; border-radius: var(--radius-md); padding: 5px; border: 1px solid var(--ui-border); box-shadow: 0 4px 12px rgba(15,23,42,0.03); }
@@ -168,24 +192,63 @@
 
     .upload-zone {
       border: 1.5px dashed #CBD5E1; border-radius: var(--radius-md);
-      padding: 0.55rem; text-align: center; cursor: pointer;
+      padding: 0.6rem; text-align: center; cursor: pointer;
       transition: all 0.2s ease; background: #F8FAFC;
       margin-bottom: 0.2rem; position: relative; display: flex; align-items: center; justify-content: center; gap: 0.4rem;
     }
     .upload-zone:hover, .upload-zone.dragover { border-color: var(--secondary); background: #F0F9FF; }
-    .upload-zone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .upload-zone input[type=file] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
     .upload-icon { color: var(--secondary); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .upload-icon svg { width: 15px; height: 15px; }
     .upload-text { font-family: var(--font-display); font-size: 0.75rem; font-weight: 500; color: var(--text); }
     .upload-text span { color: var(--secondary); font-weight: 600; }
     .upload-hint { font-size: 0.62rem; color: var(--muted); margin-top: 0.1rem; text-align: center; }
 
-    .upload-preview { margin-top: 0.35rem; display: none; align-items: center; gap: 0.35rem; background: #F1F5F9; padding: 0.3rem 0.45rem; border-radius: 6px; border: 1px solid var(--ui-border); }
-    .upload-preview img { width: 22px; height: 22px; border-radius: 4px; object-fit: cover; }
-    .upload-preview .file-name { font-size: 0.7rem; color: var(--primary); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-    .submit-btn { background: var(--primary); color: #FFFFFF; font-weight: 700; margin-top: 0.75rem; }
-    .submit-btn:hover:not(:disabled) { background: #059669; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2); }
+    /* Single-Line Compact Upload Status Bar: [thumb] filename ─────── (spinner -> ✓) */
+    .upload-status-row {
+      display: none; align-items: center; gap: 0.45rem;
+      margin-top: 0.45rem; padding: 0.38rem 0.55rem;
+      background: #F8FAFC; border: 1px solid var(--ui-border); border-radius: 10px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .upload-status-row.show { display: flex; animation: fadeUp 0.2s ease both; }
+    .upload-status-row.done { background: #ECFDF5; border-color: #A7F3D0; }
+    .upload-status-row.local { background: #FFFBEB; border-color: #FDE68A; }
+    .upload-status-row.error { background: #FEF2F2; border-color: #FECACA; }
+    .upload-thumb {
+      width: 22px; height: 22px; border-radius: 5px; object-fit: cover; flex-shrink: 0;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .upload-file-name {
+      font-size: 0.72rem; font-weight: 600; color: var(--text);
+      max-width: 36%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 0;
+    }
+    .upload-track {
+      flex: 1; min-width: 56px; height: 5px; border-radius: 999px; background: #E2E8F0; overflow: hidden;
+    }
+    .upload-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--secondary), var(--primary));
+      transition: width 0.2s ease;
+    }
+    .upload-fill.indeterminate {
+      background-image: linear-gradient(45deg, rgba(255,255,255,0.28) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.28) 50%, rgba(255,255,255,0.28) 75%, transparent 75%, transparent);
+      background-size: 28px 28px;
+      background-color: var(--secondary);
+      animation: barShimmer 0.7s linear infinite;
+    }
+    .upload-status-row.done .upload-fill { width: 100% !important; background: var(--primary); animation: none; }
+    .upload-status-row.local .upload-fill { width: 100% !important; background: #F59E0B; animation: none; }
+    .upload-status-row.error .upload-fill { background: #EF4444; animation: none; }
+    .upload-state-badge {
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .upload-retry-btn {
+      display: none; border: 1px solid #FCA5A5; background: #FFFFFF; color: #B91C1C;
+      border-radius: 6px; padding: 0.12rem 0.42rem; font-size: 0.65rem; font-weight: 600;
+      cursor: pointer; font-family: var(--font-display); flex-shrink: 0;
+    }
+    .upload-status-row.error .upload-retry-btn { display: inline-flex; }
 
     .utr-status { margin-top: 0.35rem; padding: 0.3rem 0.45rem; border-radius: 6px; font-size: 0.7rem; font-weight: 500; display: none; align-items: center; gap: 0.3rem; font-family: var(--font-display); }
     .utr-status.detecting { display: flex; background: #F0F9FF; color: #0369A1; border: 1px solid #B9E6FD; }
@@ -195,9 +258,7 @@
     .utr-input-wrap { margin-top: 0.65rem; }
     #utrInput.auto-filled { border-color: var(--primary); background: #ECFDF5; font-weight: 600; color: #047857; }
 
-    /* ==========================================================================
-        PREMIUM LIGHT DESIGN TICKET (Refined Spacing)
-        ========================================================================== */
+    /* Ticket Card */
     .ticket-preview-label { text-align: center; font-family: var(--font-display); font-size: 0.7rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.65rem; }
     .bms-ticket-wrap { max-width: 340px; margin: 0 auto 1rem; width: 100%; }
 
@@ -215,6 +276,7 @@
       background: #FEF3C7; border: 1px solid #FDE68A;
       border-radius: 4px; padding: 2px 5px; font-size: 0.6rem; font-weight: 700; color: #D97706;
       letter-spacing: 0.02em; text-transform: uppercase; font-family: var(--font-display);
+      white-space: nowrap;
     }
     .bms-status-badge.confirmed { background: #D1FAE5; border-color: #A7F3D0; color: #047857; }
 
@@ -223,7 +285,6 @@
     .bms-meta-label { font-size: 0.55rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 1px; font-family: var(--font-display); }
     .bms-meta-value { font-size: 0.75rem; font-weight: 600; color: var(--text); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Couplings */
     .bms-perf { height: 14px; position: relative; display: flex; align-items: center; background: transparent; }
     .bms-perf::before, .bms-perf::after { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); position: absolute; top: 50%; transform: translateY(-50%); z-index: 5; border: 1px solid var(--ui-border); }
     .bms-perf::before { left: -8px; }
@@ -235,19 +296,18 @@
     .bms-qr-frame img { display: block; width: 75px; height: 75px; border-radius: 4px; image-rendering: pixelated; }
     .bms-qr-info { flex: 1; min-width: 0; }
     .bms-booking-label { font-size: 0.55rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 1px; font-family: var(--font-display); }
-    .bms-booking-id { font-family: var(--font-display); font-weight: 800; font-size: 1rem; color: var(--dark); letter-spacing: 0.01em; line-height: 1.1; }
+    .bms-booking-id { font-family: var(--font-display); font-weight: 800; font-size: 1rem; color: var(--dark); letter-spacing: 0.01em; line-height: 1.1; word-break: break-all; }
 
     .bms-details { padding: 0.85rem 1rem; background: #FFFFFF; border-top: 1px solid var(--ui-border); }
     .bms-details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
     .bms-detail-item .bms-meta-label { color: var(--muted); }
     .bms-detail-value { font-size: 0.75rem; font-weight: 600; color: var(--text); line-height: 1.2; word-break: break-word; }
 
-    /* Elegant Ticket Notice Update */
     .bms-notice { margin: 0 1rem 1rem; background: #F8FAFC; border: 1px solid var(--ui-border); border-radius: var(--radius-md); padding: 0.5rem 0.65rem; text-align: center; }
     .bms-notice p { font-size: 0.68rem; color: #64748B; font-weight: 400; line-height: 1.4; font-family: var(--font-body); }
 
     .ticket-actions { max-width: 340px; margin: 0 auto; display: flex; flex-direction: column; gap: 0.4rem; width: 100%; }
-    .confirm-btn { background: var(--bms-red); font-weight: 700; color: #FFFFFF; }
+    .confirm-btn { background: var(--bms-red); }
     .confirm-btn:hover:not(:disabled) { background: #E52E5C; box-shadow: 0 4px 12px rgba(255, 51, 102, 0.2); }
 
     .edit-btn, .movie-back-btn {
@@ -258,44 +318,78 @@
     }
     .edit-btn:hover, .movie-back-btn:hover { border-color: #94A3B8; color: var(--text); background: #F8FAFC; }
 
-    /* ==========================================================================
-        SUCCESS COMPONENT
-        ========================================================================== */
-    #movieSuccessScreen { display: none; padding: 0.5rem 1.25rem 2rem; max-width: 400px; margin: 0 auto; width: 100%; }
-    .gpay-check {
-      width: 44px; height: 44px; border-radius: 50%; background: var(--primary);
-      display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem;
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2); animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    /* Success Screen & 4s 3D Flip */
+    #movieSuccessScreen { display: none; padding: 0.5rem 1.25rem 2rem; max-width: 400px; margin: 0 auto; width: 100%; perspective: 1100px; }
+    .flip-stage {
+      transform-style: preserve-3d;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
+      will-change: transform, opacity;
     }
-    .gpay-tick { stroke-dasharray: 60; stroke-dashoffset: 60; animation: drawTick 0.4s 0.1s ease forwards; }
-    .movie-success-top { text-align: center; padding: 0.5rem 0; }
+    .flip-stage.flip-out { transform: rotateY(88deg) scale(0.97); opacity: 0.2; }
+    .flip-stage.flip-prep { transform: rotateY(-88deg) scale(0.97); opacity: 0.2; transition: none; }
+
+    .success-card {
+      background: var(--surface); border: 1px solid var(--ui-border); border-radius: var(--radius-lg);
+      padding: 1.5rem 1.15rem 1.25rem; box-shadow: var(--shadow-premium); text-align: center;
+    }
+    .gpay-check {
+      width: 52px; height: 52px; border-radius: 50%; background: var(--primary);
+      display: flex; align-items: center; justify-content: center; margin: 0 auto 0.85rem;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28); animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    .gpay-tick { stroke-dasharray: 60; stroke-dashoffset: 60; animation: drawTick 0.45s 0.12s ease forwards; }
 
     .success-verified-note {
       display: inline-flex; align-items: center; gap: 0.25rem; background: #ECFDF5;
       border: 1px solid #A7F3D0; border-radius: 100px; padding: 0.25rem 0.75rem;
       font-family: var(--font-display); font-size: 0.7rem; color: #047857; font-weight: 600; margin-bottom: 0.75rem;
     }
-    #msuccessNameMsg { font-size: 0.8rem; color: var(--muted); line-height: 1.4; max-width: 320px; margin: 0 auto 0.85rem; }
+    #msuccessNameMsg { font-size: 0.8rem; color: var(--muted); line-height: 1.45; max-width: 310px; margin: 0 auto 0.75rem; }
+
+    .success-email-box {
+      background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: var(--radius-md);
+      padding: 0.6rem 0.75rem; margin: 0 auto 0.85rem; font-size: 0.75rem;
+      color: #0C4A6E; line-height: 1.45; word-break: break-word;
+    }
+    .success-email-box.no-email { background: #F8FAFC; border-color: var(--ui-border); color: var(--muted); }
+    .success-email-box strong { color: #0369A1; font-weight: 700; }
 
     .screenshot-warn-note {
-      display: none; margin: 0 auto 0.85rem; max-width: 320px; background: #FFF7ED; border: 1px solid #FED7AA;
+      display: none; margin: 0 auto 0.85rem; max-width: 340px; background: #FFF7ED; border: 1px solid #FED7AA;
       border-radius: var(--radius-md); padding: 0.55rem 0.7rem; font-size: 0.72rem; color: #C2410C; font-weight: 500; line-height: 1.4;
+      text-align: left;
     }
 
-    .download-btn { background: var(--bms-red); font-weight: 700; margin-bottom: 0.2rem; }
+    .flip-countdown-wrap { margin-top: 0.65rem; }
+    .flip-countdown-bar {
+      width: 100%; height: 4px; border-radius: 999px; background: #E2E8F0; overflow: hidden; margin-bottom: 0.45rem;
+    }
+    .flip-countdown-fill {
+      height: 100%; width: 100%; background: var(--primary); border-radius: 999px;
+      transform-origin: left center; transition: transform 4s linear;
+    }
+    .flip-countdown-text { font-size: 0.7rem; color: var(--muted); margin-bottom: 0.55rem; }
+    .flip-link-btn {
+      background: transparent; border: none; color: var(--secondary); cursor: pointer;
+      font-family: var(--font-display); font-size: 0.74rem; font-weight: 600; padding: 0.3rem;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.2rem;
+    }
+    .flip-link-btn:hover { text-decoration: underline; }
+
+    .download-btn { background: var(--bms-red); margin-bottom: 0.2rem; }
     .download-btn:hover:not(:disabled) { background: #E52E5C; box-shadow: 0 4px 12px rgba(255, 51, 102, 0.2); }
 
-    /* Streamlined Circular Preloader Styles */
+    /* Loading Overlay */
     #loadingOverlay { display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); align-items: center; justify-content: center; }
-    .spinner-box { background: #FFFFFF; border: 1px solid var(--ui-border); border-radius: var(--radius-lg); padding: 1.5rem; text-align: center; width: 180px; box-shadow: var(--shadow-premium); display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+    .spinner-box { background: #FFFFFF; border: 1px solid var(--ui-border); border-radius: var(--radius-lg); padding: 1.5rem; text-align: center; width: 210px; box-shadow: var(--shadow-premium); display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
     .circular-spinner { width: 36px; height: 36px; border: 3px solid var(--ui-border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
-    .spinner-text { font-family: var(--font-display); font-size: 0.8rem; font-weight: 600; color: var(--dark); }
+    .spinner-text { font-family: var(--font-display); font-size: 0.8rem; font-weight: 600; color: var(--dark); line-height: 1.3; }
   </style>
 </head>
 <body>
 
 <section class="movie-page-hero fade-up">
-  <div class="movie-badge"><div class="movie-live-dot"></div>Booking Open</div>
+  <div class="movie-badge"><div class="movie-live-dot"></div><span id="bookingBadge">Loading…</span></div>
   <h1 class="hero-title">Movie <span>Tickets</span></h1>
   <p class="hero-sub">Telugu blockbusters for the NITS Telugu community</p>
 </section>
@@ -311,7 +405,11 @@
 <div class="form-container fade-up" id="movieFormContainer">
 
   <div id="mpStep1">
-      <p id="emailNotice" role="status" style="font-size:13px;line-height:1.5;margin:0 0 14px;opacity:.85"></p>
+    <div id="emailNotice" class="email-notice" role="status" aria-live="polite">
+      <span class="email-notice-icon" id="emailNoticeIcon"><span class="mini-spinner"></span></span>
+      <span class="email-notice-text" id="emailNoticeText">Detecting your email…</span>
+    </div>
+
     <div class="form-card">
       <div class="form-card-title">Your Details</div>
       <div class="form-card-sub">Please enter your information to proceed</div>
@@ -322,30 +420,26 @@
       </div>
       <div class="form-group">
         <label class="form-label" for="mgradYear">Year</label>
-        <div class="select-wrap">
-          <select class="form-input" id="mgradYear">
-            <option value="">Select year</option>
-            <option value="1">1st Year</option>
-            <option value="2">2nd Year</option>
-            <option value="3">3rd Year</option>
-            <option value="4">4th Year</option>
-          </select>
-        </div>
+        <select class="form-input" id="mgradYear">
+          <option value="">Select year</option>
+          <option value="1">1st Year</option>
+          <option value="2">2nd Year</option>
+          <option value="3">3rd Year</option>
+          <option value="4">4th Year</option>
+        </select>
         <div class="error-msg" id="merr-year">Please select your year</div>
       </div>
       <div class="form-group">
         <label class="form-label" for="mdepartment">Department</label>
-        <div class="select-wrap">
-          <select class="form-input" id="mdepartment">
-            <option value="">Select department</option>
-            <option value="CSE">CSE</option>
-            <option value="ECE">ECE</option>
-            <option value="EE">EE</option>
-            <option value="EIE">EIE</option>
-            <option value="ME">ME</option>
-            <option value="CE">CE</option>
-          </select>
-        </div>
+        <select class="form-input" id="mdepartment">
+          <option value="">Select department</option>
+          <option value="CSE">CSE</option>
+          <option value="ECE">ECE</option>
+          <option value="EE">EE</option>
+          <option value="EIE">EIE</option>
+          <option value="ME">ME</option>
+          <option value="CE">CE</option>
+        </select>
         <div class="error-msg" id="merr-dept">Please select your department</div>
       </div>
       <div class="form-group">
@@ -363,25 +457,27 @@
         </div>
         <div class="error-msg" id="merr-terms">Please accept to continue</div>
       </div>
-      <button class="submit-btn" id="continueBtn" onclick="movieGoToStep2()">Continue to Payment →</button>
+      <div class="error-msg" id="merr-closed" role="alert"></div>
+      <button class="submit-btn" id="continueBtn" onclick="movieGoToStep2()" disabled>Continue to Payment →</button>
     </div>
   </div>
 
   <div id="mpStep2" style="display:none;">
     <div class="form-card">
       <div class="form-card-title">Scan &amp; Pay</div>
-      <div class="form-card-sub" id="paymentInstructionText">Please scan the QR code to pay <strong style="color: var(--dark);">₹300</strong>.</div>
+      <div class="form-card-sub" id="paymentInstructionText">Please scan the QR code to pay <strong style="color: var(--dark);" class="amt"></strong>.</div>
       <div id="movieQRSection">
         <div class="qr-section">
-          <div class="qr-label">UPI QR Gate (Amount: ₹300)</div>
+          <div class="qr-label">UPI QR Gate (Amount: <span class="amt"></span>)</div>
           <div class="qr-box"><img id="movieQRImg" src="" alt="UPI QR"/></div>
+          <div class="qr-label" style="margin-top:0.4rem;text-transform:none;user-select:all;">UPI ID: <span id="movieUpiId"></span></div>
         </div>
       </div>
       <div id="movieQRUnavail" class="qr-unavail" style="display:none;">
         <p>🔔 Payment QR for your year will be shared by the admin shortly. Please contact the committee.</p>
       </div>
-      <hr class="divider"/>
-      <div class="form-group">
+      <hr class="divider" id="payDivider"/>
+      <div class="form-group" id="payProofBlock">
         <label class="form-label">Payment Screenshot</label>
 
         <div class="upload-zone" id="mUploadZone">
@@ -393,14 +489,22 @@
         </div>
         <div class="upload-hint">JPG, PNG, WEBP · Max 5 MB · UTR auto-detected</div>
 
-        <div class="upload-preview" id="mUploadPreview">
-          <img id="mpreviewImg" src="" alt="preview" style="display:none;"/>
-          <div class="file-name" id="mFileName"></div>
+        <div class="upload-status-row" id="uploadProgressWrap" role="status" aria-live="polite">
+          <img id="mpreviewImg" class="upload-thumb" src="" alt="preview" style="display:none;"/>
+          <span class="upload-file-name" id="mFileName"></span>
+          <div class="upload-track">
+            <div class="upload-fill" id="uploadFill"></div>
+          </div>
+          <div class="upload-state-badge" id="uploadStateBadge" title="Uploading…">
+            <span class="mini-spinner"></span>
+          </div>
+          <button type="button" class="upload-retry-btn" onclick="retrySelectedUpload()">Retry</button>
         </div>
+
         <div class="error-msg" id="merr-proof">Please upload your payment screenshot to continue</div>
-        <div class="file-size-warn" id="merr-filesize" style="font-size:0.7rem; color:var(--bms-red); margin-top:0.2rem; display:none;">File too large. Please upload under 5 MB.</div>
+        <div class="error-msg" id="merr-filesize">File too large. Please upload under 5 MB.</div>
         <div class="utr-status" id="utrStatus"></div>
-        <div class="utr-input-wrap" id="utrInputWrap">
+        <div class="utr-input-wrap">
           <label class="form-label" for="utrInput">UTR / UPI Reference No. (Required)</label>
           <input class="form-input" type="text" id="utrInput" placeholder="Auto-detected or enter manually" autocomplete="off"/>
           <div class="error-msg" id="merr-utr">UTR reference number is mandatory</div>
@@ -413,7 +517,7 @@
   <div id="mpStep3" style="display:none;">
     <p class="ticket-preview-label">Review your booking details</p>
     <div class="bms-ticket-wrap">
-      <div class="bms-ticket" id="mPreviewTicket">
+      <div class="bms-ticket">
         <div class="bms-top">
           <div class="bms-top-row">
             <div>
@@ -425,7 +529,7 @@
           <div class="bms-meta-strip">
             <div class="bms-meta-item"><div class="bms-meta-label">Type</div><div class="bms-meta-value">Telugu Film</div></div>
             <div class="bms-meta-item"><div class="bms-meta-label">Venue</div><div class="bms-meta-value">Gold Cinema</div></div>
-            <div class="bms-meta-item"><div class="bms-meta-label">Amount</div><div class="bms-meta-value">₹300</div></div>
+            <div class="bms-meta-item"><div class="bms-meta-label">Amount</div><div class="bms-meta-value amt"></div></div>
           </div>
         </div>
         <div class="bms-perf"><div class="bms-perf-line"></div></div>
@@ -456,62 +560,75 @@
 </div>
 
 <div id="movieSuccessScreen" class="fade-up">
-  <div id="successMessageBlock">
-    <div class="movie-success-top">
-      <div class="gpay-check">
-        <svg width="24" height="24" viewBox="0 0 44 44" fill="none">
-          <path class="gpay-tick" d="M10 22 L19 31 L34 13" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
-      <div style="font-family:var(--font-display);font-weight:800;font-size:1.25rem;color:var(--dark);margin-bottom:0.2rem;">Data Submitted Successfully!</div>
-      <div class="success-verified-note">✓ Verified &amp; Recorded</div>
-      <div id="msuccessNameMsg">Your payment record and booking have been successfully saved.</div>
-      <div id="screenshotWarnNote" class="screenshot-warn-note"></div>
-    </div>
-  </div>
+  <div class="flip-stage" id="flipStage">
+    <div id="successMessageBlock">
+      <div class="success-card">
+        <div class="gpay-check" id="successTickCircle">
+          <svg width="26" height="26" viewBox="0 0 44 44" fill="none">
+            <path class="gpay-tick" d="M10 22 L19 31 L34 13" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div style="font-family:var(--font-display);font-weight:800;font-size:1.25rem;color:var(--dark);margin-bottom:0.35rem;">Data Submitted Successfully!</div>
+        <div class="success-verified-note">✓ Recorded &amp; Submitted</div>
+        <div id="msuccessNameMsg">Your payment record and booking have been successfully saved.</div>
+        <div class="success-email-box" id="successEmailBox"></div>
+        <div id="screenshotWarnNote" class="screenshot-warn-note"></div>
 
-  <div id="ticketBlock">
-    <div class="bms-ticket-wrap">
-      <div class="bms-ticket" id="mFinalTicket">
-        <div class="bms-top">
-          <div class="bms-top-row">
-            <div>
-              <div class="bms-org-label">NITS Telugu Network</div>
-              <div class="bms-movie-title">Movie Pass</div>
-            </div>
-            <div class="bms-status-badge confirmed">Submitted ✓</div>
-          </div>
-          <div class="bms-meta-strip">
-            <div class="bms-meta-item"><div class="bms-meta-label">Type</div><div class="bms-meta-value">Telugu Film</div></div>
-            <div class="bms-meta-item"><div class="bms-meta-label">Venue</div><div class="bms-meta-value">Gold Cinema</div></div>
-            <div class="bms-meta-item"><div class="bms-meta-label">Amount</div><div class="bms-meta-value">₹300</div></div>
-          </div>
+        <div class="flip-countdown-wrap">
+          <div class="flip-countdown-bar"><div class="flip-countdown-fill" id="flipCountdownFill"></div></div>
+          <div class="flip-countdown-text" id="flipCountdownText">Opening your pass in 4s…</div>
+          <button type="button" class="flip-link-btn" onclick="flipToTicketNow()">View Pass Now →</button>
         </div>
-        <div class="bms-perf"><div class="bms-perf-line"></div></div>
-        <div class="bms-qr-section">
-          <div class="bms-qr-frame"><img id="ft-qr" src="" alt="QR"/></div>
-          <div class="bms-qr-info">
-            <div class="bms-booking-label">Booking ID</div>
-            <div class="bms-booking-id" id="ft-booking-id">—</div>
-          </div>
-        </div>
-        <div class="bms-details">
-          <div class="bms-details-grid">
-            <div class="bms-detail-item"><div class="bms-meta-label">Name</div><div class="bms-detail-value" id="ft-name">—</div></div>
-            <div class="bms-detail-item"><div class="bms-meta-label">Mobile</div><div class="bms-detail-value" id="ft-mobile">—</div></div>
-            <div class="bms-detail-item"><div class="bms-meta-label">Year</div><div class="bms-detail-value" id="ft-year">—</div></div>
-            <div class="bms-detail-item"><div class="bms-meta-label">Branch</div><div class="bms-detail-value" id="ft-dept">—</div></div>
-          </div>
-        </div>
-        <div class="bms-notice"><p>Present your Booking ID to the distributor to collect the physical ticket a day before the event. System-generated ticket is not the original ticket.</p></div>
       </div>
     </div>
-    <div class="ticket-actions">
-      <button class="download-btn" id="dlBtn" onclick="downloadTicket()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
-        Download Pass
-      </button>
-      <a href="index" class="movie-back-btn">← Back to Dashboard</a>
+
+    <div id="ticketBlock" style="display:none;">
+      <div id="screenshotWarnNoteTicket" class="screenshot-warn-note"></div>
+      <div class="bms-ticket-wrap">
+        <div class="bms-ticket">
+          <div class="bms-top">
+            <div class="bms-top-row">
+              <div>
+                <div class="bms-org-label">NITS Telugu Network</div>
+                <div class="bms-movie-title">Movie Pass</div>
+              </div>
+              <div class="bms-status-badge confirmed">Submitted ✓</div>
+            </div>
+            <div class="bms-meta-strip">
+              <div class="bms-meta-item"><div class="bms-meta-label">Type</div><div class="bms-meta-value">Telugu Film</div></div>
+              <div class="bms-meta-item"><div class="bms-meta-label">Venue</div><div class="bms-meta-value">Gold Cinema</div></div>
+              <div class="bms-meta-item"><div class="bms-meta-label">Amount</div><div class="bms-meta-value amt"></div></div>
+            </div>
+          </div>
+          <div class="bms-perf"><div class="bms-perf-line"></div></div>
+          <div class="bms-qr-section">
+            <div class="bms-qr-frame"><img id="ft-qr" src="" alt="QR"/></div>
+            <div class="bms-qr-info">
+              <div class="bms-booking-label">Booking ID</div>
+              <div class="bms-booking-id" id="ft-booking-id">—</div>
+            </div>
+          </div>
+          <div class="bms-details">
+            <div class="bms-details-grid">
+              <div class="bms-detail-item"><div class="bms-meta-label">Name</div><div class="bms-detail-value" id="ft-name">—</div></div>
+              <div class="bms-detail-item"><div class="bms-meta-label">Mobile</div><div class="bms-detail-value" id="ft-mobile">—</div></div>
+              <div class="bms-detail-item"><div class="bms-meta-label">Year</div><div class="bms-detail-value" id="ft-year">—</div></div>
+              <div class="bms-detail-item"><div class="bms-meta-label">Branch</div><div class="bms-detail-value" id="ft-dept">—</div></div>
+            </div>
+          </div>
+          <div class="bms-notice"><p>Present your Booking ID to the distributor to collect the physical ticket a day before the event. System-generated ticket is not the original ticket.</p></div>
+        </div>
+      </div>
+      <div class="ticket-actions">
+        <button class="download-btn" id="dlBtn" onclick="downloadTicket()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+          Download Pass
+        </button>
+        <a href="index" class="movie-back-btn">← Back to Dashboard</a>
+        <div style="text-align:center;margin-top:0.2rem;">
+          <button type="button" class="flip-link-btn" onclick="flipBackToConfirm()">← View Confirmation Message</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -524,53 +641,38 @@
 </div>
 
 <script type="module">
-  import { initializeApp, getApps, getApp }
-    from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
-  import {
-    getFirestore,
-    collection,
-    addDoc,
-    onSnapshot,
-    serverTimestamp
-  } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
-  import { getAuth, onAuthStateChanged }
-    from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp, doc } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
 
   const firebaseConfig = {
-    apiKey:              "AIzaSyDcShIu9jboeypiOtTczFNh4PS7BD2NTSw",
-    authDomain:          "movie-tickets-booking-a1545.firebaseapp.com",
-    projectId:           "movie-tickets-booking-a1545",
-    storageBucket:       "movie-tickets-booking-a1545.firebasestorage.app",
-    messagingSenderId:   "557765260182",
-    appId:               "1:557765260182:web:b1bc6e5e3d59cbe9c063b7",
-    measurementId:       "G-GNNYBNTQFC"
+    apiKey:            "AIzaSyDcShIu9jboeypiOtTczFNh4PS7BD2NTSw",
+    authDomain:        "movie-tickets-booking-a1545.firebaseapp.com",
+    projectId:         "movie-tickets-booking-a1545",
+    storageBucket:     "movie-tickets-booking-a1545.firebasestorage.app",
+    messagingSenderId: "557765260182",
+    appId:             "1:557765260182:web:b1bc6e5e3d59cbe9c063b7",
+    measurementId:     "G-GNNYBNTQFC"
   };
 
-  // Main website project. It must be the DEFAULT app (no name), exactly as in
-  // index.html, so this page finds the login already saved by the main site.
   const mainApp = initializeApp({
-    apiKey:      "AIzaSyDXi-_b6QwjAbC9b7DPw37u6LefeMaTwl0",
-    authDomain:  "nitstelugu.firebaseapp.com",
-    projectId:   "nitstelugu",
-    appId:       "1:480146246426:web:f779fd4a7ea4de12073aa3"
+    apiKey:     "AIzaSyDXi-_b6QwjAbC9b7DPw37u6LefeMaTwl0",
+    authDomain: "nitstelugu.firebaseapp.com",
+    projectId:  "nitstelugu",
+    appId:      "1:480146246426:web:f779fd4a7ea4de12073aa3"
   });
   const studentAuth = getAuth(mainApp);
 
-  // Booking project (second, named app).
   const app = initializeApp(firebaseConfig, "movie");
   const db  = getFirestore(app);
 
-  // Paste your Apps Script Web App URL (ends in /exec) here.
   const EMAIL_API_URL = "https://script.google.com/macros/s/AKfycbyL2LZboWrfO9C-qCyuXLDgSFPH3ElO251sDDfqRU-iHJ_UTD2iXbY5Zo0Qgx8HFNGO/exec";
   const PENDING_KEY = "movieEmailRegistrations";
 
   const readPending = () => { try { return JSON.parse(localStorage.getItem(PENDING_KEY)) || []; } catch (e) { return []; } };
   const writePending = list => { try { localStorage.setItem(PENDING_KEY, JSON.stringify(list)); } catch (e) {} };
-
   const toHex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
 
-  // Links saved bookings to the signed-in student. Anything that fails is
-  // kept in this browser and retried the next time the page is opened.
   async function registerPending() {
     const user = studentAuth.currentUser;
     if (!user || !EMAIL_API_URL.startsWith("https://")) return;
@@ -580,8 +682,10 @@
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
-            action: "register", idToken: await user.getIdToken(),
-            bookingDocId: item.id, claim: item.claim
+            action: "register",
+            idToken: await user.getIdToken(),
+            bookingDocId: item.id,
+            claim: item.claim
           })
         });
         const out = await res.json();
@@ -593,21 +697,55 @@
     }
   }
 
-  onAuthStateChanged(studentAuth, user => {
-    const note = document.getElementById("emailNotice");
-    if (note) {
-      note.textContent = user && user.email
-        ? "📧 Confirmation will be emailed to " + user.email + " after your payment is verified."
-        : user
-          ? "Your account has no email address, so no confirmation email will be sent. You can still book."
-          : "You are not logged in, so no confirmation email will be sent. You can still book, or log in on the main site first.";
+  let emailNoticeTimer = null;
+  function renderEmailNotice(user) {
+    const box  = document.getElementById("emailNotice");
+    const icon = document.getElementById("emailNoticeIcon");
+    const text = document.getElementById("emailNoticeText");
+    if (!box || !icon || !text) return;
+
+    window._studentSignedIn = !!user;
+    window._studentEmail = (user && user.email) ? user.email : "";
+
+    if (user && user.email) {
+      box.className = "email-notice is-ready";
+      icon.innerHTML = `<span class="status-check-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>`;
+      text.textContent = "";
+      text.append("Confirmation email will be sent to ");
+      const strong = document.createElement("strong");
+      strong.textContent = user.email;
+      text.appendChild(strong);
+    } else if (user) {
+      box.className = "email-notice is-info";
+      icon.innerHTML = `<span class="status-info-circle">i</span>`;
+      text.textContent = "Your account has no email address, so no confirmation email will be sent. You can still book.";
+    } else {
+      box.className = "email-notice is-info";
+      icon.innerHTML = `<span class="status-info-circle">i</span>`;
+      text.textContent = "You are not logged in, so no confirmation email will be sent. You can still book, or log in on the main site first.";
     }
+  }
+
+  const pageLoadAt = Date.now();
+  onAuthStateChanged(studentAuth, user => {
+    window._studentSignedIn = !!user;
+    window._studentEmail = (user && user.email) ? user.email : "";
+    clearTimeout(emailNoticeTimer);
+    const waitMs = Math.max(0, 450 - (Date.now() - pageLoadAt));
+    emailNoticeTimer = setTimeout(() => renderEmailNotice(user), waitMs);
     registerPending();
   });
-  console.log("✅ Firebase ready | project:", firebaseConfig.projectId);
+
+  const live = window.paymentState = { pay: undefined, control: undefined, error: false };
+  const watch = (id, key) => onSnapshot(doc(db, "settings", id),
+    snap => { live[key] = snap.exists() ? snap.data() : null; live.error = false; window.applySettings?.(); },
+    err  => { console.error("Settings read failed:", err.message); live.error = true; window.applySettings?.(); });
+  watch("paymentConfig", "pay");
+  watch("bookingControl", "control");
 
   window.saveToFirestore = async function(data) {
     const url = data.screenshotUrl || "";
+    const needsPayment = data.needsPayment !== false;
     const payload = {
       bookingId: data.bookingId || "",
       name:      data.name      || "",
@@ -615,49 +753,48 @@
       year:      data.year      || "",
       branch:    data.branch    || "",
       utr:       data.utr       || "",
-      amount:    "300",
+      amount:    data.amount,
       status:    data.status    || "Submitted",
       screenshotUrl: url,
-      // "hosted" = Cloudinary URL, "inline" = compressed Base64 fallback,
-      // "missing" = image could not be stored at all (flag these in the dashboard).
-      screenshotType: url ? (url.startsWith("data:") ? "inline" : "hosted") : "missing",
+      screenshotType: !needsPayment ? "none" : (url ? (url.startsWith("data:") ? "inline" : "hosted") : "missing"),
       timestamp: data.timestamp || "",
       createdAt: serverTimestamp()
     };
 
-    // Wait (max 5s) for the saved login to load. No new login is ever requested.
     await Promise.race([studentAuth.authStateReady(), new Promise(r => setTimeout(r, 5000))]);
     const user = studentAuth.currentUser;
+    window._studentSignedIn = !!user;
+    window._studentEmail = (user && user.email) ? user.email : "";
     payload.studentSignedIn = !!user;
+
     let claim = "";
-    if (user) {
+    if (user && window.crypto && window.crypto.subtle) {
       claim = toHex(crypto.getRandomValues(new Uint8Array(32)));
       payload.claimHash = toHex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(claim)));
     }
     const linkStudent = id => {
-      if (!user) return;
+      if (!user || !claim) return;
       writePending([...readPending(), { id, claim, uid: user.uid }]);
-      registerPending();          // not awaited: the success screen is not delayed
+      registerPending();
     };
 
     try {
       const docRef = await addDoc(collection(db, "movieBookings"), payload);
-      localStorage.setItem("movieBookingId", payload.bookingId);
+      try { localStorage.setItem("movieBookingId", payload.bookingId); } catch (e) {}
       linkStudent(docRef.id);
       return { id: docRef.id, screenshotType: payload.screenshotType };
     } catch (err) {
-      console.error("❌ Firestore addDoc FAILED:", err.code, err.message);
-      // Last-resort retry without the image so the booking record itself is never lost.
+      console.error("Firestore addDoc failed:", err.code, err.message);
       if (payload.screenshotUrl) {
         try {
-          const retry = { ...payload, screenshotUrl: "", screenshotType: "missing" };
+          const retry = { ...payload, screenshotUrl: "", screenshotType: needsPayment ? "missing" : "none" };
           const docRef = await addDoc(collection(db, "movieBookings"), retry);
-          localStorage.setItem("movieBookingId", retry.bookingId);
+          try { localStorage.setItem("movieBookingId", retry.bookingId); } catch (e) {}
           linkStudent(docRef.id);
-          console.warn("⚠️ Saved booking without screenshot after initial failure.");
-          return { id: docRef.id, screenshotType: "missing" };
+          console.warn("Saved booking without screenshot after initial failure.");
+          return { id: docRef.id, screenshotType: retry.screenshotType };
         } catch (err2) {
-          console.error("❌ Retry without screenshot also FAILED:", err2.code, err2.message);
+          console.error("Retry without screenshot failed:", err2.code, err2.message);
         }
       }
       return null;
@@ -671,31 +808,103 @@
 </script>
 
 <script>
-  const MOVIE_CONFIG = {
-    "1": { upi: "9908533262-3@ybl" },
-    "2": { upi: "9908533262-3@ybl" },
-    "3": { upi: "9908533262-3@ybl" },
-    "4": { upi: "9908533262-3@ybl" }
-  };
-
+  const DEFAULT_PAYMENT = { upi: "9908533262-3@ybl", amount: 300 };
   const SHEET_URLS = {
     "1": "https://script.google.com/macros/s/AKfycbwnbOQuS4G5oXvle6XPGUeEdM4Fxa0tra1wXe_87BL96J3u0uXK4CAPH-eIBABO_yNmVg/exec",
     "2": "https://script.google.com/macros/s/AKfycbzg4obR5ZOllB1N8Kpijj_rGNe0iJHOUXHsB8kngzzvTvL4Ej2p8wKLamAKzYF3-Dbm/exec",
     "3": "https://script.google.com/macros/s/AKfycbzEkMQap3d_zqddGmpjAM18wPIugn4sSYEwYUydW-3Z2NoIOSXRueHofb6eQX6U23cq/exec",
     "4": "https://script.google.com/macros/s/AKfycbxLDL_otis32OjHCmRwS4HXNbN3f_I_Yh3u00Qj3xeOMVdpZH9FenO8rHdSVV0TWinGdA/exec"
   };
-
   const YEAR_LABEL = { "1":"1st Year","2":"2nd Year","3":"3rd Year","4":"4th Year" };
   const CLOUDINARY_URL = "https://api.cloudinary.com/v1_1/zt7ellwe/image/upload";
   const CLOUDINARY_UPLOAD_PRESET = "Payment Screenshots";
   const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+  const MAX_FILE_BYTES = 5 * 1024 * 1024;
+  const FIRESTORE_SAFE_CHARS = 700000;
+  const CHECK_BADGE_HTML = `<span class="status-check-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>`;
 
-  let mBookingId    = "";
+  window._studentSignedIn = false;
+  window._studentEmail = "";
+
+  let mFlex = false;
+  let mNeedsPayment = true;
+  let mAmount = 0;
+  let mSelectedYear = "";
+  let mBookingId = "";
   let mPrefetchedId = "";
   let mPrefetchYear = "";
+  let isSubmitting = false;
 
-  window.detectedUTR = "";
-  let ocrRunning     = false;
+  let mSelectedFile = null;
+  let uploadedScreenshotUrl = "";
+  let uploadState = "idle";
+  let activeUploadPromise = null;
+  let activeUploadXHR = null;
+  let uploadRunId = 0;
+
+  let ocrRunning = false;
+  let ocrRunId = 0;
+
+  let flipTimer = null;
+  let countdownInterval = null;
+  let showingTicketFace = false;
+  let isFlipping = false;
+
+  function escHtml(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function settingsReady() {
+    const s = window.paymentState;
+    return !!s && !s.error && s.pay !== undefined && s.control !== undefined;
+  }
+
+  function isYearOpen(year) {
+    const c = settingsReady() && window.paymentState.control;
+    return !!(c && c.enabled === true && c.yearWiseSettings?.[year]?.enabled === true);
+  }
+
+  function getPayment(year) {
+    const pay = window.paymentState && window.paymentState.pay;
+    if (!pay) return DEFAULT_PAYMENT;
+    return (pay.mode === "same" ? pay.same : pay.years?.[year]) || {};
+  }
+
+  function showAmount(amount, flex = false) {
+    const label = flex ? "Any amount" : (amount === 0 ? "Free" : "₹" + amount);
+    document.querySelectorAll(".amt").forEach(el => { el.textContent = label; });
+  }
+
+  window.applySettings = function() {
+    const s = window.paymentState;
+    if (!s) return;
+    const select = document.getElementById("mgradYear");
+    const ready = settingsReady();
+    let openCount = 0;
+    [...select.options].forEach(o => {
+      if (!o.value) return;
+      const open = isYearOpen(o.value);
+      if (open) openCount++;
+      o.disabled = ready && !open;
+      o.textContent = YEAR_LABEL[o.value] + (ready && !open ? " (closed)" : "");
+    });
+    const onStep1 = document.getElementById("mpStep1").style.display !== "none";
+    if (onStep1 && ready && select.value && !isYearOpen(select.value)) select.value = "";
+
+    document.getElementById("bookingBadge").textContent =
+      !ready ? (s.error ? "Unavailable" : "Loading…") : openCount ? "Booking Open" : "Booking Closed";
+    document.getElementById("continueBtn").disabled = !openCount;
+    const note = document.getElementById("merr-closed");
+    note.textContent = s.error
+      ? "Could not load booking settings. Please check your connection and refresh."
+      : "Bookings are currently closed.";
+    note.classList.toggle("show", s.error || (ready && !openCount));
+  };
 
   function generateBookingId(year) {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -706,9 +915,27 @@
 
   document.getElementById("mgradYear").addEventListener("change", function() {
     const year = this.value;
+    showMErr("merr-year", false);
     if (!year) return;
     mPrefetchedId = generateBookingId(year);
     mPrefetchYear = year;
+  });
+
+  document.getElementById("mfullName").addEventListener("input", () => showMErr("merr-name", false));
+  document.getElementById("mdepartment").addEventListener("change", () => showMErr("merr-dept", false));
+  document.getElementById("mmobile").addEventListener("input", function() {
+    this.value = this.value.replace(/\D/g, "");
+    if (/^\d{10}$/.test(this.value)) showMErr("merr-mobile", false);
+  });
+  document.getElementById("mtermsCheck").addEventListener("change", function() {
+    if (this.checked) document.getElementById("merr-terms").classList.remove("show");
+  });
+  document.getElementById("utrInput").addEventListener("input", function() {
+    this.classList.remove("auto-filled");
+    if (this.value.trim()) {
+      document.getElementById("merr-utr").classList.remove("show");
+      this.classList.remove("error");
+    }
   });
 
   function sendToGoogleSheet(year, payload) {
@@ -717,10 +944,9 @@
     fetch(url, { method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body:JSON.stringify(payload) }).catch(() => {});
   }
 
-  // Instant local client-side QR generation (Zero network latency)
   function makeInstantQR(dataString) {
     try {
-      const qr = qrcode(0, 'M');
+      const qr = qrcode(0, "M");
       qr.addData(dataString);
       qr.make();
       return qr.createDataURL(4, 2);
@@ -729,14 +955,13 @@
     }
   }
 
-  function makePaymentQR(upiId) {
-    const data = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent("NITS Telugu Network")}&cu=INR`;
+  function makePaymentQR(upiId, amount) {
+    const data = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent("NITS Telugu Network")}${amount ? "&am=" + amount : ""}&cu=INR`;
     return makeInstantQR(data);
   }
 
   function makeTicketQR(name, year, dept, mobile, bid) {
-    const d = JSON.stringify({ id:bid, name, year, dept, mobile, amount:"300" });
-    return makeInstantQR(d);
+    return makeInstantQR(JSON.stringify({ id:bid, name, year, dept, mobile, amount:mFlex ? "" : String(mAmount) }));
   }
 
   function preprocessImageForOCR(file) {
@@ -746,17 +971,21 @@
       img.onload = () => {
         const MAX = 1400;
         let w = img.naturalWidth, h = img.naturalHeight;
-        if (w > MAX || h > MAX) { const ratio = Math.min(MAX/w, MAX/h); w = Math.round(w*ratio); h = Math.round(h*ratio); }
-        const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
-        const ctx = canvas.getContext("2d"); ctx.drawImage(img, 0, 0, w, h);
-        const imgData = ctx.getImageData(0, 0, w, h); const d = imgData.data;
+        if (w > MAX || h > MAX) { const ratio = Math.min(MAX / w, MAX / h); w = Math.round(w * ratio); h = Math.round(h * ratio); }
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
         for (let i = 0; i < d.length; i += 4) {
-          const gray = 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2];
-          const boosted = Math.min(255, Math.max(0, (gray-128)*1.6+128));
-          d[i] = d[i+1] = d[i+2] = boosted;
+          const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          const boosted = Math.min(255, Math.max(0, (gray - 128) * 1.6 + 128));
+          d[i] = d[i + 1] = d[i + 2] = boosted;
         }
-        ctx.putImageData(imgData, 0, 0); URL.revokeObjectURL(url);
-        canvas.toBlob(resolve, "image/png");
+        ctx.putImageData(imgData, 0, 0);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(b => resolve(b || file), "image/png");
       };
       img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
       img.src = url;
@@ -764,106 +993,105 @@
   }
 
   function extractUTR(text) {
+    const normalized = String(text || "").replace(/[ \t]+/g, " ");
     const patterns = [
-      /UTR[:\s#]*([A-Z0-9]{10,30})/i,
-      /UPI\s*Ref(?:erence)?\s*(?:No|Number|ID)?[:\s#]*([A-Z0-9]{10,30})/i,
-      /Transaction\s*(?:ID|No|Number)?[:\s#]*([A-Z0-9]{10,30})/i,
-      /Reference\s*(?:No|Number|ID)?[:\s#]*([A-Z0-9]{10,30})/i,
-      /RRN[:\s#]*([A-Z0-9]{10,30})/i
+      /UTR[\s:#.\-\n]*([A-Z0-9]{10,30})/i,
+      /UPI\s*(?:Ref(?:erence)?|Txn|Transaction)\s*(?:No|Number|ID)?\.?[\s:#.\-\n]*([A-Z0-9]{10,30})/i,
+      /Transaction\s*(?:ID|No|Number)?\.?[\s:#.\-\n]*([A-Z0-9]{10,30})/i,
+      /Reference\s*(?:No|Number|ID)?\.?[\s:#.\-\n]*([A-Z0-9]{10,30})/i,
+      /Ref\.?\s*No\.?[\s:#.\-\n]*([A-Z0-9]{10,30})/i,
+      /RRN[\s:#.\-\n]*([A-Z0-9]{10,30})/i
     ];
-    for (const p of patterns) { const m = text.match(p); if (m) return m[1].toUpperCase(); }
-    return null;
+    for (const p of patterns) {
+      const m = normalized.match(p);
+      if (m && /\d{6,}/.test(m[1])) return m[1].toUpperCase();
+    }
+    const fallback = normalized.match(/\b([1-9]\d{11})\b/);
+    return fallback ? fallback[1] : null;
   }
 
   function setUTRStatus(type, message) {
     const el = document.getElementById("utrStatus");
-    el.className = `utr-status ${type}`; el.textContent = message;
+    el.className = type ? `utr-status ${type}` : "utr-status";
+    el.textContent = message || "";
   }
 
-  async function runOCROnFile(file) {
+  function setPreviewBtnBusy(busy, label) {
+    const btn = document.getElementById("msubmitBtn");
+    if (!btn) return;
+    btn.disabled = busy;
+    btn.textContent = label || "Preview Ticket →";
+  }
+
+  async function runOCROnFile(file, token) {
     if (!file || !file.type.startsWith("image/")) {
-      setUTRStatus("not-found", "⚠️ Auto-detection not available for PDF. Please enter UTR manually.");
-      document.getElementById("msubmitBtn").disabled = false; ocrRunning = false; return;
+      if (token === ocrRunId) {
+        setUTRStatus("not-found", "⚠️ Auto-detection unavailable. Please enter UTR manually.");
+        ocrRunning = false;
+        setPreviewBtnBusy(false);
+      }
+      return;
     }
-    ocrRunning = true; document.getElementById("msubmitBtn").disabled = true;
-    setUTRStatus("detecting", "🔍 Scanning screenshot for UTR...");
+    ocrRunning = true;
+    setPreviewBtnBusy(true, "Scanning UTR…");
+    setUTRStatus("detecting", "🔍 Scanning screenshot for UTR…");
     try {
       const processedBlob = await preprocessImageForOCR(file);
+      if (token !== ocrRunId) return;
       const result = await Tesseract.recognize(processedBlob, "eng", { logger: () => {} });
-      const rawText = result.data.text;
-      const utr = extractUTR(rawText);
+      if (token !== ocrRunId) return;
+      const utr = extractUTR(result.data.text);
       if (utr) {
-        window.detectedUTR = utr;
         const utrInput = document.getElementById("utrInput");
-        utrInput.value = utr; utrInput.classList.add("auto-filled");
+        if (!utrInput.value.trim()) {
+          utrInput.value = utr;
+          utrInput.classList.add("auto-filled");
+        }
+        document.getElementById("merr-utr").classList.remove("show");
+        utrInput.classList.remove("error");
         setUTRStatus("found", `✅ UTR Detected: ${utr}`);
       } else {
-        window.detectedUTR = "";
-        setUTRStatus("not-found", "⚠️ UTR missing. Enter manually.");
+        setUTRStatus("not-found", "⚠️ UTR not detected. Please enter manually.");
       }
     } catch (err) {
-      window.detectedUTR = "";
-      setUTRStatus("not-found", "⚠️ Could not read image. Enter manually.");
+      if (token !== ocrRunId) return;
+      setUTRStatus("not-found", "⚠️ Could not read image. Please enter UTR manually.");
     } finally {
-      ocrRunning = false; document.getElementById("msubmitBtn").disabled = false;
+      if (token === ocrRunId) {
+        ocrRunning = false;
+        setPreviewBtnBusy(false);
+      }
     }
   }
 
-  const MAX_FILE_BYTES = 5 * 1024 * 1024;
+  function setUploadUI(mode, pct, tooltip) {
+    const wrap = document.getElementById("uploadProgressWrap");
+    const fill = document.getElementById("uploadFill");
+    const badge = document.getElementById("uploadStateBadge");
 
-  document.getElementById("mproofFile").addEventListener("change", function(e) { handleMovieFileUpload(e); });
-
-  const muz = document.getElementById("mUploadZone");
-  muz.addEventListener("dragover",  e => { e.preventDefault(); muz.classList.add("dragover"); });
-  muz.addEventListener("dragleave", () => muz.classList.remove("dragover"));
-  muz.addEventListener("drop", e => {
-    e.preventDefault(); muz.classList.remove("dragover");
-    if (e.dataTransfer.files[0]) {
-      document.getElementById("mproofFile").files = e.dataTransfer.files;
-      handleMovieFileUpload({ target: document.getElementById("mproofFile") });
-    }
-  });
-
-  function handleMovieFileUpload(e) {
-    const file = e.target.files[0]; if (!file) return;
-
-    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-      alert("Invalid file type. Please upload a JPG, PNG, or WEBP image.");
-      e.target.value = "";
-      document.getElementById("mUploadPreview").style.display = "none";
+    if (mode === "hidden") {
+      wrap.className = "upload-status-row";
+      fill.style.width = "0%";
+      fill.classList.remove("indeterminate");
+      wrap.title = "";
+      badge.title = "";
       return;
     }
 
-    const sizeWarn = document.getElementById("merr-filesize");
-    if (file.size > MAX_FILE_BYTES) {
-      sizeWarn.classList.add("show");
-      document.getElementById("merr-proof").classList.remove("show");
-      document.getElementById("mUploadPreview").style.display = "none";
-      e.target.value = ""; return;
+    wrap.className = "upload-status-row show" + (mode === "done" ? " done" : mode === "local" ? " local" : mode === "error" ? " error" : "");
+    fill.style.width = `${Math.max(0, Math.min(100, Math.round(pct)))}%`;
+    fill.classList.toggle("indeterminate", mode === "indeterminate");
+    wrap.title = tooltip || "";
+    badge.title = tooltip || "";
+
+    if (mode === "done" || mode === "local") {
+      badge.innerHTML = CHECK_BADGE_HTML;
+    } else if (mode === "error") {
+      badge.innerHTML = `<span style="color:#B91C1C;font-weight:800;font-size:0.78rem;">!</span>`;
+    } else {
+      badge.innerHTML = `<span class="mini-spinner"></span>`;
     }
-
-    sizeWarn.classList.remove("show");
-    document.getElementById("mFileName").textContent = file.name;
-    document.getElementById("mUploadPreview").style.display = "flex";
-    document.getElementById("merr-proof").classList.remove("show");
-    const img = document.getElementById("mpreviewImg");
-
-    const r = new FileReader(); r.onload = ev => { img.src = ev.target.result; img.style.display = "block"; }; r.readAsDataURL(file);
-    runOCROnFile(file);
   }
-
-  /* ==========================================================================
-      SCREENSHOT STORAGE
-      Firestore caps a single document at 1,048,576 bytes. A raw Base64 copy of a
-      phone screenshot blows past that and takes the ENTIRE booking record down
-      with it, so the local fallback compresses before encoding.
-
-      FIX: the old version tried 5 fixed passes and gave up with an empty string
-      if none fit, silently dropping the screenshot. This version walks a wider
-      ladder of sizes/qualities, always keeps the smallest candidate it manages
-      to produce, and returns THAT as a last resort instead of "".
-      ========================================================================== */
-  const FIRESTORE_SAFE_CHARS = 700000; // headroom for the other fields
 
   function compressToDataURL(file, maxChars = FIRESTORE_SAFE_CHARS) {
     return new Promise((resolve) => {
@@ -888,7 +1116,7 @@
           h = Math.max(1, Math.round(h * ratio));
 
           canvas.width = w; canvas.height = h;
-          ctx.fillStyle = "#FFFFFF";          // flatten PNG transparency
+          ctx.fillStyle = "#FFFFFF";
           ctx.fillRect(0, 0, w, h);
           ctx.drawImage(img, 0, 0, w, h);
 
@@ -898,12 +1126,6 @@
             if (candidate.length <= maxChars) { resolve(candidate); return; }
           }
         }
-
-        // Absolute last resort: hand back the smallest version we managed to
-        // produce, even if it's a little over budget — losing the image
-        // entirely is worse than a slightly-too-big Firestore write, and the
-        // caller's own retry-without-screenshot logic still protects the
-        // booking record itself if this really doesn't fit.
         resolve(smallestCandidate);
       };
 
@@ -921,87 +1143,191 @@
     return new Blob([arr], { type: mime });
   }
 
-  // Cloudinary upload — waits for a real result instead of racing a short
-  // timeout, and spaces retries apart with real delays so a flaky connection
-  // gets several genuine, unhurried chances before we ever fall back to the
-  // locally-compressed copy.
   function wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
-  async function uploadToCloudinary(file) {
-    const compressedDataUrl = await compressToDataURL(file);
-    if (!compressedDataUrl) {
-      console.error("Screenshot could not be compressed at all (unreadable image?).");
-      return "";
-    }
+  function xhrUploadCloudinary(blob, token, onProgress) {
+    return new Promise((resolve) => {
+      const formData = new FormData();
+      formData.append("file", blob, "payment.jpg");
+      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
 
-    const blob = dataURLtoBlob(compressedDataUrl);
-    const MAX_ATTEMPTS = 4;
-    const ATTEMPT_TIMEOUT_MS = 25000;     // real per-attempt network budget
-    const RETRY_DELAYS_MS = [2000, 4000, 8000]; // spacing before attempts 2, 3, 4
+      const xhr = new XMLHttpRequest();
+      activeUploadXHR = xhr;
+      xhr.open("POST", CLOUDINARY_URL, true);
+      xhr.timeout = 30000;
 
-    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-      if (attempt > 1) {
-        const delay = RETRY_DELAYS_MS[attempt - 2] || 8000;
-        if (typeof updateLoadingText === "function") {
-          updateLoadingText(`Retrying upload in ${Math.round(delay/1000)}s…`);
+      xhr.upload.onprogress = (ev) => {
+        if (token !== uploadRunId) return;
+        if (ev.lengthComputable && ev.total > 0) {
+          onProgress(Math.round((ev.loaded / ev.total) * 100));
         }
-        await wait(delay);
-      }
+      };
 
-      try {
-        if (typeof updateLoadingText === "function") {
-          updateLoadingText(attempt === 1 ? "Uploading screenshot…" : `Uploading screenshot… (attempt ${attempt} of ${MAX_ATTEMPTS})`);
-        }
-        const formData = new FormData();
-        formData.append("file", blob, "payment.jpg");
-        formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), ATTEMPT_TIMEOUT_MS);
-        const response = await fetch(CLOUDINARY_URL, { method: "POST", body: formData, signal: controller.signal });
-        clearTimeout(timeout);
-
-        if (response.ok) {
-          const data = await response.json();
-          if (data.secure_url) return data.secure_url;
-          console.warn("Cloudinary responded 200 but returned no secure_url — check that the preset is Unsigned.", data);
+      xhr.onload = () => {
+        if (activeUploadXHR === xhr) activeUploadXHR = null;
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try {
+            const data = JSON.parse(xhr.responseText);
+            if (data.secure_url) { resolve({ url: data.secure_url, fatal: false }); return; }
+          } catch (e) {}
+          resolve({ url: "", fatal: false });
         } else {
-          let bodyText = "";
-          try { bodyText = await response.text(); } catch (_) {}
-          console.warn(`Cloudinary upload attempt ${attempt} failed — status ${response.status}. Response: ${bodyText}`);
-          // A 400 with an "Upload preset not found" style message means every
-          // retry will fail the same way — stop burning the ~14s of delay and
-          // fall straight to the local fallback instead of making the user wait.
-          if (response.status === 400 && /preset/i.test(bodyText)) {
-            console.error("Cloudinary upload_preset misconfigured — check the preset name/mode in the Cloudinary dashboard:", CLOUDINARY_UPLOAD_PRESET);
-            break;
-          }
+          const bodyText = xhr.responseText || "";
+          const presetFatal = xhr.status === 400 && /preset/i.test(bodyText);
+          resolve({ url: "", fatal: presetFatal });
         }
-      } catch (e) {
-        console.warn(`Cloudinary upload attempt ${attempt} failed or timed out (${ATTEMPT_TIMEOUT_MS/1000}s cap).`, e);
+      };
+
+      xhr.onerror = () => { if (activeUploadXHR === xhr) activeUploadXHR = null; resolve({ url: "", fatal: false }); };
+      xhr.ontimeout = () => { if (activeUploadXHR === xhr) activeUploadXHR = null; resolve({ url: "", fatal: false }); };
+      xhr.onabort = () => { if (activeUploadXHR === xhr) activeUploadXHR = null; resolve({ aborted: true, url: "", fatal: false }); };
+
+      xhr.send(formData);
+    });
+  }
+
+  function startScreenshotUpload(file) {
+    if (activeUploadXHR) { try { activeUploadXHR.abort(); } catch (e) {} activeUploadXHR = null; }
+    const token = ++uploadRunId;
+    uploadedScreenshotUrl = "";
+    uploadState = "uploading";
+    setUploadUI("indeterminate", 15, "Compressing screenshot…");
+
+    const promise = (async () => {
+      const compressedDataUrl = await compressToDataURL(file);
+      if (token !== uploadRunId) return "";
+
+      if (!compressedDataUrl) {
+        uploadState = "error";
+        setUploadUI("error", 100, "Could not process image. Tap Retry or pick another screenshot.");
+        return "";
       }
+
+      const blob = dataURLtoBlob(compressedDataUrl);
+      const MAX_ATTEMPTS = 3;
+      const RETRY_DELAYS_MS = [1500, 3500];
+
+      for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+        if (token !== uploadRunId) return "";
+        if (attempt > 1) {
+          const delay = RETRY_DELAYS_MS[attempt - 2] || 3500;
+          setUploadUI("indeterminate", 15, `Retrying upload (${attempt}/${MAX_ATTEMPTS})…`);
+          await wait(delay);
+          if (token !== uploadRunId) return "";
+        }
+
+        setUploadUI("uploading", 15, "Uploading screenshot…");
+        const res = await xhrUploadCloudinary(blob, token, (pct) => {
+          if (token !== uploadRunId) return;
+          const displayPct = Math.max(15, Math.min(99, pct));
+          setUploadUI(displayPct >= 99 ? "indeterminate" : "uploading", displayPct, displayPct >= 99 ? "Finalizing upload…" : `Uploading… ${displayPct}%`);
+        });
+
+        if (token !== uploadRunId || res.aborted) return "";
+        if (res.url) {
+          uploadedScreenshotUrl = res.url;
+          uploadState = "done";
+          setUploadUI("done", 100, "Uploaded");
+          return res.url;
+        }
+        if (res.fatal) break;
+      }
+
+      if (token !== uploadRunId) return "";
+      uploadedScreenshotUrl = compressedDataUrl;
+      uploadState = "local";
+      setUploadUI("local", 100, "Saved compressed backup copy");
+      return compressedDataUrl;
+    })();
+
+    activeUploadPromise = promise;
+    return promise;
+  }
+
+  function retrySelectedUpload() {
+    if (mSelectedFile) startScreenshotUpload(mSelectedFile);
+  }
+
+  function resetUploadState() {
+    uploadRunId++;
+    ocrRunId++;
+    if (activeUploadXHR) { try { activeUploadXHR.abort(); } catch (e) {} activeUploadXHR = null; }
+    activeUploadPromise = null;
+    mSelectedFile = null;
+    uploadedScreenshotUrl = "";
+    uploadState = "idle";
+    ocrRunning = false;
+
+    document.getElementById("mproofFile").value = "";
+    document.getElementById("mpreviewImg").src = "";
+    document.getElementById("mpreviewImg").style.display = "none";
+    document.getElementById("mFileName").textContent = "";
+    setUploadUI("hidden");
+    setUTRStatus("", "");
+    document.getElementById("merr-proof").classList.remove("show");
+    document.getElementById("merr-filesize").classList.remove("show");
+    document.getElementById("merr-utr").classList.remove("show");
+    document.getElementById("utrInput").value = "";
+    document.getElementById("utrInput").classList.remove("auto-filled", "error");
+    setPreviewBtnBusy(false);
+  }
+
+  document.getElementById("mproofFile").addEventListener("change", function(e) {
+    const file = e.target.files[0];
+    e.target.value = "";
+    handleMovieFileUpload(file);
+  });
+
+  const muz = document.getElementById("mUploadZone");
+  muz.addEventListener("dragover",  e => { e.preventDefault(); muz.classList.add("dragover"); });
+  muz.addEventListener("dragleave", () => muz.classList.remove("dragover"));
+  muz.addEventListener("drop", e => {
+    e.preventDefault(); muz.classList.remove("dragover");
+    const dropped = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (dropped) handleMovieFileUpload(dropped);
+  });
+
+  function handleMovieFileUpload(file) {
+    if (!file) return;
+
+    resetUploadState();
+
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      alert("Invalid file type. Please upload a JPG, PNG, or WEBP image.");
+      return;
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      document.getElementById("merr-filesize").classList.add("show");
+      return;
     }
 
-    if (typeof updateLoadingText === "function") {
-      updateLoadingText("Saving locally…");
-    }
-    console.warn("All Cloudinary attempts exhausted, using local compressed copy instead.");
-    return compressedDataUrl;
+    mSelectedFile = file;
+    document.getElementById("mFileName").textContent = file.name;
+    const img = document.getElementById("mpreviewImg");
+    const r = new FileReader();
+    r.onload = ev => { img.src = ev.target.result; img.style.display = "block"; };
+    r.readAsDataURL(file);
+
+    startScreenshotUpload(file);
+    runOCROnFile(file, ocrRunId);
   }
 
   function playSuccessSound() {
     try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      if (ctx.state === "suspended") ctx.resume();
       [[523.25,0,0.12],[659.25,0.1,0.12],[783.99,0.2,0.12],[1046.5,0.33,0.28]].forEach(([f,w,d]) => {
         const o = ctx.createOscillator(), g = ctx.createGain();
         o.connect(g); g.connect(ctx.destination); o.type = "sine";
-        o.frequency.setValueAtTime(f, ctx.currentTime+w);
-        g.gain.setValueAtTime(0, ctx.currentTime+w);
-        g.gain.linearRampToValueAtTime(0.16, ctx.currentTime+w+0.02);
-        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+w+d+0.1);
-        o.start(ctx.currentTime+w); o.stop(ctx.currentTime+w+d+0.15);
+        o.frequency.setValueAtTime(f, ctx.currentTime + w);
+        g.gain.setValueAtTime(0, ctx.currentTime + w);
+        g.gain.linearRampToValueAtTime(0.16, ctx.currentTime + w + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + w + d + 0.1);
+        o.start(ctx.currentTime + w); o.stop(ctx.currentTime + w + d + 0.15);
       });
-    } catch(e) {}
+    } catch (e) {}
   }
 
   function showMErr(id, show) {
@@ -1009,8 +1335,6 @@
     const map = { "merr-name":"mfullName","merr-year":"mgradYear","merr-dept":"mdepartment","merr-mobile":"mmobile" };
     if (map[id]) document.getElementById(map[id]).classList.toggle("error", show);
   }
-
-  document.getElementById("mmobile").addEventListener("input", function() { this.value = this.value.replace(/\D/g, ""); });
 
   function markStep(doneDot, doneLine, activeDot) {
     const d = document.getElementById(doneDot);
@@ -1026,27 +1350,80 @@
     const mob   = document.getElementById("mmobile").value.trim();
     const terms = document.getElementById("mtermsCheck").checked;
     let valid = true;
-    showMErr("merr-name",    !name);                     if (!name)  valid = false;
+
+    showMErr("merr-name", !name);
+    if (!name) valid = false;
+
     const mobOk = /^\d{10}$/.test(mob);
-    showMErr("merr-mobile", !mobOk);                    if (!mobOk) valid = false;
-    showMErr("merr-year",    !year);                     if (!year)  valid = false;
-    showMErr("merr-dept",    !dept);                     if (!dept)  valid = false;
+    showMErr("merr-mobile", !mobOk);
+    if (!mobOk) valid = false;
+
+    const yearErrEl = document.getElementById("merr-year");
+    const yearOk = !!year && isYearOpen(year);
+    yearErrEl.textContent = !year ? "Please select your year" : "Bookings for this year are currently closed";
+    showMErr("merr-year", !yearOk);
+    if (!yearOk) valid = false;
+
+    showMErr("merr-dept", !dept);
+    if (!dept) valid = false;
+
     document.getElementById("merr-terms").classList.toggle("show", !terms);
     if (!terms) valid = false;
     if (!valid) return;
 
+    mSelectedYear = year;
     if (mPrefetchedId && mPrefetchYear === year) { mBookingId = mPrefetchedId; mPrefetchedId = ""; }
     else mBookingId = generateBookingId(year);
 
-    const cfg = MOVIE_CONFIG[year];
-    if (cfg && cfg.upi) {
-      document.getElementById("movieQRSection").style.display = "block";
+    const cfg = getPayment(year);
+    const flex = cfg.flexible === true;
+    const hasAmtVal = cfg.amount !== "" && cfg.amount !== null && cfg.amount !== undefined;
+    const rawAmt = hasAmtVal ? Number(cfg.amount) : NaN;
+    const hasValidAmt = Number.isFinite(rawAmt) && rawAmt >= 0;
+    const isFree = !flex && hasValidAmt && rawAmt === 0;
+    const payConfigured = isFree || (!!cfg.upi && (flex || (hasValidAmt && rawAmt > 0)));
+
+    mAmount = (flex || !hasValidAmt) ? 0 : rawAmt;
+    mFlex = flex;
+    mNeedsPayment = !isFree;
+
+    document.getElementById("payDivider").style.display = isFree ? "none" : "";
+    document.getElementById("payProofBlock").style.display = isFree ? "none" : "";
+    document.getElementById("paymentInstructionText").innerHTML = isFree
+      ? "This ticket is <strong>free</strong>. No payment is needed."
+      : flex
+        ? "Scan the QR code and enter any amount you like in your UPI app."
+        : payConfigured
+          ? 'Please scan the QR code to pay <strong style="color: var(--dark);" class="amt"></strong>.'
+          : "Payment setup for your year is pending. Please check back shortly.";
+
+    if (payConfigured) showAmount(mAmount, flex);
+    else document.querySelectorAll(".amt").forEach(el => { el.textContent = "TBD"; });
+
+    const qrOn = on => {
+      document.getElementById("movieQRSection").style.display = on ? "block" : "none";
       document.getElementById("movieQRUnavail").style.display = "none";
-      document.getElementById("movieQRImg").src = makePaymentQR(cfg.upi);
-    } else {
-      document.getElementById("movieQRSection").style.display = "none";
+    };
+
+    if (isFree) {
+      qrOn(false);
+      setPreviewBtnBusy(false);
+    } else if (!payConfigured) {
+      qrOn(false);
       document.getElementById("movieQRUnavail").style.display = "block";
+      setPreviewBtnBusy(true, "Payment Unavailable");
+    } else {
+      document.getElementById("movieUpiId").textContent = cfg.upi;
+      qrOn(true);
+      if (flex) {
+        document.querySelectorAll(".qr-label .amt").forEach(el => { el.textContent = "any amount"; });
+        document.getElementById("movieQRImg").src = makePaymentQR(cfg.upi);
+      } else {
+        document.getElementById("movieQRImg").src = makePaymentQR(cfg.upi, mAmount);
+      }
+      setPreviewBtnBusy(ocrRunning, ocrRunning ? "Scanning UTR…" : "Preview Ticket →");
     }
+
     markStep("mdot1", "mline1", "mdot2");
     document.getElementById("mpStep1").style.display = "none";
     document.getElementById("mpStep2").style.display = "block";
@@ -1054,44 +1431,54 @@
   }
 
   function movieGoToStep3() {
-    if (ocrRunning) { alert("⏳ Scanning image. Please wait."); return; }
-    const file = document.getElementById("mproofFile").files[0];
-    const utrVal = document.getElementById("utrInput").value.trim() || window.detectedUTR;
+    if (ocrRunning) { alert("⏳ Scanning image for UTR. Please wait a moment."); return; }
 
-    if (!utrVal) {
+    const utrVal = document.getElementById("utrInput").value.trim();
+
+    if (mNeedsPayment && !mSelectedFile) {
+      document.getElementById("merr-proof").classList.add("show");
+      return;
+    }
+    if (mNeedsPayment && uploadState === "error") {
+      alert("⚠️ Your screenshot could not be processed. Please tap Retry or upload another image.");
+      return;
+    }
+    if (mNeedsPayment && !utrVal) {
       document.getElementById("merr-utr").classList.add("show");
       document.getElementById("utrInput").classList.add("error");
       document.getElementById("utrInput").focus();
       return;
-    } else {
-      document.getElementById("merr-utr").classList.remove("show");
-      document.getElementById("utrInput").classList.remove("error");
     }
+    document.getElementById("merr-utr").classList.remove("show");
+    document.getElementById("utrInput").classList.remove("error");
 
-    if (!file) { document.getElementById("merr-proof").classList.add("show"); return; }
-    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) { alert("Please upload a valid image (JPG, PNG, WEBP)."); return; }
-    if (file.size > MAX_FILE_BYTES) { document.getElementById("merr-filesize").classList.add("show"); return; }
-
-    window.detectedUTR = utrVal;
     const name = document.getElementById("mfullName").value.trim();
-    const year = document.getElementById("mgradYear").value;
+    const year = mSelectedYear || document.getElementById("mgradYear").value;
     const dept = document.getElementById("mdepartment").value;
     const mob  = document.getElementById("mmobile").value.trim();
     const yl   = YEAR_LABEL[year] || year;
-    document.getElementById("t-name").textContent         = name;
-    document.getElementById("t-year").textContent         = yl;
-    document.getElementById("t-dept").textContent         = dept;
-    document.getElementById("t-mobile").textContent       = "+91 " + mob;
+
+    document.getElementById("t-name").textContent       = name;
+    document.getElementById("t-year").textContent       = yl;
+    document.getElementById("t-dept").textContent       = dept;
+    document.getElementById("t-mobile").textContent     = "+91 " + mob;
     document.getElementById("t-booking-id").textContent = mBookingId;
-    document.getElementById("t-qr").src = makeTicketQR(name, yl, dept, "+91 "+mob, mBookingId);
+    document.getElementById("t-qr").src = makeTicketQR(name, yl, dept, "+91 " + mob, mBookingId);
+
     markStep("mdot2", "mline2", "mdot3");
     document.getElementById("mpStep2").style.display = "none";
     document.getElementById("mpStep3").style.display = "block";
     window.scrollTo({ top:0, behavior:"smooth" });
   }
 
+  function clearFlipTimers() {
+    clearTimeout(flipTimer); flipTimer = null;
+    clearInterval(countdownInterval); countdownInterval = null;
+  }
+
   function movieGoBackToStep1() {
-    mBookingId = ""; mPrefetchedId = ""; mPrefetchYear = "";
+    clearFlipTimers();
+    mBookingId = ""; mPrefetchedId = ""; mPrefetchYear = ""; mSelectedYear = "";
     document.getElementById("mpStep3").style.display = "none";
     document.getElementById("mpStep2").style.display = "none";
     document.getElementById("mpStep1").style.display = "block";
@@ -1100,13 +1487,8 @@
       d.className = "step-dot" + (i === 0 ? " active" : ""); d.textContent = i + 1;
     });
     ["mline1","mline2"].forEach(id => document.getElementById(id).classList.remove("done"));
-    document.getElementById("mproofFile").value = "";
-    document.getElementById("mUploadPreview").style.display = "none";
-    document.getElementById("merr-filesize").classList.remove("show");
-    document.getElementById("utrStatus").className = "utr-status";
-    document.getElementById("utrInput").value = "";
-    document.getElementById("utrInput").classList.remove("auto-filled");
-    window.detectedUTR = "";
+    resetUploadState();
+    window.applySettings();
     window.scrollTo({ top:0, behavior:"smooth" });
   }
 
@@ -1115,10 +1497,6 @@
     if (el) el.textContent = msg;
   }
 
-  // FIX: guards against submitting before the Firebase module has finished
-  // loading. Without this, a very fast submit (or a slow network fetching the
-  // Firebase SDK) could call window.saveToFirestore before it exists, which
-  // silently aborted the whole submission with no image ever recorded.
   function waitForFirestoreReady(timeoutMs = 10000) {
     return new Promise((resolve) => {
       if (window._firestoreIsReady) { resolve(true); return; }
@@ -1127,32 +1505,107 @@
     });
   }
 
-  async function movieSubmitForm() {
-    const file = document.getElementById("mproofFile").files[0];
-    const utr = document.getElementById("utrInput").value.trim() || window.detectedUTR || "";
+  function performFlip(showTicket) {
+    if (isFlipping || showingTicketFace === showTicket) return;
+    const stage = document.getElementById("flipStage");
+    const msgBlock = document.getElementById("successMessageBlock");
+    const ticketBlock = document.getElementById("ticketBlock");
+    clearFlipTimers();
+    isFlipping = true;
+    showingTicketFace = showTicket;
 
-    if (!utr) {
+    stage.classList.add("flip-out");
+    setTimeout(() => {
+      msgBlock.style.display = showTicket ? "none" : "block";
+      ticketBlock.style.display = showTicket ? "block" : "none";
+      stage.classList.remove("flip-out");
+      stage.classList.add("flip-prep");
+      void stage.offsetWidth;
+      stage.classList.remove("flip-prep");
+      isFlipping = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }, 280);
+  }
+
+  function flipToTicketNow() {
+    performFlip(true);
+  }
+
+  function flipBackToConfirm() {
+    document.getElementById("flipCountdownText").textContent = "Your pass is ready whenever you need it.";
+    document.getElementById("flipCountdownFill").style.transition = "none";
+    document.getElementById("flipCountdownFill").style.transform = "scaleX(0)";
+    performFlip(false);
+  }
+
+  function startSuccessFlipCountdown() {
+    clearFlipTimers();
+    showingTicketFace = false;
+    isFlipping = false;
+    const msgBlock = document.getElementById("successMessageBlock");
+    const ticketBlock = document.getElementById("ticketBlock");
+    const fill = document.getElementById("flipCountdownFill");
+    const txt = document.getElementById("flipCountdownText");
+
+    msgBlock.style.display = "block";
+    ticketBlock.style.display = "none";
+
+    const tick = document.getElementById("successTickCircle");
+    if (tick) {
+      const fresh = tick.cloneNode(true);
+      tick.parentNode.replaceChild(fresh, tick);
+    }
+
+    let secsLeft = 4;
+    txt.textContent = `Opening your pass in ${secsLeft}s…`;
+    fill.style.transition = "none";
+    fill.style.transform = "scaleX(1)";
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        fill.style.transition = "transform 4s linear";
+        fill.style.transform = "scaleX(0)";
+      });
+    });
+
+    countdownInterval = setInterval(() => {
+      secsLeft--;
+      if (secsLeft > 0) txt.textContent = `Opening your pass in ${secsLeft}s…`;
+      else { clearInterval(countdownInterval); countdownInterval = null; }
+    }, 1000);
+
+    flipTimer = setTimeout(() => performFlip(true), 4000);
+  }
+
+  async function movieSubmitForm() {
+    if (isSubmitting) return;
+
+    const utr = mNeedsPayment ? document.getElementById("utrInput").value.trim() : "";
+
+    if (mNeedsPayment && !utr) {
       alert("⚠️ UTR / UPI Reference No. is mandatory.");
       document.getElementById("utrInput").focus();
       return;
     }
-
-    if (!file) {
+    if (mNeedsPayment && !mSelectedFile) {
       alert("⚠️ Please upload your payment screenshot.");
       return;
     }
-    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) { alert("Please upload a valid image (JPG, PNG, WEBP)."); return; }
-    if (file.size > MAX_FILE_BYTES) { document.getElementById("merr-filesize").classList.add("show"); return; }
 
     const name = document.getElementById("mfullName").value.trim();
-    const year = document.getElementById("mgradYear").value;
+    const year = mSelectedYear || document.getElementById("mgradYear").value;
     const dept = document.getElementById("mdepartment").value;
     const mob  = document.getElementById("mmobile").value.trim();
     const yl   = YEAR_LABEL[year] || year;
     const btn  = document.getElementById("mfinalSubmitBtn");
 
+    if (!isYearOpen(year)) {
+      alert("Bookings for " + (yl || "your year") + " are closed. If you have already paid, please contact the committee.");
+      return;
+    }
+
+    isSubmitting = true;
     btn.disabled = true;
-    btn.innerHTML = "⏳ Uploading & Submitting…";
+    btn.innerHTML = "⏳ Submitting…";
     updateLoadingText("Connecting…");
     document.getElementById("loadingOverlay").style.display = "flex";
 
@@ -1164,20 +1617,19 @@
         throw new Error("Could not connect to the booking database. Please check your internet connection and try again — your booking has NOT been recorded yet.");
       }
 
-      // Upload image — now genuinely waits for Cloudinary to confirm (with
-      // retries) rather than racing a short timeout and falling back silently.
-      updateLoadingText("Uploading screenshot…");
-      const screenshotUrl = await uploadToCloudinary(file);
-
-      // Google Sheets: never push a huge Base64 blob into a cell — send a marker instead.
-      const sheetScreenshot = !screenshotUrl
-        ? "Not saved (upload failed)"
-        : screenshotUrl.startsWith("data:")
-          ? "Stored in dashboard (inline)"
-          : screenshotUrl;
-
-      const sheetPayload = { action:"addBooking", bookingId:mBookingId, name, year:yl, branch:dept, mobile:"+91"+mob, utr, amount:"300", timestamp:ts, status:"Submitted", screenshotUrl: sheetScreenshot };
-      sendToGoogleSheet(year, sheetPayload);
+      let screenshotUrl = "";
+      if (mNeedsPayment && mSelectedFile) {
+        if (uploadedScreenshotUrl) {
+          screenshotUrl = uploadedScreenshotUrl;
+        } else if (activeUploadPromise) {
+          updateLoadingText("Finishing screenshot upload…");
+          screenshotUrl = await activeUploadPromise;
+        }
+        if (!screenshotUrl) {
+          updateLoadingText("Retrying screenshot upload…");
+          screenshotUrl = await startScreenshotUpload(mSelectedFile);
+        }
+      }
 
       updateLoadingText("Saving booking…");
       const saveResult = await window.saveToFirestore({
@@ -1187,7 +1639,9 @@
         branch: dept,
         mobile: "+91" + mob,
         utr,
+        amount: mFlex ? "" : String(mAmount),
         screenshotUrl,
+        needsPayment: mNeedsPayment,
         status: "Submitted",
         timestamp: ts
       });
@@ -1196,44 +1650,78 @@
         throw new Error("Could not save your booking. Please check your connection and try again — your booking has NOT been recorded yet.");
       }
 
+      const sheetScreenshot = !mNeedsPayment
+        ? "Free ticket"
+        : saveResult.screenshotType === "missing"
+          ? "Not saved (upload failed)"
+          : saveResult.screenshotType === "inline"
+            ? "Stored in dashboard (inline)"
+            : screenshotUrl;
+
+      sendToGoogleSheet(year, {
+        action: "addBooking",
+        bookingId: mBookingId,
+        name,
+        year: yl,
+        branch: dept,
+        mobile: "+91" + mob,
+        utr,
+        amount: mFlex ? "" : String(mAmount),
+        timestamp: ts,
+        status: "Submitted",
+        screenshotUrl: sheetScreenshot
+      });
+
       document.getElementById("loadingOverlay").style.display = "none";
 
       document.getElementById("msuccessNameMsg").textContent =
-        `Data submitted successfully, ${name}! Your booking request (${mBookingId}) has been recorded.`;
+        `Thank you, ${name}! Your booking request (${mBookingId}) has been recorded.`;
 
-      // FIX: if the screenshot genuinely never made it into the record (both
-      // Cloudinary and the local fallback failed, or the retry-without-image
-      // path kicked in), tell the user plainly instead of a silent full
-      // "success" that leaves the admin dashboard missing the proof of payment.
-      const warnNote = document.getElementById("screenshotWarnNote");
-      if (saveResult.screenshotType === "missing") {
-        warnNote.textContent = "⚠️ Your booking was recorded, but the payment screenshot could not be attached. Please send it directly to the committee with your Booking ID (" + mBookingId + ") so your payment can be verified.";
-        warnNote.style.display = "block";
+      const emailBox = document.getElementById("successEmailBox");
+      emailBox.textContent = "";
+      if (window._studentEmail) {
+        emailBox.className = "success-email-box";
+        emailBox.append("📧 Confirmation will be automatically emailed to ");
+        const emailStrong = document.createElement("strong");
+        emailStrong.textContent = window._studentEmail;
+        emailBox.appendChild(emailStrong);
+        emailBox.append(" once your payment is verified.");
+      } else if (window._studentSignedIn) {
+        emailBox.className = "success-email-box no-email";
+        emailBox.textContent = "Your account has no email address, so no confirmation email will be sent.";
       } else {
-        warnNote.style.display = "none";
+        emailBox.className = "success-email-box no-email";
+        emailBox.textContent = "You are not logged in, so no confirmation email will be sent. Save your pass below.";
       }
 
-      document.getElementById("ft-name").textContent         = name;
-      document.getElementById("ft-year").textContent         = yl;
-      document.getElementById("ft-dept").textContent         = dept;
-      document.getElementById("ft-mobile").textContent       = "+91 " + mob;
+      const missingProof = mNeedsPayment && saveResult.screenshotType === "missing";
+      const warnMsg = missingProof
+        ? "⚠️ Your booking was recorded, but the payment screenshot could not be attached. Please send it directly to the committee with your Booking ID (" + mBookingId + ") so your payment can be verified."
+        : "";
+      ["screenshotWarnNote", "screenshotWarnNoteTicket"].forEach(id => {
+        const el = document.getElementById(id);
+        el.textContent = warnMsg;
+        el.style.display = missingProof ? "block" : "none";
+      });
+
+      document.getElementById("ft-name").textContent       = name;
+      document.getElementById("ft-year").textContent       = yl;
+      document.getElementById("ft-dept").textContent       = dept;
+      document.getElementById("ft-mobile").textContent     = "+91 " + mob;
       document.getElementById("ft-booking-id").textContent = mBookingId;
-      document.getElementById("ft-qr").src = makeTicketQR(name, yl, dept, "+91 "+mob, mBookingId);
+      document.getElementById("ft-qr").src = makeTicketQR(name, yl, dept, "+91 " + mob, mBookingId);
 
       document.getElementById("movieFormContainer").style.display = "none";
-      document.getElementById("movieStepInd").style.display        = "none";
+      document.getElementById("movieStepInd").style.display       = "none";
       document.getElementById("movieSuccessScreen").style.display = "block";
 
-      const successBlock = document.getElementById("successMessageBlock");
-      const ticketBlock  = document.getElementById("ticketBlock");
-      successBlock.style.display = "block";
-      ticketBlock.style.display = "block";
-
+      startSuccessFlipCountdown();
       window.scrollTo({ top:0, behavior:"smooth" });
       playSuccessSound();
 
     } catch (err) {
       document.getElementById("loadingOverlay").style.display = "none";
+      isSubmitting = false;
       btn.disabled = false;
       btn.innerHTML = "Confirm Booking";
       alert("❌ Submission error: " + err.message);
@@ -1243,7 +1731,7 @@
   async function downloadTicket() {
     const btn = document.getElementById("dlBtn");
     btn.innerHTML = "⏳ Preparing Pass…"; btn.disabled = true;
-    await new Promise(r => setTimeout(r, 400));
+    await new Promise(r => setTimeout(r, 250));
 
     const name   = document.getElementById("ft-name").textContent;
     const year   = document.getElementById("ft-year").textContent;
@@ -1251,6 +1739,7 @@
     const mobile = document.getElementById("ft-mobile").textContent;
     const bid    = document.getElementById("ft-booking-id").textContent;
     const qrSrc  = makeTicketQR(name, year, dept, mobile, bid);
+    const amtTxt = mFlex ? "As paid" : (mAmount === 0 ? "Free" : "₹" + mAmount);
 
     const clone  = document.createElement("div");
     clone.style.cssText = "position:fixed;left:-9999px;top:0;width:360px;background:#F1F5F9;padding:20px;font-family:'Inter',Arial,sans-serif;z-index:-1;pointer-events:none;box-sizing:border-box;";
@@ -1268,7 +1757,7 @@
           <div style="display:flex; gap:12px; padding-top:14px; border-top:1px dashed #E2E8F0; box-sizing:border-box;">
             <div style="flex:1;"><div style="font-size:9px; font-weight:600; color:#64748B; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px; font-family:'Plus Jakarta Sans',sans-serif;">Type</div><div style="font-size:12px; font-weight:600; color:#1E293B;">Telugu Film</div></div>
             <div style="flex:1;"><div style="font-size:9px; font-weight:600; color:#64748B; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px; font-family:'Plus Jakarta Sans',sans-serif;">Venue</div><div style="font-size:12px; font-weight:600; color:#1E293B; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Gold Cinema</div></div>
-            <div style="flex:1;"><div style="font-size:9px; font-weight:600; color:#64748B; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px; font-family:'Plus Jakarta Sans',sans-serif;">Amount</div><div style="font-size:12px; font-weight:600; color:#1E293B;">₹300</div></div>
+            <div style="flex:1;"><div style="font-size:9px; font-weight:600; color:#64748B; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px; font-family:'Plus Jakarta Sans',sans-serif;">Amount</div><div style="font-size:12px; font-weight:600; color:#1E293B;">${escHtml(amtTxt)}</div></div>
           </div>
         </div>
 
@@ -1280,20 +1769,20 @@
 
         <div style="padding:16px 20px; display:flex; align-items:center; gap:20px; background:#F8FAFC; box-sizing:border-box;">
           <div style="background:#FFF; border-radius:12px; padding:6px; display:inline-block; border:1px solid #E2E8F0; flex-shrink:0;">
-            <img src="${qrSrc}" style="display:block; width:100px; height:100px; border-radius:4px; image-rendering:pixelated;"/>
+            <img id="dl-qr-img" src="${qrSrc}" style="display:block; width:100px; height:100px; border-radius:4px; image-rendering:pixelated;"/>
           </div>
           <div style="flex:1; min-width:0;">
             <div style="font-size:10px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px; font-family:'Plus Jakarta Sans',sans-serif;">Booking ID</div>
-            <div style="font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:22px; color:#0F172A; letter-spacing:0.01em; line-height:1.1; word-break:break-all;">${bid}</div>
+            <div style="font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:22px; color:#0F172A; letter-spacing:0.01em; line-height:1.1; word-break:break-all;">${escHtml(bid)}</div>
           </div>
         </div>
 
         <div style="padding:18px 20px; background:#FFFFFF; border-top:1px solid #E2E8F0; box-sizing:border-box;">
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px 16px;">
-            <div><div style="font-size:9px; font-weight:600; color:#64748B; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px; font-family:'Plus Jakarta Sans',sans-serif;">Name</div><div style="font-size:13px; font-weight:600; color:#1E293B; word-break:break-word;">${name}</div></div>
-            <div><div style="font-size:9px; font-weight:600; color:#64748B; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px; font-family:'Plus Jakarta Sans',sans-serif;">Mobile</div><div style="font-size:13px; font-weight:600; color:#1E293B;">${mobile}</div></div>
-            <div><div style="font-size:9px; font-weight:600; color:#64748B; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px; font-family:'Plus Jakarta Sans',sans-serif;">Year</div><div style="font-size:13px; font-weight:600; color:#1E293B;">${year}</div></div>
-            <div><div style="font-size:9px; font-weight:600; color:#64748B; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px; font-family:'Plus Jakarta Sans',sans-serif;">Branch</div><div style="font-size:13px; font-weight:600; color:#1E293B;">${dept}</div></div>
+            <div><div style="font-size:9px; font-weight:600; color:#64748B; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px; font-family:'Plus Jakarta Sans',sans-serif;">Name</div><div style="font-size:13px; font-weight:600; color:#1E293B; word-break:break-word;">${escHtml(name)}</div></div>
+            <div><div style="font-size:9px; font-weight:600; color:#64748B; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px; font-family:'Plus Jakarta Sans',sans-serif;">Mobile</div><div style="font-size:13px; font-weight:600; color:#1E293B;">${escHtml(mobile)}</div></div>
+            <div><div style="font-size:9px; font-weight:600; color:#64748B; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px; font-family:'Plus Jakarta Sans',sans-serif;">Year</div><div style="font-size:13px; font-weight:600; color:#1E293B;">${escHtml(year)}</div></div>
+            <div><div style="font-size:9px; font-weight:600; color:#64748B; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px; font-family:'Plus Jakarta Sans',sans-serif;">Branch</div><div style="font-size:13px; font-weight:600; color:#1E293B;">${escHtml(dept)}</div></div>
           </div>
         </div>
 
@@ -1306,9 +1795,13 @@
     document.body.appendChild(clone);
 
     try {
+      const qrImg = clone.querySelector("#dl-qr-img");
+      if (qrImg && typeof qrImg.decode === "function") {
+        await qrImg.decode().catch(() => {});
+      }
+
       const canvas = await html2canvas(clone, {
         useCORS: true,
-        allowTaint: true,
         scale: 3,
         backgroundColor: "#F1F5F9",
         windowWidth: 360,
@@ -1318,16 +1811,17 @@
       const link = document.createElement("a");
       link.download = `MoviePass-${bid}.png`;
       link.href = canvas.toDataURL("image/png");
+      document.body.appendChild(link);
       link.click();
+      document.body.removeChild(link);
     } catch (e) {
       alert("Download failed. Please take a screenshot of the pass directly.");
     } finally {
-      document.body.removeChild(clone);
+      if (clone.parentNode) clone.parentNode.removeChild(clone);
       btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 11l5 5 5-5"/><path d="M4 20h16"/></svg> Download Pass`;
       btn.disabled = false;
     }
   }
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v31edd6df95cf4e85bb4c19e7a9bdbcba1788362987495" integrity="sha512-iIg7k2xntmwu6/uSb5tpc/hySgZc4eoL31yB29W6tJFo2akwjPWcEqnCEdJvGexCL0KEQwVYv5BlowfhVz26hg==" data-cf-beacon='{"version":"2024.11.0","token":"66761a9200ff42729b8c9caefacc4af9","r":1,"spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
