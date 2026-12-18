@@ -624,7 +624,7 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
           Download Pass
         </button>
-        <a href="index" class="movie-back-btn">← Back to Dashboard</a>
+        <a href="index.html" class="movie-back-btn">← Back to Dashboard</a>
         <div style="text-align:center;margin-top:0.2rem;">
           <button type="button" class="flip-link-btn" onclick="flipBackToConfirm()">← View Confirmation Message</button>
         </div>
@@ -641,9 +641,17 @@
 </div>
 
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
-  import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp, doc } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
-  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
+  import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp, doc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+  import {
+    initializeAuth,
+    getAuth,
+    indexedDBLocalPersistence,
+    browserLocalPersistence,
+    browserSessionPersistence,
+    inMemoryPersistence,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
   const firebaseConfig = {
     apiKey:            "AIzaSyDcShIu9jboeypiOtTczFNh4PS7BD2NTSw",
@@ -655,15 +663,27 @@
     measurementId:     "G-GNNYBNTQFC"
   };
 
-  const mainApp = initializeApp({
+  const mainConfig = {
     apiKey:     "AIzaSyDXi-_b6QwjAbC9b7DPw37u6LefeMaTwl0",
     authDomain: "nitstelugu.firebaseapp.com",
     projectId:  "nitstelugu",
     appId:      "1:480146246426:web:f779fd4a7ea4de12073aa3"
-  });
-  const studentAuth = getAuth(mainApp);
+  };
 
-  const app = initializeApp(firebaseConfig, "movie");
+  const mainApp = getApps().some(a => a.name === "[DEFAULT]") ? getApp() : initializeApp(mainConfig);
+
+  // Read-only Auth setup (no popupRedirectResolver iframe) using the same persistence order
+  // as the home page, avoiding IndexedDB lock/null-hydration issues on back navigation.
+  let studentAuth;
+  try {
+    studentAuth = initializeAuth(mainApp, {
+      persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence, inMemoryPersistence]
+    });
+  } catch (e) {
+    studentAuth = getAuth(mainApp);
+  }
+
+  const app = getApps().some(a => a.name === "movie") ? getApp("movie") : initializeApp(firebaseConfig, "movie");
   const db  = getFirestore(app);
 
   const EMAIL_API_URL = "https://script.google.com/macros/s/AKfycbyL2LZboWrfO9C-qCyuXLDgSFPH3ElO251sDDfqRU-iHJ_UTD2iXbY5Zo0Qgx8HFNGO/exec";
@@ -673,27 +693,40 @@
   const writePending = list => { try { localStorage.setItem(PENDING_KEY, JSON.stringify(list)); } catch (e) {} };
   const toHex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
 
+  let isRegisteringPending = false;
   async function registerPending() {
+    if (isRegisteringPending) return;
     const user = studentAuth.currentUser;
     if (!user || !EMAIL_API_URL.startsWith("https://")) return;
-    for (const item of readPending().filter(p => p.uid === user.uid)) {
-      try {
-        const res = await fetch(EMAIL_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "register",
-            idToken: await user.getIdToken(),
-            bookingDocId: item.id,
-            claim: item.claim
-          })
-        });
-        const out = await res.json();
-        if (out.ok) writePending(readPending().filter(p => p.id !== item.id));
-        else console.warn("Email registration:", out.error);
-      } catch (e) {
-        console.warn("Email registration will be retried:", e.message);
+    const items = readPending().filter(p => p.uid === user.uid);
+    if (!items.length) return;
+
+    isRegisteringPending = true;
+    try {
+      const idToken = await user.getIdToken();
+      for (const item of items) {
+        try {
+          const res = await fetch(EMAIL_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "register",
+              idToken,
+              bookingDocId: item.id,
+              claim: item.claim
+            })
+          });
+          const out = await res.json();
+          if (out.ok) writePending(readPending().filter(p => p.id !== item.id));
+          else console.warn("Email registration:", out.error);
+        } catch (e) {
+          console.warn("Email registration will be retried:", e.message);
+        }
       }
+    } catch (e) {
+      console.warn("Could not read auth token for email registration:", e.message);
+    } finally {
+      isRegisteringPending = false;
     }
   }
 
@@ -727,21 +760,54 @@
   }
 
   const pageLoadAt = Date.now();
-  onAuthStateChanged(studentAuth, user => {
-    window._studentSignedIn = !!user;
-    window._studentEmail = (user && user.email) ? user.email : "";
-    clearTimeout(emailNoticeTimer);
-    const waitMs = Math.max(0, 450 - (Date.now() - pageLoadAt));
-    emailNoticeTimer = setTimeout(() => renderEmailNotice(user), waitMs);
-    registerPending();
-  });
-
   const live = window.paymentState = { pay: undefined, control: undefined, error: false };
-  const watch = (id, key) => onSnapshot(doc(db, "settings", id),
-    snap => { live[key] = snap.exists() ? snap.data() : null; live.error = false; window.applySettings?.(); },
-    err  => { console.error("Settings read failed:", err.message); live.error = true; window.applySettings?.(); });
-  watch("paymentConfig", "pay");
-  watch("bookingControl", "control");
+
+  let unsubAuth = null;
+  let unsubPay = null;
+  let unsubControl = null;
+
+  function startListeners() {
+    if (!unsubAuth) {
+      unsubAuth = onAuthStateChanged(studentAuth, async user => {
+        if (!user) {
+          await Promise.race([studentAuth.authStateReady(), new Promise(r => setTimeout(r, 3000))]);
+          user = studentAuth.currentUser;
+        }
+        window._studentSignedIn = !!user;
+        window._studentEmail = (user && user.email) ? user.email : "";
+        clearTimeout(emailNoticeTimer);
+        const waitMs = Math.max(0, 450 - (Date.now() - pageLoadAt));
+        emailNoticeTimer = setTimeout(() => renderEmailNotice(user), waitMs);
+        registerPending();
+      });
+    }
+    const watch = (id, key) => onSnapshot(doc(db, "settings", id),
+      snap => { live[key] = snap.exists() ? snap.data() : null; live.error = false; window.applySettings?.(); },
+      err  => { console.error("Settings read failed:", err.message); live.error = true; window.applySettings?.(); });
+    if (!unsubPay) unsubPay = watch("paymentConfig", "pay");
+    if (!unsubControl) unsubControl = watch("bookingControl", "control");
+  }
+
+  function stopListeners() {
+    clearTimeout(emailNoticeTimer);
+    if (unsubAuth) { unsubAuth(); unsubAuth = null; }
+    if (unsubPay) { unsubPay(); unsubPay = null; }
+    if (unsubControl) { unsubControl(); unsubControl = null; }
+  }
+
+  startListeners();
+
+  // Release listeners on pagehide so returning to the home page never collides with open connections,
+  // and cleanly re-hydrate if restored from back-forward cache (bfcache).
+  window.addEventListener("pagehide", stopListeners);
+  window.addEventListener("pageshow", async e => {
+    if (e.persisted) {
+      startListeners();
+      await Promise.race([studentAuth.authStateReady(), new Promise(r => setTimeout(r, 3000))]);
+      renderEmailNotice(studentAuth.currentUser);
+      registerPending();
+    }
+  });
 
   window.saveToFirestore = async function(data) {
     const url = data.screenshotUrl || "";
@@ -823,8 +889,8 @@
   const FIRESTORE_SAFE_CHARS = 700000;
   const CHECK_BADGE_HTML = `<span class="status-check-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>`;
 
-  window._studentSignedIn = false;
-  window._studentEmail = "";
+  if (typeof window._studentSignedIn !== "boolean") window._studentSignedIn = false;
+  if (typeof window._studentEmail !== "string") window._studentEmail = "";
 
   let mFlex = false;
   let mNeedsPayment = true;
