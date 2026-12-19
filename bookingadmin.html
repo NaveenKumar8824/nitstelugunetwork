@@ -4082,7 +4082,7 @@ a.tel:hover{text-decoration:underline}
       .some(v => String(v || '').toLowerCase().includes(q)));
 
     const columns = tab === 'Sent'
-      ? ['Name', 'Email', 'Booking ID', 'Mobile Number', 'Email Status', 'Sent Date and Time']
+      ? ['Name', 'Email', 'Booking ID', 'Mobile Number', 'Email Status', 'Sent Date and Time', 'Action']
       : ['Name', 'Email', 'Booking ID', 'Mobile Number', 'Reason Not Sent', 'Current Email Status', 'Action'];
 
     window.getEmailDataset = () => ({
@@ -4110,7 +4110,15 @@ a.tel:hover{text-decoration:underline}
       const chip = `<td><span class="${badge[st.status]}">${st.status}</span></td>`;
       if (tab === 'Sent') {
         const t = when(d.emailSentAt);
-        return `<tr>${start}${chip}<td class="td-muted">${t ? esc(t.toLocaleString('en-IN')) : '—'}</td></tr>`;
+        const resendCount = Number(d.emailResendCount || 0);
+        const canResend = isVerified(d) && !!d.emailAddress;
+        const sentMeta = (t ? esc(t.toLocaleString('en-IN')) : '—')
+          + (resendCount > 0 ? ` <span style="font-size:11px;color:var(--text-muted)">(resent ${resendCount}×)</span>` : '')
+          + (d.emailError ? ` <span style="font-size:11px;color:var(--error)" title="${esc(d.emailError)}">· last resend failed</span>` : '');
+        const action = canResend
+          ? `<button type="button" class="btn-row" data-resend="${esc(d.id)}" ${busy.has(d.id) ? 'disabled' : ''}>${busy.has(d.id) ? 'Resending…' : 'Resend Email'}</button>`
+          : '—';
+        return `<tr>${start}${chip}<td class="td-muted">${sentMeta}</td><td>${action}</td></tr>`;
       }
       const canSend = d.emailEligible && d.emailAddress;
       const action = canSend
@@ -4120,11 +4128,12 @@ a.tel:hover{text-decoration:underline}
     }).join('') || `<tr><td class="empty-td" colspan="${columns.length}">No records.</td></tr>`;
   }
 
-  window.sendConfirmation = async function (docId, force) {
+  window.sendConfirmation = async function (docId, force, resend) {
     if (busy.has(docId)) return;
     if (!EMAIL_API_URL.startsWith('https://')) {
       return showToast('Email service URL is not set up yet. No email sent.', 'error');
     }
+    const isResend = !!resend;
     busy.add(docId); render();
     let out;
     const ctrl = new AbortController();
@@ -4134,7 +4143,13 @@ a.tel:hover{text-decoration:underline}
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         signal: ctrl.signal,
-        body: JSON.stringify({ action: 'send', idToken: await window._idToken(), bookingDocId: docId, force: !!force })
+        body: JSON.stringify({
+          action: isResend ? 'resend' : 'send',
+          idToken: await window._idToken(),
+          bookingDocId: docId,
+          force: !!force,
+          resend: isResend
+        })
       });
       out = await res.json();
     } catch (e) {
@@ -4145,9 +4160,9 @@ a.tel:hover{text-decoration:underline}
     }
     busy.delete(docId); render();
 
-    if (!out.ok) showToast('Email not sent. ' + out.error, 'error');
+    if (!out.ok) showToast((isResend ? 'Resend failed. ' : 'Email not sent. ') + out.error, 'error');
     else if (out.duplicate) showToast('Email was already sent. No duplicate.', 'success');
-    else if (out.emailStatus === 'Sent') showToast('Confirmation email sent.', 'success');
+    else if (out.emailStatus === 'Sent') showToast(isResend ? 'Confirmation email resent.' : 'Confirmation email sent.', 'success');
     else showToast('No email: ' + out.reason, 'success');
   };
 
@@ -4161,12 +4176,25 @@ a.tel:hover{text-decoration:underline}
     emTimer = setTimeout(render, 150);
   });
   byId('em-body').addEventListener('click', e => {
+    const resendBtn = e.target.closest('[data-resend]');
+    if (resendBtn) {
+      const d = (window._allDocs || []).find(x => x.id === resendBtn.dataset.resend);
+      if (!d) return;
+      const interrupted = /interrupted/i.test(d.emailError || '');
+      const msg = interrupted
+        ? `A previous email attempt for ${d.name || d.emailAddress} was interrupted. Check the Gmail Sent folder first, and resend to ${d.emailAddress} only if needed.`
+        : `Resend confirmation email to ${d.name || 'this student'} (${d.emailAddress})?`;
+      if (!confirm(msg)) return;
+      window.sendConfirmation(resendBtn.dataset.resend, interrupted, true);
+      return;
+    }
+
     const b = e.target.closest('[data-send]');
     if (!b) return;
     const d = (window._allDocs || []).find(x => x.id === b.dataset.send);
     const interrupted = /interrupted/i.test(d?.emailError || '');
     if (interrupted && !confirm('Did you check the Gmail Sent folder? Send only if this email is NOT there.')) return;
-    window.sendConfirmation(b.dataset.send, interrupted);
+    window.sendConfirmation(b.dataset.send, interrupted, false);
   });
 
   const renderDashboard = window.renderDash;
