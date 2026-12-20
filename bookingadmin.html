@@ -486,6 +486,17 @@ h1,h2,h3,h4,.card-title,.panel-title,.dm-title,.login-title{
 }
 .kpi-grid.kpi-3{grid-template-columns:repeat(3,1fr)}
 .em-kpis{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.em-switcher-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.em-switcher-bar[hidden]{display:none}
+.em-switcher-note{font-size:12.5px;color:var(--text-secondary)}
+.em-sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.em-sec-title-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.em-sec-title{font-family:var(--font-heading);font-size:18px;font-weight:600;color:var(--text-primary)}
+.em-sec-sub{font-size:12.5px;color:var(--text-secondary);margin-top:2px}
+.em-sec-tag{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600}
+.em-sec-tag.sub{background:#E0F2FE;color:#0369A1}
+.em-sec-tag.ver{background:var(--success-soft);color:var(--success)}
+#view-submission-email.active+#view-email.active{margin-top:28px;padding-top:24px;border-top:2px solid var(--border)}
 .kpi-card{
   background:var(--bg-card);
   border:1px solid var(--border);
@@ -1154,19 +1165,19 @@ a.tel:hover{text-decoration:underline}
           <span class="nav-label">Payment Settings</span>
         </button>
 
-        <button type="button" class="nav-item" data-nav="email" onclick="navigateTo('email')">
+        <button type="button" class="nav-item" id="nav-email-parent" onclick="toggleEmailGroup()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>
           </svg>
           <span class="nav-label">Email Management</span>
-        </button>
-
-        <button type="button" class="nav-item" data-nav="submission-email" onclick="navigateTo('submission-email')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          <svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"/>
           </svg>
-          <span class="nav-label">Submission Emails</span>
         </button>
+        <div class="nav-sub" id="email-sub">
+          <button type="button" class="nav-sub-btn" data-nav="submission-email" onclick="navigateTo('submission-email')">Submission Email Notification</button>
+          <button type="button" class="nav-sub-btn" data-nav="email" onclick="navigateTo('email')">Verified Email Notification</button>
+        </div>
 
         <button type="button" class="nav-item" id="nav-reports-parent" onclick="toggleReportsGroup()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1491,50 +1502,25 @@ a.tel:hover{text-decoration:underline}
         </section>
 
         <!-- 5. EMAIL MANAGEMENT -->
-        <section class="page-view" id="view-email">
-          <div class="kpi-grid em-kpis">
-            <div class="kpi-card"><div><div class="kpi-val" id="em-verified">0</div><div class="kpi-lbl">Verified bookings</div></div></div>
-            <div class="kpi-card"><div><div class="kpi-val" id="em-eligible">0</div><div class="kpi-lbl">Eligible booked people</div></div></div>
-            <div class="kpi-card"><div><div class="kpi-val" id="em-sent">0</div><div class="kpi-lbl">Emails sent</div></div></div>
-            <div class="kpi-card"><div><div class="kpi-val" id="em-notsent">0</div><div class="kpi-lbl">Emails not sent</div></div></div>
-            <div class="kpi-card"><div><div class="kpi-val" id="em-failed">0</div><div class="kpi-lbl">Emails failed</div></div></div>
-            <div class="kpi-card"><div><div class="kpi-val" id="em-pending">0</div><div class="kpi-lbl">Emails pending</div></div></div>
+        <div class="em-switcher-bar" id="em-switcher-bar" hidden>
+          <div class="ps-mode-toggle" role="group" aria-label="Email management sections">
+            <button type="button" class="ps-mode-btn" id="em-sw-all" onclick="navigateTo('email-all')">All Sections</button>
+            <button type="button" class="ps-mode-btn" id="em-sw-sub" onclick="navigateTo('submission-email')">Submission Email Notification</button>
+            <button type="button" class="ps-mode-btn" id="em-sw-ver" onclick="navigateTo('email')">Verified Email Notification</button>
           </div>
+          <span class="em-switcher-note">"Not sent" includes failed and pending.</span>
+        </div>
 
-          <div class="panel">
-            <div class="panel-top">
-              <div class="panel-title-wrap">
-                <span class="panel-title" id="em-title">Emails Sent</span>
-                <span class="count-chip" id="em-count">0 records</span>
-                <div class="xsearch em-search">
-                  <button type="button" class="xsearch-btn" onclick="openSearch(this)" title="Search" aria-label="Search"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
-                  <input class="tbl-search-in" type="search" id="em-q" placeholder="Search name, booking ID or email">
-                  <button type="button" class="xsearch-close" onclick="closeSearch(this)" aria-label="Clear search">&times;</button>
-                </div>
-              </div>
-              <div class="toolbar-actions">
-                <div class="toolbar-actions" id="em-tabs">
-                  <button type="button" class="btn-row" data-tab="Sent">Sent</button>
-                  <button type="button" class="btn-row" data-tab="Not Sent">Not Sent</button>
-                  <button type="button" class="btn-row" data-tab="Failed">Failed</button>
-                  <button type="button" class="btn-row" data-tab="Pending">Pending</button>
-                </div>
-                <div class="ico-actions">
-                  <button type="button" class="ico-btn" onclick="printData('email')" title="Print" aria-label="Print"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg></button>
-                  <button type="button" class="ico-btn" onclick="exportPDF('email')" title="Download PDF" aria-label="Download PDF"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg><span>PDF</span></button>
-                  <button type="button" class="ico-btn" onclick="exportCSV('email')" title="Download CSV" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM11 19H5v-4h6v4zm0-6H5V9h6v4zm8 6h-6v-4h6v4zm0-6h-6V9h6v4z"/></svg><span>CSV</span></button>
-                </div>
-              </div>
-            </div>
-            <div class="table-wrap"><table>
-              <thead id="em-head"></thead>
-              <tbody id="em-body"></tbody>
-            </table></div>
-          </div>
-        </section>
-
-        <!-- 5B. SUBMISSION EMAILS -->
         <section class="page-view" id="view-submission-email">
+          <div class="em-sec-head">
+            <div>
+              <div class="em-sec-title-wrap">
+                <h2 class="em-sec-title">Submission Email Notification</h2>
+                <span class="em-sec-tag sub">After Submission</span>
+              </div>
+              <p class="em-sec-sub">Automatic acknowledgment sent right after a student submits a booking (secondary Gmail quota).</p>
+            </div>
+          </div>
           <div class="kpi-grid em-kpis">
             <div class="kpi-card"><div><div class="kpi-val" id="subem-total">0</div><div class="kpi-lbl">Total submissions</div></div></div>
             <div class="kpi-card"><div><div class="kpi-val" id="subem-eligible">0</div><div class="kpi-lbl">Eligible booked people</div></div></div>
@@ -1547,7 +1533,7 @@ a.tel:hover{text-decoration:underline}
           <div class="panel">
             <div class="panel-top">
               <div class="panel-title-wrap">
-                <span class="panel-title" id="subem-title">Submission Emails Sent</span>
+                <span class="panel-title" id="subem-title">Submission Email Notification — Sent</span>
                 <span class="count-chip" id="subem-count">0 records</span>
                 <div class="xsearch subem-search">
                   <button type="button" class="xsearch-btn" onclick="openSearch(this)" title="Search" aria-label="Search"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
@@ -1572,6 +1558,57 @@ a.tel:hover{text-decoration:underline}
             <div class="table-wrap"><table>
               <thead id="subem-head"></thead>
               <tbody id="subem-body"></tbody>
+            </table></div>
+          </div>
+        </section>
+
+        <section class="page-view" id="view-email">
+          <div class="em-sec-head">
+            <div>
+              <div class="em-sec-title-wrap">
+                <h2 class="em-sec-title">Verified Email Notification</h2>
+                <span class="em-sec-tag ver">After Verify</span>
+              </div>
+              <p class="em-sec-sub">Confirmation email sent after you click Verify on a booking (primary Gmail quota).</p>
+            </div>
+          </div>
+          <div class="kpi-grid em-kpis">
+            <div class="kpi-card"><div><div class="kpi-val" id="em-verified">0</div><div class="kpi-lbl">Verified bookings</div></div></div>
+            <div class="kpi-card"><div><div class="kpi-val" id="em-eligible">0</div><div class="kpi-lbl">Eligible booked people</div></div></div>
+            <div class="kpi-card"><div><div class="kpi-val" id="em-sent">0</div><div class="kpi-lbl">Emails sent</div></div></div>
+            <div class="kpi-card"><div><div class="kpi-val" id="em-notsent">0</div><div class="kpi-lbl">Emails not sent</div></div></div>
+            <div class="kpi-card"><div><div class="kpi-val" id="em-failed">0</div><div class="kpi-lbl">Emails failed</div></div></div>
+            <div class="kpi-card"><div><div class="kpi-val" id="em-pending">0</div><div class="kpi-lbl">Emails pending</div></div></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-top">
+              <div class="panel-title-wrap">
+                <span class="panel-title" id="em-title">Verified Email Notification — Sent</span>
+                <span class="count-chip" id="em-count">0 records</span>
+                <div class="xsearch em-search">
+                  <button type="button" class="xsearch-btn" onclick="openSearch(this)" title="Search" aria-label="Search"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
+                  <input class="tbl-search-in" type="search" id="em-q" placeholder="Search name, booking ID or email">
+                  <button type="button" class="xsearch-close" onclick="closeSearch(this)" aria-label="Clear search">&times;</button>
+                </div>
+              </div>
+              <div class="toolbar-actions">
+                <div class="toolbar-actions" id="em-tabs">
+                  <button type="button" class="btn-row" data-tab="Sent">Sent</button>
+                  <button type="button" class="btn-row" data-tab="Not Sent">Not Sent</button>
+                  <button type="button" class="btn-row" data-tab="Failed">Failed</button>
+                  <button type="button" class="btn-row" data-tab="Pending">Pending</button>
+                </div>
+                <div class="ico-actions">
+                  <button type="button" class="ico-btn" onclick="printData('email')" title="Print" aria-label="Print"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg></button>
+                  <button type="button" class="ico-btn" onclick="exportPDF('email')" title="Download PDF" aria-label="Download PDF"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg><span>PDF</span></button>
+                  <button type="button" class="ico-btn" onclick="exportCSV('email')" title="Download CSV" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM11 19H5v-4h6v4zm0-6H5V9h6v4zm8 6h-6v-4h6v4zm0-6h-6V9h6v4z"/></svg><span>CSV</span></button>
+                </div>
+              </div>
+            </div>
+            <div class="table-wrap"><table>
+              <thead id="em-head"></thead>
+              <tbody id="em-body"></tbody>
             </table></div>
           </div>
         </section>
@@ -2011,7 +2048,16 @@ a.tel:hover{text-decoration:underline}
 
     const statusOf = b => String(b?.status || 'pending').trim().toLowerCase();
     const isDead = b => ['cancelled', 'canceled', 'failed', 'rejected'].includes(statusOf(b));
-    const yearOf = b => { const m = String(b?.year ?? '').trim().match(/^([1-4])(\D|$)/); return m ? +m[1] : 0; };
+    const yearOf = b => {
+      const s = String(b?.year ?? '').trim().toLowerCase();
+      const m = s.match(/^([1-4])(\D|$)/);
+      if (m) return +m[1];
+      if (s.startsWith('first')) return 1;
+      if (s.startsWith('second')) return 2;
+      if (s.startsWith('third')) return 3;
+      if (s.startsWith('fourth')) return 4;
+      return 0;
+    };
 
     function bookingMs(b) {
       if (b?.createdAt?.toMillis) return b.createdAt.toMillis();
@@ -2026,8 +2072,13 @@ a.tel:hover{text-decoration:underline}
     const compareBookings = (a, b) =>
       yearOf(b) - yearOf(a) || (bookingMs(a) - bookingMs(b) || 0) || String(a.id).localeCompare(String(b.id));
 
+    const eligibleList = cfg => {
+      const raw = Array.isArray(cfg?.eligibleStatuses) && cfg.eligibleStatuses.length ? cfg.eligibleStatuses : ['verified'];
+      return raw.map(s => String(s || '').trim().toLowerCase()).filter(Boolean);
+    };
+
     function isEligible(b, cfg) {
-      return !!b && !isDead(b) && yearOf(b) > 0 && cfg.eligibleStatuses.includes(statusOf(b));
+      return !!b && !isDead(b) && yearOf(b) > 0 && eligibleList(cfg).includes(statusOf(b));
     }
 
     class SeatError extends Error {
@@ -2065,16 +2116,16 @@ a.tel:hover{text-decoration:underline}
       }
 
       async function release(bookingDocId, { seatIdHint = null, hold = true, cancel = false, onlyIfInvalid = false }) {
-        return fs.runTransaction(fs.db, async tx => {
+        let legacyKey = null;
+        const released = await fs.runTransaction(fs.db, async tx => {
           const booking = await readTx(tx, ref('movieBookings', bookingDocId));
           const lock = await readTx(tx, ref('seatBookings', bookingDocId));
           if (onlyIfInvalid && booking && !isDead(booking)) return null;
           const seatId = lock?.seatId || seatIdHint || null;
           if (onlyIfInvalid && !seatId && !lock) return null;
           const held = seatId ? await readTx(tx, ref('seatAllocations', seatId)) : null;
-          const legacyPay = lock?.utrKey ? await readTx(tx, ref('seatPayments', lock.utrKey)) : null;
+          if (lock?.utrKey) legacyKey = lock.utrKey;
           if (held && held.bookingDocId === bookingDocId) tx.delete(ref('seatAllocations', seatId));
-          if (lock?.utrKey && (!legacyPay || legacyPay.bookingDocId === bookingDocId)) tx.delete(ref('seatPayments', lock.utrKey));
           if (!booking) {
             if (lock) tx.delete(ref('seatBookings', bookingDocId));
           } else {
@@ -2083,6 +2134,14 @@ a.tel:hover{text-decoration:underline}
           }
           return seatId;
         });
+        if (legacyKey) {
+          try {
+            const b = fs.writeBatch(fs.db);
+            b.delete(ref('seatPayments', legacyKey));
+            await b.commit();
+          } catch (e) {}
+        }
+        return released;
       }
 
       return { assign, release };
@@ -2096,7 +2155,8 @@ a.tel:hover{text-decoration:underline}
       const store = createStore(fs, actor);
       const S = { bookings: [], bookingsMap: new Map(), seats: new Map(), locks: new Map(), cfg: { ...DEFAULT_CONFIG } };
       const synced = {};
-      let selected = null, running = false, again = false, resetting = false, note = '', unsubs = [], built = false;
+      let selected = null, running = false, again = false, resetting = false, forceAllocateNext = false, note = '', unsubs = [], built = false;
+      const pendingUnhold = new Set();
 
       const ready = () => ['bookings', 'seats', 'locks', 'cfg'].every(k => synced[k]) && navigator.onLine;
       const byId = id => S.bookingsMap.get(id);
@@ -2128,7 +2188,7 @@ a.tel:hover{text-decoration:underline}
         }
         if (allocate) {
           const free = seatOrder(S.cfg).filter(id => !target.has(id));
-          for (const b of S.bookings.filter(x => isEligible(x, S.cfg) && !placed.has(x.id) && !S.locks.get(x.id)?.held).sort(compareBookings)) {
+          for (const b of S.bookings.filter(x => isEligible(x, S.cfg) && !placed.has(x.id) && (!S.locks.get(x.id)?.held || pendingUnhold.has(x.id))).sort(compareBookings)) {
             if (!free.length) break;
             put(free.shift(), b, null);
           }
@@ -2150,16 +2210,29 @@ a.tel:hover{text-decoration:underline}
 
         const seatOf = new Map([...target].map(([id, t]) => [t.b.id, id]));
         const oldKeys = new Set();
-        for (const id of new Set([...S.locks.keys(), ...seatOf.keys()])) {
+        for (const id of new Set([...S.locks.keys(), ...seatOf.keys(), ...pendingUnhold])) {
           const lock = S.locks.get(id), b = byId(id), seatId = seatOf.get(id) || null;
+          const nextHeld = seatId ? false : (pendingUnhold.has(id) ? false : !!lock?.held);
           if (lock && !b) writes.push(['delete', 'seatBookings', id]);
-          else if ((lock?.seatId || null) !== seatId || lock?.utrKey) {
-            writes.push(['set', 'seatBookings', id, { seatId, held: seatId ? false : !!lock?.held, utrKey: null }]);
+          else if (b && ((lock?.seatId || null) !== seatId || !!lock?.held !== nextHeld || lock?.utrKey)) {
+            writes.push(['set', 'seatBookings', id, { seatId, held: nextHeld, utrKey: null }]);
           }
           if (lock?.utrKey) oldKeys.add(lock.utrKey);
         }
-        for (const key of oldKeys) writes.push(['delete', 'seatPayments', key]);
-        return { writes, seatIds, moved: seatIds.length };
+        return { writes, seatIds, seatOf, oldKeys, moved: seatIds.length };
+      }
+
+      async function cleanupLegacyPayments(keys) {
+        if (!keys || !keys.size) return;
+        const arr = [...keys];
+        const ref = (c, id) => fs.doc(fs.db, c, id);
+        for (let i = 0; i < arr.length; i += 400) {
+          try {
+            const batch = fs.writeBatch(fs.db);
+            for (const key of arr.slice(i, i + 400)) batch.delete(ref('seatPayments', key));
+            await batch.commit();
+          } catch (e) {}
+        }
       }
 
       async function commitBatches(writes) {
@@ -2197,24 +2270,43 @@ a.tel:hover{text-decoration:underline}
       function schedule() { clearTimeout(pending); pending = setTimeout(engine, 800); }
 
       async function engine(manual = false) {
-        if (!ready() || resetting) return;
+        const isManual = manual === true;
+        if (!ready() || resetting) {
+          if (forceAllocateNext || isManual) again = true;
+          return;
+        }
         if (running) { again = true; return; }
         running = true;
+        const isForced = forceAllocateNext;
         let sig = '';
         try {
           const waitingDate = S.cfg.allocateAfter && Date.now() < S.cfg.allocateAfter;
-          const p = plan((S.cfg.autoAllocate || manual) && !waitingDate);
+          const shouldAllocate = isForced || ((S.cfg.autoAllocate || isManual) && !waitingDate);
+          const p = plan(shouldAllocate);
           sig = JSON.stringify(p.writes.map(w => [w[0], w[1], w[2], w[3]?.bookingDocId, w[3]?.seatId]));
-          if (p.writes.length && !manual && sig === failed) { running = false; render(); return; }
+          if (p.writes.length && !isManual && !isForced && sig === failed) { running = false; render(); return; }
           if (p.writes.length) await commit(p);
+          if (p.oldKeys && p.oldKeys.size) cleanupLegacyPayments(p.oldKeys);
           failed = ''; note = '';
-          if (manual) toast(p.moved ? 'Seat map updated.' : 'Seat map is already in order.', 'success');
+          const assignedNotes = [];
+          for (const id of [...pendingUnhold]) {
+            const b = byId(id);
+            if (!b || isDead(b)) { pendingUnhold.delete(id); continue; }
+            if (isEligible(b, S.cfg)) {
+              const sId = p.seatOf.get(id);
+              if (sId) assignedNotes.push(`${b.name || b.bookingId || id} → ${sId}`);
+              pendingUnhold.delete(id);
+            }
+          }
+          if (!pendingUnhold.size) forceAllocateNext = false;
+          if (isManual) toast(p.moved ? 'Seat map updated.' : 'Seat map is already in order.', 'success');
+          else if (assignedNotes.length) toast('Seat assigned: ' + assignedNotes.join(', '), 'success');
         } catch (e) {
           if (e.code === 'stale') again = true;
           else {
             failed = sig;
             note = 'Seat sync problem: ' + e.message;
-            if (manual) toast(e.message, 'error');
+            if (isManual || isForced) toast(e.message, 'error');
           }
         }
         running = false; render();
@@ -2329,10 +2421,11 @@ a.tel:hover{text-decoration:underline}
           <div class="sm-stat rem"><b>${remaining}</b><span>Available Seats</span></div>`);
 
         const seated = new Set(validSeats.map(a => a.bookingDocId));
-        const unseated = S.bookings.filter(b => S.cfg.eligibleStatuses.includes(statusOf(b)) && !seated.has(b.id));
+        const unseated = S.bookings.filter(b => eligibleList(S.cfg).includes(statusOf(b)) && !seated.has(b.id));
         const why = b => !yearOf(b) ? 'year missing'
-          : S.locks.get(b.id)?.held ? 'seat released by admin'
-          : 'waiting';
+          : (S.locks.get(b.id)?.held && !pendingUnhold.has(b.id)) ? 'seat released by admin'
+          : filled >= CAPACITY ? 'house full'
+          : 'allocating…';
         const verified = seated.size + unseated.length;
         const msgs = [];
         if (!navigator.onLine) msgs.push('Offline.');
@@ -2405,7 +2498,11 @@ a.tel:hover{text-decoration:underline}
             `<button type="button" class="sm-btn" id="sm-release" ${off}>Release seat</button>` +
             `<button type="button" class="sm-btn danger" id="sm-cancel" ${off}>Cancel booking</button>`;
         } else {
-          const q = S.bookings.filter(x => isEligible(x, S.cfg) && !S.locks.get(x.id)?.seatId).sort(compareBookings);
+          const seatedIds = new Set([...S.seats.values()].filter(sa => {
+            const sb = byId(sa.bookingDocId);
+            return sb && !isDead(sb);
+          }).map(sa => sa.bookingDocId));
+          const q = S.bookings.filter(x => isEligible(x, S.cfg) && !seatedIds.has(x.id)).sort(compareBookings);
           h += q.length
             ? `<select class="sm-in" id="sm-who">${q.map(x => `<option value="${esc(x.id)}">${esc(x.name)} · ${esc(x.year)} · ${esc(x.bookingId || x.id)}</option>`).join('')}</select><input class="sm-in" id="sm-reason" maxlength="120" placeholder="Reason (optional)"><button type="button" class="sm-btn pri" id="sm-give" ${off}>Assign to this seat</button>`
             : '<p class="sm-msg">Available. No unassigned verified booking is waiting.</p>';
@@ -2427,10 +2524,25 @@ a.tel:hover{text-decoration:underline}
         });
       }
 
-      window._releaseSeat = docId => store.release(docId, {
-        seatIdHint: [...S.seats.values()].find(a => a.bookingDocId === docId)?.seatId || null,
-        hold: false
-      });
+      window._releaseSeat = docId => {
+        pendingUnhold.delete(docId);
+        return store.release(docId, {
+          seatIdHint: [...S.seats.values()].find(a => a.bookingDocId === docId)?.seatId || null,
+          hold: false
+        });
+      };
+
+      window._allocateOnVerify = docId => {
+        if (docId) pendingUnhold.add(docId);
+        failed = '';
+        forceAllocateNext = true;
+        clearTimeout(pending);
+        if (ready() && (!docId || isEligible(byId(docId), S.cfg))) {
+          engine(false);
+        } else {
+          pending = setTimeout(() => engine(false), 300);
+        }
+      };
 
       build();
       listen('seats', fs.collection(fs.db, 'seatAllocations'), s => { S.seats = new Map(list(s).map(a => [a.id, a])); });
@@ -2456,6 +2568,9 @@ a.tel:hover{text-decoration:underline}
           removeEventListener('online', net);
           removeEventListener('offline', net);
           window._releaseSeat = null;
+          window._allocateOnVerify = null;
+          pendingUnhold.clear();
+          forceAllocateNext = false;
           window._seatAllocations = [];
           const host = $('seat-page-host');
           if (host) host.innerHTML = '';
@@ -2850,7 +2965,22 @@ a.tel:hover{text-decoration:underline}
     $('sidebar').classList.remove('mobile-open');
     $('drawer-backdrop').classList.remove('open');
   };
+  window.toggleEmailGroup = () => {
+    if ($('sidebar').classList.contains('collapsed')) $('sidebar').classList.remove('collapsed');
+    const sub = $('email-sub');
+    const parent = $('nav-email-parent');
+    const onEmail = $('view-email').classList.contains('active') || $('view-submission-email').classList.contains('active');
+    if (!onEmail) {
+      sub.classList.add('open');
+      parent.classList.add('open');
+      navigateTo('email-all');
+    } else {
+      sub.classList.toggle('open');
+      parent.classList.toggle('open');
+    }
+  };
   window.toggleReportsGroup = () => {
+    if ($('sidebar').classList.contains('collapsed')) $('sidebar').classList.remove('collapsed');
     $('reports-sub').classList.toggle('open');
     $('nav-reports-parent').classList.toggle('open');
   };
@@ -2861,8 +2991,9 @@ a.tel:hover{text-decoration:underline}
     'seats': ['Seat Mapping', '184-seat layout synced with verified bookings (including same UTR) and year-wise priority allocation.'],
     'payments': ['Payments', 'Submission and received totals calculated from fixed-amount bookings only.'],
     'payment-settings': ['Payment Settings', 'UPI ID, ticket amount, and pause controls for each year.'],
-    'email': ['Email Management', 'Booking confirmation emails. "Not sent" includes failed and pending.'],
-    'submission-email': ['Submission Emails', 'Track and resend Booking Submitted emails. "Not sent" includes failed and pending.'],
+    'email-all': ['Email Management', 'Submission Email Notification and Verified Email Notification — managed separately.'],
+    'email': ['Verified Email Notification', 'Confirmation emails sent after clicking Verify. "Not sent" includes failed and pending.'],
+    'submission-email': ['Submission Email Notification', 'Notification emails sent right after booking submission. "Not sent" includes failed and pending.'],
     'report-bookings': ['Booking Report', 'Filter by year, then print or download.'],
     'report-payments': ['Payment Report', 'Filter by year, then print or download.'],
     'report-seats': ['Seat Allocation Report', 'Filter by year, then print or download.'],
@@ -2890,9 +3021,23 @@ a.tel:hover{text-decoration:underline}
       'settings': 'view-settings'
     };
     const targetViewId = viewMap[route] || 'view-dashboard';
+    const isEmailRoute = route === 'email-all' || route === 'email' || route === 'submission-email';
 
     document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active'));
-    $(targetViewId).classList.add('active');
+    if (route === 'email-all') {
+      $('view-submission-email').classList.add('active');
+      $('view-email').classList.add('active');
+    } else {
+      $(targetViewId).classList.add('active');
+    }
+
+    const swBar = $('em-switcher-bar');
+    if (swBar) {
+      swBar.hidden = !isEmailRoute;
+      $('em-sw-all')?.classList.toggle('active', route === 'email-all');
+      $('em-sw-sub')?.classList.toggle('active', route === 'submission-email');
+      $('em-sw-ver')?.classList.toggle('active', route === 'email');
+    }
 
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
     document.querySelectorAll('.nav-sub-btn').forEach(b => b.classList.remove('active'));
@@ -2903,6 +3048,13 @@ a.tel:hover{text-decoration:underline}
       const subBtn = document.querySelector(`.nav-sub-btn[data-nav="${route}"]`);
       if (subBtn) subBtn.classList.add('active');
       setActiveReportTab(route.replace('report-', ''));
+    } else if (isEmailRoute) {
+      $('nav-email-parent').classList.add('active', 'open');
+      $('email-sub').classList.add('open');
+      if (route !== 'email-all') {
+        const subBtn = document.querySelector(`.nav-sub-btn[data-nav="${route}"]`);
+        if (subBtn) subBtn.classList.add('active');
+      }
     } else {
       const mainNav = document.querySelector(`.nav-item[data-nav="${route}"]`);
       if (mainNav) mainNav.classList.add('active');
@@ -2982,6 +3134,11 @@ a.tel:hover{text-decoration:underline}
     err.style.display = message ? 'block' : 'none';
     window._allDocs = [];
     knownIds = null;
+    closeModal?.();
+    closeAddModal?.();
+    closeExportModal?.();
+    closeImageModal?.();
+    const swBar = $('em-switcher-bar'); if (swBar) swBar.hidden = true;
     psDirty = false;
     paymentConfig = undefined;
     bookingControl = undefined;
@@ -3368,7 +3525,8 @@ a.tel:hover{text-decoration:underline}
         window._doc(window._db, 'movieBookings', docId),
         { status: 'Verified', popupShown: false }
       );
-      showToast('Booking verified.', 'success');
+      showToast('Booking verified. Allocating seat…', 'success');
+      window._allocateOnVerify?.(docId);
       window.sendConfirmation?.(docId);
     } catch (err) {
       showToast('Error: ' + err.message, 'error');
@@ -3457,8 +3615,8 @@ a.tel:hover{text-decoration:underline}
   window.renderPaymentsView = renderPaymentsView;
 
   function getDataset(kind) {
-    if (kind === 'email') return window.getEmailDataset ? window.getEmailDataset() : { file: 'email_report', title: 'Emails', headers: [], rows: [] };
-    if (kind === 'subemail') return window.getSubEmailDataset ? window.getSubEmailDataset() : { file: 'submission_email_report', title: 'Submission Emails', headers: [], rows: [] };
+    if (kind === 'email') return window.getEmailDataset ? window.getEmailDataset() : { file: 'verified_booking_emails_report', title: 'Verified Email Notification', headers: [], rows: [] };
+    if (kind === 'subemail') return window.getSubEmailDataset ? window.getSubEmailDataset() : { file: 'submitted_booking_emails_report', title: 'Submission Email Notification', headers: [], rows: [] };
     if (kind === 'report') kind = activeReportKind;
     const isReport = ['bookings', 'payments', 'seats'].includes(kind);
     const year = isReport ? reportYear : 'all';
@@ -3599,7 +3757,7 @@ a.tel:hover{text-decoration:underline}
 
   window.openModal = function(id) {
     const d = (window._allDocs || []).find(x => x.id === id);
-    if (!d) return;
+    if (!d) { closeModal(); return; }
     currentDocId = id;
     $('dm-name').textContent = d.name || 'Booking Details';
     const stLower = (d.status || '').toLowerCase();
@@ -3632,8 +3790,8 @@ a.tel:hover{text-decoration:underline}
       ['Assigned Seat', seatRec ? `<strong>${esc(seatRec.seatId)}</strong>` : (isVerified ? 'Pending allocation' : 'Assigned after verify'), true],
       ['Payment Proof', proofBtn, true],
       ['Status', `<span class="${statusClass(d.status)}">${esc(d.status || 'Pending')}</span>`, true],
-      ['Submission Email', subEmailLabel === '—' ? '—' : `<span class="${statusClass(subEmailLabel)}">${esc(subEmailLabel)}</span>`, true],
-      ['Confirmation Email', confEmailLabel === '—' ? '—' : `<span class="${statusClass(confEmailLabel)}">${esc(confEmailLabel)}</span>`, true],
+      ['Submission Email Notification', subEmailLabel === '—' ? '—' : `<span class="${statusClass(subEmailLabel)}">${esc(subEmailLabel)}</span>`, true],
+      ['Verified Email Notification', confEmailLabel === '—' ? '—' : `<span class="${statusClass(confEmailLabel)}">${esc(confEmailLabel)}</span>`, true],
       ['Timestamp', docTimeFull(d), false]
     ];
 
@@ -3665,7 +3823,8 @@ a.tel:hover{text-decoration:underline}
         window._doc(window._db, 'movieBookings', targetId),
         { status: 'Verified', popupShown: false }
       );
-      showToast('Payment verified.', 'success');
+      showToast('Payment verified. Allocating seat…', 'success');
+      window._allocateOnVerify?.(targetId);
       window.sendConfirmation?.(targetId);
       closeModal();
     } catch (e) {
@@ -3902,12 +4061,16 @@ a.tel:hover{text-decoration:underline}
 
       const colRef = window._collection(window._db, 'movieBookings');
       let savedWithoutImage = false;
+      let addedRef = null;
       try {
-        await window._addDoc(colRef, payload);
+        addedRef = await window._addDoc(colRef, payload);
       } catch (err) {
         if (!payload.screenshotUrl) throw err;
-        await window._addDoc(colRef, { ...payload, screenshotUrl: '', screenshotType: 'missing' });
+        addedRef = await window._addDoc(colRef, { ...payload, screenshotUrl: '', screenshotType: 'missing' });
         savedWithoutImage = true;
+      }
+      if (status === 'Verified' && addedRef?.id) {
+        window._allocateOnVerify?.(addedRef.id);
       }
 
       const sheetShot = (!screenshotUrl || savedWithoutImage) ? '' : (screenshotUrl.startsWith('data:') ? 'Stored in dashboard (inline)' : screenshotUrl);
@@ -4169,7 +4332,7 @@ a.tel:hover{text-decoration:underline}
     const sent = all.filter(d => emailState(d).status === 'Sent');
 
     byId('em-verified').textContent = verified.length;
-    byId('em-eligible').textContent = new Set(all.filter(d => d.emailEligible).map(d => d.studentUid)).size;
+    byId('em-eligible').textContent = new Set(verified.filter(d => d.emailEligible && (d.studentUid || d.emailAddress)).map(d => d.studentUid || d.emailAddress)).size;
     byId('em-sent').textContent = sent.length;
     byId('em-notsent').textContent = verified.filter(d => emailState(d).status !== 'Sent').length;
     byId('em-failed').textContent = count('Failed');
@@ -4181,15 +4344,20 @@ a.tel:hover{text-decoration:underline}
       const s = emailState(d).status;
       return tab === 'Not Sent' ? s !== 'Sent' : s === tab;
     });
-    const rows = source.filter(d => !q || [d.name, d.bookingId, d.emailAddress]
-      .some(v => String(v || '').toLowerCase().includes(q)));
+    const rows = source
+      .filter(d => !q || [d.name, d.bookingId, d.emailAddress].some(v => String(v || '').toLowerCase().includes(q)))
+      .sort((a, b) => {
+        const ta = when(a.emailSentAt)?.getTime() || when(a.createdAt)?.getTime() || docMs(a);
+        const tb = when(b.emailSentAt)?.getTime() || when(b.createdAt)?.getTime() || docMs(b);
+        return tb - ta;
+      });
 
     const columns = tab === 'Sent'
       ? ['Name', 'Email', 'Booking ID', 'Mobile Number', 'Email Status', 'Sent Date and Time', 'Action']
       : ['Name', 'Email', 'Booking ID', 'Mobile Number', 'Reason Not Sent', 'Current Email Status', 'Action'];
 
     window.getEmailDataset = () => ({
-      file: 'email_report',
+      file: 'verified_booking_emails_report',
       title: byId('em-title').textContent,
       headers: ['#', 'Name', 'Email', 'Booking ID', 'Mobile Number', 'Email Status', tab === 'Sent' ? 'Sent On' : 'Reason Not Sent'],
       rows: rows.map((d, i) => {
@@ -4201,7 +4369,7 @@ a.tel:hover{text-decoration:underline}
     });
 
     byId('em-head').innerHTML = '<tr>' + columns.map(c => `<th>${c}</th>`).join('') + '</tr>';
-    byId('em-title').textContent = tab === 'Pending' ? 'Pending Emails' : tab === 'Failed' ? 'Failed Emails' : 'Emails ' + tab;
+    byId('em-title').textContent = 'Verified Email Notification — ' + tab;
     byId('em-count').textContent = rows.length + (rows.length === 1 ? ' record' : ' records');
     document.querySelectorAll('#em-tabs button').forEach(b => b.classList.toggle('ok', b.dataset.tab === tab));
 
@@ -4254,7 +4422,12 @@ a.tel:hover{text-decoration:underline}
           resend: isResend
         })
       });
-      out = await res.json();
+      const rawText = await res.text();
+      try {
+        out = JSON.parse(rawText);
+      } catch (parseErr) {
+        out = { ok: false, error: 'Invalid response from email server (HTTP ' + res.status + '). Check Apps Script deployment.' };
+      }
     } catch (e) {
       const msg = e?.name === 'AbortError' ? 'Request timed out.' : (e?.message || 'Unknown error');
       out = { ok: false, error: 'Could not reach the email service: ' + msg };
@@ -4340,7 +4513,7 @@ a.tel:hover{text-decoration:underline}
     const sent = all.filter(d => subEmailState(d).status === 'Sent');
 
     byId('subem-total').textContent = active.length;
-    byId('subem-eligible').textContent = new Set(active.filter(d => d.emailEligible).map(d => d.studentUid)).size;
+    byId('subem-eligible').textContent = new Set(active.filter(d => d.emailEligible && (d.studentUid || d.emailAddress)).map(d => d.studentUid || d.emailAddress)).size;
     byId('subem-sent').textContent = sent.length;
     byId('subem-notsent').textContent = active.filter(d => subEmailState(d).status !== 'Sent').length;
     byId('subem-failed').textContent = count('Failed');
@@ -4355,9 +4528,9 @@ a.tel:hover{text-decoration:underline}
     const rows = source
       .filter(d => !q || [d.name, d.bookingId, d.emailAddress].some(v => String(v || '').toLowerCase().includes(q)))
       .sort((a, b) => {
-        const ta = when(a.submissionEmailSentAt) || when(a.createdAt);
-        const tb = when(b.submissionEmailSentAt) || when(b.createdAt);
-        return (tb ? tb.getTime() : 0) - (ta ? ta.getTime() : 0);
+        const ta = when(a.submissionEmailSentAt)?.getTime() || when(a.createdAt)?.getTime() || docMs(a);
+        const tb = when(b.submissionEmailSentAt)?.getTime() || when(b.createdAt)?.getTime() || docMs(b);
+        return tb - ta;
       });
 
     const columns = tab === 'Sent'
@@ -4365,7 +4538,7 @@ a.tel:hover{text-decoration:underline}
       : ['Name', 'Email', 'Booking ID', 'Mobile Number', 'Reason Not Sent', 'Current Email Status', 'Action'];
 
     window.getSubEmailDataset = () => ({
-      file: 'submission_email_report',
+      file: 'submitted_booking_emails_report',
       title: byId('subem-title').textContent,
       headers: ['#', 'Name', 'Email', 'Booking ID', 'Mobile Number', 'Email Status', tab === 'Sent' ? 'Sent On' : 'Reason Not Sent'],
       rows: rows.map((d, i) => {
@@ -4377,7 +4550,7 @@ a.tel:hover{text-decoration:underline}
     });
 
     byId('subem-head').innerHTML = '<tr>' + columns.map(c => `<th>${c}</th>`).join('') + '</tr>';
-    byId('subem-title').textContent = tab === 'Pending' ? 'Pending Submission Emails' : tab === 'Failed' ? 'Failed Submission Emails' : 'Submission Emails ' + tab;
+    byId('subem-title').textContent = 'Submission Email Notification — ' + tab;
     byId('subem-count').textContent = rows.length + (rows.length === 1 ? ' record' : ' records');
     document.querySelectorAll('#subem-tabs button').forEach(b => b.classList.toggle('ok', b.dataset.tab === tab));
 
@@ -4427,7 +4600,12 @@ a.tel:hover{text-decoration:underline}
           resend: isResend
         })
       });
-      out = await res.json();
+      const rawText = await res.text();
+      try {
+        out = JSON.parse(rawText);
+      } catch (parseErr) {
+        out = { ok: false, error: 'Invalid response from email server (HTTP ' + res.status + '). Check Apps Script deployment.' };
+      }
     } catch (e) {
       const msg = e?.name === 'AbortError' ? 'Request timed out.' : (e?.message || 'Unknown error');
       out = { ok: false, error: 'Could not reach the submission email service: ' + msg };
