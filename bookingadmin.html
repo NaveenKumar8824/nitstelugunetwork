@@ -708,6 +708,12 @@ tbody tr{
 tbody tr.clickable{cursor:pointer}
 tbody tr:last-child{border-bottom:none}
 tbody tr.clickable:hover{background:var(--selected)}
+tbody tr.dup-row{background:var(--error-soft)}
+tbody tr.dup-row td{color:#A50E0E}
+tbody tr.dup-row td.td-num{color:#B3261E}
+tbody tr.dup-row td.td-name{color:var(--error);font-weight:600}
+tbody tr.dup-row td.td-muted{color:#B3261E}
+tbody tr.dup-row.clickable:hover{background:#FAD2CF}
 tbody td{
   padding:11px 14px;
   font-family:var(--font-body);
@@ -719,7 +725,12 @@ tbody td{
 .td-num{color:var(--text-secondary);font-size:12px;width:44px}
 .td-name{font-weight:500;color:var(--text-primary)}
 .td-muted{color:var(--text-secondary);font-size:12.5px}
-.dup-text{color:var(--error);font-weight:500}
+.dup-text{color:var(--error);font-weight:600}
+.dup-pill{
+  display:inline-flex;align-items:center;margin-left:6px;padding:1px 6px;
+  border-radius:999px;background:rgba(217,48,37,0.16);color:var(--error);
+  font-size:10.5px;font-weight:700;letter-spacing:0.03em;vertical-align:middle;
+}
 a.tel{color:inherit;text-decoration:none;white-space:nowrap}
 a.tel:hover{text-decoration:underline}
 
@@ -869,6 +880,11 @@ a.tel:hover{text-decoration:underline}
 .dm-row:last-child{border-bottom:none}
 .dm-key{font-size:12.5px;color:var(--text-secondary);font-weight:500}
 .dm-val{font-size:13px;color:var(--text-primary);font-weight:500;text-align:right;word-break:break-word}
+.dm-dup-alert{
+  margin:8px 0 4px;padding:10px 12px;border-radius:8px;
+  background:var(--error-soft);border:1px solid rgba(217,48,37,0.28);
+  color:var(--error);font-size:12.5px;font-weight:500;line-height:1.4;
+}
 .dm-footer{
   padding:12px 18px;border-top:1px solid var(--border-light);background:var(--bg-subtle);
   display:flex;gap:8px;flex-wrap:wrap;
@@ -1143,6 +1159,13 @@ a.tel:hover{text-decoration:underline}
             <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>
           </svg>
           <span class="nav-label">Email Management</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="submission-email" onclick="navigateTo('submission-email')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+          <span class="nav-label">Submission Emails</span>
         </button>
 
         <button type="button" class="nav-item" id="nav-reports-parent" onclick="toggleReportsGroup()">
@@ -1510,6 +1533,49 @@ a.tel:hover{text-decoration:underline}
           </div>
         </section>
 
+        <!-- 5B. SUBMISSION EMAILS -->
+        <section class="page-view" id="view-submission-email">
+          <div class="kpi-grid em-kpis">
+            <div class="kpi-card"><div><div class="kpi-val" id="subem-total">0</div><div class="kpi-lbl">Total submissions</div></div></div>
+            <div class="kpi-card"><div><div class="kpi-val" id="subem-eligible">0</div><div class="kpi-lbl">Eligible booked people</div></div></div>
+            <div class="kpi-card"><div><div class="kpi-val" id="subem-sent">0</div><div class="kpi-lbl">Emails sent</div></div></div>
+            <div class="kpi-card"><div><div class="kpi-val" id="subem-notsent">0</div><div class="kpi-lbl">Emails not sent</div></div></div>
+            <div class="kpi-card"><div><div class="kpi-val" id="subem-failed">0</div><div class="kpi-lbl">Emails failed</div></div></div>
+            <div class="kpi-card"><div><div class="kpi-val" id="subem-pending">0</div><div class="kpi-lbl">Emails pending</div></div></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-top">
+              <div class="panel-title-wrap">
+                <span class="panel-title" id="subem-title">Submission Emails Sent</span>
+                <span class="count-chip" id="subem-count">0 records</span>
+                <div class="xsearch subem-search">
+                  <button type="button" class="xsearch-btn" onclick="openSearch(this)" title="Search" aria-label="Search"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
+                  <input class="tbl-search-in" type="search" id="subem-q" placeholder="Search name, booking ID or email">
+                  <button type="button" class="xsearch-close" onclick="closeSearch(this)" aria-label="Clear search">&times;</button>
+                </div>
+              </div>
+              <div class="toolbar-actions">
+                <div class="toolbar-actions" id="subem-tabs">
+                  <button type="button" class="btn-row" data-tab="Sent">Sent</button>
+                  <button type="button" class="btn-row" data-tab="Not Sent">Not Sent</button>
+                  <button type="button" class="btn-row" data-tab="Failed">Failed</button>
+                  <button type="button" class="btn-row" data-tab="Pending">Pending</button>
+                </div>
+                <div class="ico-actions">
+                  <button type="button" class="ico-btn" onclick="printData('subemail')" title="Print" aria-label="Print"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg></button>
+                  <button type="button" class="ico-btn" onclick="exportPDF('subemail')" title="Download PDF" aria-label="Download PDF"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg><span>PDF</span></button>
+                  <button type="button" class="ico-btn" onclick="exportCSV('subemail')" title="Download CSV" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM11 19H5v-4h6v4zm0-6H5V9h6v4zm8 6h-6v-4h6v4zm0-6h-6V9h6v4z"/></svg><span>CSV</span></button>
+                </div>
+              </div>
+            </div>
+            <div class="table-wrap"><table>
+              <thead id="subem-head"></thead>
+              <tbody id="subem-body"></tbody>
+            </table></div>
+          </div>
+        </section>
+
         <!-- 6. REPORTS PAGE -->
         <section class="page-view" id="view-reports">
           <div class="report-note" id="report-note" hidden></div>
@@ -1671,7 +1737,7 @@ a.tel:hover{text-decoration:underline}
               <div class="set-row"><div><b>Ticket fee</b></div><em id="set-fee">—</em></div>
               <div class="set-row"><div><b>Auditorium capacity</b></div><em>184 seats (rows A–M)</em></div>
               <div class="set-row"><div><b>Priority order</b></div><em>4th → 3rd → 2nd → 1st Year</em></div>
-              <div class="set-row"><div><b>Who gets a seat</b></div><em>Verified bookings</em></div>
+              <div class="set-row"><div><b>Who gets a seat</b></div><em>Verified bookings (including same UTR)</em></div>
             </div>
 
             <h2 class="set-h">Data</h2>
@@ -1946,7 +2012,6 @@ a.tel:hover{text-decoration:underline}
     const statusOf = b => String(b?.status || 'pending').trim().toLowerCase();
     const isDead = b => ['cancelled', 'canceled', 'failed', 'rejected'].includes(statusOf(b));
     const yearOf = b => { const m = String(b?.year ?? '').trim().match(/^([1-4])(\D|$)/); return m ? +m[1] : 0; };
-    const utrKey = b => String(b?.utr || b?.txnId || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
     function bookingMs(b) {
       if (b?.createdAt?.toMillis) return b.createdAt.toMillis();
@@ -1983,24 +2048,18 @@ a.tel:hover{text-decoration:underline}
           if (!isEligible(booking, cfg)) fail('invalid-booking', `Booking is not eligible (status "${booking.status || 'Pending'}").`);
           const seat = await readTx(tx, ref('seatAllocations', seatId));
           const lock = await readTx(tx, ref('seatBookings', bookingDocId));
-          const key = utrKey(booking);
-          const pay = key ? await readTx(tx, ref('seatPayments', key)) : null;
 
           if (mode === 'auto' && (lock?.seatId || lock?.held)) fail('already-processed', 'Booking already processed.');
           if (seat) fail('seat-taken', `Seat ${seatId} is already occupied.`);
           const from = lock?.seatId || null;
           const old = from ? await readTx(tx, ref('seatAllocations', from)) : null;
-          const owner = pay && pay.bookingDocId !== bookingDocId ? await readTx(tx, ref('movieBookings', pay.bookingDocId)) : null;
-          const dupUtr = !!owner && !isDead(owner);
-          if (mode === 'auto' && dupUtr) fail('duplicate-payment', 'Same UTR already holds a seat.');
 
           if (old && old.bookingDocId === bookingDocId) tx.delete(ref('seatAllocations', from));
           tx.set(ref('seatAllocations', seatId), {
             seatId, bookingDocId, bookingId: booking.bookingId || bookingDocId, name: booking.name || '',
             year: yearOf(booking), mode, reason: cleanReason, assignedBy: actor()?.uid || '', assignedAt: fs.serverTimestamp(),
           });
-          tx.set(ref('seatBookings', bookingDocId), { seatId, held: false, utrKey: key && !dupUtr ? key : null });
-          if (key && !dupUtr) tx.set(ref('seatPayments', key), { bookingDocId });
+          tx.set(ref('seatBookings', bookingDocId), { seatId, held: false, utrKey: null });
           return seatId;
         });
       }
@@ -2013,8 +2072,9 @@ a.tel:hover{text-decoration:underline}
           const seatId = lock?.seatId || seatIdHint || null;
           if (onlyIfInvalid && !seatId && !lock) return null;
           const held = seatId ? await readTx(tx, ref('seatAllocations', seatId)) : null;
+          const legacyPay = lock?.utrKey ? await readTx(tx, ref('seatPayments', lock.utrKey)) : null;
           if (held && held.bookingDocId === bookingDocId) tx.delete(ref('seatAllocations', seatId));
-          if (lock?.utrKey) tx.delete(ref('seatPayments', lock.utrKey));
+          if (lock?.utrKey && (!legacyPay || legacyPay.bookingDocId === bookingDocId)) tx.delete(ref('seatPayments', lock.utrKey));
           if (!booking) {
             if (lock) tx.delete(ref('seatBookings', bookingDocId));
           } else {
@@ -2057,10 +2117,9 @@ a.tel:hover{text-decoration:underline}
       const list = snap => { const a = []; snap.forEach(d => a.push({ id: d.id, ...d.data() })); return a; };
 
       function plan(allocate) {
-        const target = new Map(), placed = new Set(), usedUtr = new Set();
+        const target = new Map(), placed = new Set();
         const put = (seatId, b, cur) => {
           target.set(seatId, { b, cur }); placed.add(b.id);
-          if (utrKey(b)) usedUtr.add(utrKey(b));
         };
         for (const a of S.seats.values()) {
           const b = byId(a.bookingDocId);
@@ -2071,7 +2130,6 @@ a.tel:hover{text-decoration:underline}
           const free = seatOrder(S.cfg).filter(id => !target.has(id));
           for (const b of S.bookings.filter(x => isEligible(x, S.cfg) && !placed.has(x.id) && !S.locks.get(x.id)?.held).sort(compareBookings)) {
             if (!free.length) break;
-            if (utrKey(b) && usedUtr.has(utrKey(b))) continue;
             put(free.shift(), b, null);
           }
         }
@@ -2091,20 +2149,16 @@ a.tel:hover{text-decoration:underline}
         }
 
         const seatOf = new Map([...target].map(([id, t]) => [t.b.id, id]));
-        const oldKeys = new Set(), newKeys = new Map(), paySets = new Map();
+        const oldKeys = new Set();
         for (const id of new Set([...S.locks.keys(), ...seatOf.keys()])) {
           const lock = S.locks.get(id), b = byId(id), seatId = seatOf.get(id) || null;
-          const key = seatId ? utrKey(b) || null : null;
-          if (key) newKeys.set(key, id);
           if (lock && !b) writes.push(['delete', 'seatBookings', id]);
-          else if ((lock?.seatId || null) !== seatId || (lock?.utrKey || null) !== key) {
-            writes.push(['set', 'seatBookings', id, { seatId, held: seatId ? false : !!lock?.held, utrKey: key }]);
-            if (key) paySets.set(key, id);
+          else if ((lock?.seatId || null) !== seatId || lock?.utrKey) {
+            writes.push(['set', 'seatBookings', id, { seatId, held: seatId ? false : !!lock?.held, utrKey: null }]);
           }
           if (lock?.utrKey) oldKeys.add(lock.utrKey);
         }
-        for (const [key, id] of paySets) writes.push(['set', 'seatPayments', key, { bookingDocId: id }]);
-        for (const key of oldKeys) if (!newKeys.has(key)) writes.push(['delete', 'seatPayments', key]);
+        for (const key of oldKeys) writes.push(['delete', 'seatPayments', key]);
         return { writes, seatIds, moved: seatIds.length };
       }
 
@@ -2276,10 +2330,8 @@ a.tel:hover{text-decoration:underline}
 
         const seated = new Set(validSeats.map(a => a.bookingDocId));
         const unseated = S.bookings.filter(b => S.cfg.eligibleStatuses.includes(statusOf(b)) && !seated.has(b.id));
-        const seatedUtrs = new Set(validSeats.map(a => utrKey(byId(a.bookingDocId))).filter(Boolean));
         const why = b => !yearOf(b) ? 'year missing'
           : S.locks.get(b.id)?.held ? 'seat released by admin'
-          : (utrKey(b) && seatedUtrs.has(utrKey(b))) ? 'same UTR as another booking'
           : 'waiting';
         const verified = seated.size + unseated.length;
         const msgs = [];
@@ -2806,10 +2858,11 @@ a.tel:hover{text-decoration:underline}
   const HEADINGS = {
     'dashboard': ['Overview', 'Live summary of bookings, payment verification, and seat allocations.'],
     'bookings': ['All Bookings', 'Search, filter, verify, or export ticket bookings.'],
-    'seats': ['Seat Mapping', '184-seat layout synced with verified bookings and year-wise priority allocation.'],
+    'seats': ['Seat Mapping', '184-seat layout synced with verified bookings (including same UTR) and year-wise priority allocation.'],
     'payments': ['Payments', 'Submission and received totals calculated from fixed-amount bookings only.'],
     'payment-settings': ['Payment Settings', 'UPI ID, ticket amount, and pause controls for each year.'],
-    'email': ['Email Management', '"Not sent" includes failed and pending.'],
+    'email': ['Email Management', 'Booking confirmation emails. "Not sent" includes failed and pending.'],
+    'submission-email': ['Submission Emails', 'Track and resend Booking Submitted emails. "Not sent" includes failed and pending.'],
     'report-bookings': ['Booking Report', 'Filter by year, then print or download.'],
     'report-payments': ['Payment Report', 'Filter by year, then print or download.'],
     'report-seats': ['Seat Allocation Report', 'Filter by year, then print or download.'],
@@ -2829,6 +2882,7 @@ a.tel:hover{text-decoration:underline}
       'seats': 'view-seats',
       'payments': 'view-payments',
       'email': 'view-email',
+      'submission-email': 'view-submission-email',
       'payment-settings': 'view-payment-settings',
       'report-bookings': 'view-reports',
       'report-payments': 'view-reports',
@@ -2970,6 +3024,38 @@ a.tel:hover{text-decoration:underline}
 
   const yearNumOf = v => (String(v || '').match(/^[1-4]/) || [''])[0];
   const isFailedStatus = s => ['cancelled', 'canceled', 'failed', 'rejected'].includes(String(s || '').trim().toLowerCase());
+  const normUtr = d => String(d?.utr || d?.txnId || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+  function buildDupMaps(docs) {
+    const nameMap = Object.create(null);
+    const utrMap = Object.create(null);
+    const mobMap = Object.create(null);
+    (docs || []).forEach(d => {
+      if (isFailedStatus(d.status)) return;
+      const n = String(d.name || '').trim().toLowerCase();
+      const u = normUtr(d);
+      const m = localMobile(d.mobile);
+      if (n) nameMap[n] = (nameMap[n] || 0) + 1;
+      if (u) utrMap[u] = (utrMap[u] || 0) + 1;
+      if (m) mobMap[m] = (mobMap[m] || 0) + 1;
+    });
+    return { nameMap, utrMap, mobMap };
+  }
+
+  function getDupInfo(d, maps) {
+    const stLower = String(d?.status || 'pending').trim().toLowerCase();
+    if (stLower === 'verified' || isFailedStatus(stLower)) {
+      return { isDup: false, isDupName: false, isDupUtr: false, isDupMob: false, reasons: '' };
+    }
+    const n = String(d?.name || '').trim().toLowerCase();
+    const u = normUtr(d);
+    const m = localMobile(d?.mobile);
+    const isDupName = !!(n && maps.nameMap[n] > 1);
+    const isDupUtr = !!(u && maps.utrMap[u] > 1);
+    const isDupMob = !!(m && maps.mobMap[m] > 1);
+    const reasons = [isDupUtr && 'UTR', isDupMob && 'Mobile', isDupName && 'Name'].filter(Boolean).join(', ');
+    return { isDup: isDupName || isDupUtr || isDupMob, isDupName, isDupUtr, isDupMob, reasons };
+  }
 
   function fixedAmountOf(d) {
     if (d.amount === '') return null;
@@ -3095,6 +3181,9 @@ a.tel:hover{text-decoration:underline}
     if ($('view-reports').classList.contains('active')) {
       renderReportPreview();
     }
+    if (currentDocId && $('overlay').classList.contains('open')) {
+      window.openModal(currentDocId);
+    }
   };
 
   window.applySearch = function() { currentPage = 1; applyFilters(); };
@@ -3166,8 +3255,8 @@ a.tel:hover{text-decoration:underline}
 
   function statusClass(s) {
     const l = (s || '').toLowerCase();
-    if (l === 'verified') return 'sb sb-v';
-    if (l === 'submitted') return 'sb sb-s';
+    if (l === 'verified' || l === 'sent') return 'sb sb-v';
+    if (l === 'submitted' || l === 'not sent') return 'sb sb-s';
     if (['cancelled', 'canceled', 'failed', 'rejected'].includes(l)) return 'sb sb-f';
     return 'sb sb-p';
   }
@@ -3198,26 +3287,20 @@ a.tel:hover{text-decoration:underline}
     const start = (currentPage - 1) * PAGE;
     const pageRows = rows.slice(start, start + PAGE);
 
-    const nameMap = Object.create(null);
-    const utrMap = Object.create(null);
-    (window._allDocs || []).forEach(d => {
-      const n = String(d.name || '').trim().toLowerCase();
-      const u = String(d.utr || d.txnId || '').trim().toUpperCase();
-      if (n) nameMap[n] = (nameMap[n] || 0) + 1;
-      if (u) utrMap[u] = (utrMap[u] || 0) + 1;
-    });
+    const dupMaps = buildDupMaps(window._allDocs || []);
 
     const tbodyHtml = total ? pageRows.map((d, i) => {
       const stLower = (d.status || 'pending').toLowerCase();
       const isVerified = stLower === 'verified';
-      const isFailed = ['cancelled', 'canceled', 'failed', 'rejected'].includes(stLower);
-      const nKey = String(d.name || '').trim().toLowerCase();
-      const uKey = String(d.utr || d.txnId || '').trim().toUpperCase();
-      const isDupName = nKey && nameMap[nKey] > 1 && !isVerified;
-      const isDupUtr = uKey && utrMap[uKey] > 1 && !isVerified;
+      const isFailed = isFailedStatus(stLower);
+      const dup = getDupInfo(d, dupMaps);
 
-      const nameDisp = isDupName ? `<span class="dup-text" title="Duplicate name">${esc(d.name)}</span>` : esc(d.name || '—');
-      const utrDisp = isDupUtr ? `<span class="dup-text" title="Duplicate UTR">${esc(d.utr || d.txnId || '—')}</span>` : esc(d.utr || d.txnId || '—');
+      const dupPill = dup.isDup
+        ? `<span class="dup-pill" title="Duplicate ${esc(dup.reasons)}">DUP</span>`
+        : '';
+      const nameDisp = (dup.isDupName ? `<span class="dup-text" title="Duplicate name">${esc(d.name)}</span>` : esc(d.name || '—')) + dupPill;
+      const mobDisp = dup.isDupMob ? `<span class="dup-text" title="Duplicate mobile">${phoneLink(d.mobile)}</span>` : phoneLink(d.mobile);
+      const utrDisp = dup.isDupUtr ? `<span class="dup-text" title="Duplicate UTR">${esc(d.utr || d.txnId || '—')}</span>` : esc(d.utr || d.txnId || '—');
       const hasSafeProof = isSafeImgUrl(d.screenshotUrl);
       const proofCell = hasSafeProof
         ? `<button type="button" class="btn-row" onclick="openImageModalById(event,'${esc(d.id)}')">View</button>`
@@ -3230,12 +3313,15 @@ a.tel:hover{text-decoration:underline}
         ? `<button type="button" class="btn-row no" onclick="quickReject(event,'${esc(d.id)}')">Reject</button>`
         : '';
 
-      return `<tr class="clickable" onclick="openModal('${esc(d.id)}')">
+      const rowCls = dup.isDup ? 'clickable dup-row' : 'clickable';
+      const rowTitle = dup.isDup ? ` title="Duplicate submission (${esc(dup.reasons)}) — verify to clear highlight"` : '';
+
+      return `<tr class="${rowCls}"${rowTitle} onclick="openModal('${esc(d.id)}')">
         <td class="td-num">${start + i + 1}</td>
         <td class="td-name">${nameDisp}</td>
         <td>${esc(d.year || '—')}</td>
         <td>${esc(d.branch || '—')}</td>
-        <td>${phoneLink(d.mobile)}</td>
+        <td>${mobDisp}</td>
         <td onclick="event.stopPropagation()">${proofCell}</td>
         <td class="td-muted">${utrDisp}</td>
         <td class="td-muted">${esc(d.bookingId || d.id || '—')}</td>
@@ -3319,6 +3405,7 @@ a.tel:hover{text-decoration:underline}
   function renderPaymentsView() {
     const docs = window._allDocs || [];
     const s = summarizeFixedPayments(docs);
+    const dupMaps = buildDupMaps(docs);
 
     $('pay-submitted').textContent = '₹' + s.subSum.toLocaleString('en-IN');
     $('pay-submitted-sub').textContent =
@@ -3347,15 +3434,18 @@ a.tel:hover{text-decoration:underline}
       const st = String(d.status || 'pending').trim().toLowerCase();
       const isVer = st === 'verified';
       const isFail = isFailedStatus(st);
+      const dup = getDupInfo(d, dupMaps);
       const a = fixedAmountOf(d);
       const fixedDisp = a === null ? `<span class="td-muted">Open (UPI)</span>` : `₹${a}`;
       const recDisp = !isVer ? '—' : (a === null ? `<span class="td-muted">Open (UPI)</span>` : `₹${a}`);
       const verDisp = isVer ? 'Verified' : isFail ? 'Failed' : 'Pending';
-      return `<tr class="clickable" onclick="openModal('${esc(d.id)}')">
+      const dupPill = dup.isDup ? `<span class="dup-pill" title="Duplicate ${esc(dup.reasons)}">DUP</span>` : '';
+      const rowCls = dup.isDup ? 'clickable dup-row' : 'clickable';
+      return `<tr class="${rowCls}" onclick="openModal('${esc(d.id)}')">
         <td class="td-num">${i + 1}</td>
-        <td class="td-name">${esc(d.name || '—')}</td>
+        <td class="td-name">${esc(d.name || '—')}${dupPill}</td>
         <td class="td-muted">${esc(d.bookingId || d.id || '—')}</td>
-        <td class="td-muted">${esc(d.utr || d.txnId || '—')}</td>
+        <td class="td-muted">${dup.isDupUtr ? `<span class="dup-text">${esc(d.utr || d.txnId || '—')}</span>` : esc(d.utr || d.txnId || '—')}</td>
         <td>${fixedDisp}</td>
         <td>${recDisp}</td>
         <td><span class="${statusClass(d.status)}">${esc(d.status || 'Pending')}</span></td>
@@ -3368,6 +3458,7 @@ a.tel:hover{text-decoration:underline}
 
   function getDataset(kind) {
     if (kind === 'email') return window.getEmailDataset ? window.getEmailDataset() : { file: 'email_report', title: 'Emails', headers: [], rows: [] };
+    if (kind === 'subemail') return window.getSubEmailDataset ? window.getSubEmailDataset() : { file: 'submission_email_report', title: 'Submission Emails', headers: [], rows: [] };
     if (kind === 'report') kind = activeReportKind;
     const isReport = ['bookings', 'payments', 'seats'].includes(kind);
     const year = isReport ? reportYear : 'all';
@@ -3442,6 +3533,7 @@ a.tel:hover{text-decoration:underline}
 
   window.onSeatsChanged = function() {
     if (activeReportKind === 'seats' && $('view-reports').classList.contains('active')) renderReportPreview();
+    if (currentDocId && $('overlay').classList.contains('open')) window.openModal(currentDocId);
   };
 
   $('report-year').addEventListener('change', e => {
@@ -3512,18 +3604,22 @@ a.tel:hover{text-decoration:underline}
     $('dm-name').textContent = d.name || 'Booking Details';
     const stLower = (d.status || '').toLowerCase();
     const isVerified = stLower === 'verified';
-    const isFailed = ['cancelled', 'canceled', 'failed', 'rejected'].includes(stLower);
+    const isFailed = isFailedStatus(stLower);
     const markBtn = $('dm-mark-btn');
     markBtn.disabled = isVerified;
     markBtn.textContent = isVerified ? 'Payment Verified' : 'Verify Payment';
     $('dm-reject-btn').disabled = isFailed;
     $('dm-del-btn').disabled = false;
 
+    const dup = getDupInfo(d, buildDupMaps(window._allDocs || []));
+    const seatRec = (window._seatAllocations || []).find(a => a.bookingDocId === d.id);
     const proofBtn = isSafeImgUrl(d.screenshotUrl)
       ? `<button type="button" onclick="openImageModalById(event,'${esc(d.id)}')" class="btn-row">View Proof</button>`
       : '<span class="td-muted">No screenshot</span>';
     const a = fixedAmountOf(d);
     const amtText = a === null ? 'Open (UPI)' : '₹' + a;
+    const subEmailLabel = d.submissionEmailStatus || '—';
+    const confEmailLabel = d.emailStatus || '—';
 
     const rows = [
       ['Name', d.name || '—', false],
@@ -3533,12 +3629,19 @@ a.tel:hover{text-decoration:underline}
       ['Amount', amtText, false],
       ['UTR / TXN ID', d.utr || d.txnId || '—', false],
       ['Booking ID', d.bookingId || d.id || '—', false],
+      ['Assigned Seat', seatRec ? `<strong>${esc(seatRec.seatId)}</strong>` : (isVerified ? 'Pending allocation' : 'Assigned after verify'), true],
       ['Payment Proof', proofBtn, true],
       ['Status', `<span class="${statusClass(d.status)}">${esc(d.status || 'Pending')}</span>`, true],
+      ['Submission Email', subEmailLabel === '—' ? '—' : `<span class="${statusClass(subEmailLabel)}">${esc(subEmailLabel)}</span>`, true],
+      ['Confirmation Email', confEmailLabel === '—' ? '—' : `<span class="${statusClass(confEmailLabel)}">${esc(confEmailLabel)}</span>`, true],
       ['Timestamp', docTimeFull(d), false]
     ];
 
-    $('dm-body').innerHTML = rows.map(([k, v, isHtml]) => `
+    const dupBanner = dup.isDup
+      ? `<div class="dm-dup-alert">Duplicate submission detected (matching ${esc(dup.reasons)}). Verify to confirm and clear this warning, or reject/delete if it is a duplicate.</div>`
+      : '';
+
+    $('dm-body').innerHTML = dupBanner + rows.map(([k, v, isHtml]) => `
       <div class="dm-row">
         <span class="dm-key">${esc(k)}</span>
         <span class="dm-val">${isHtml ? v : esc(String(v))}</span>
@@ -4195,6 +4298,179 @@ a.tel:hover{text-decoration:underline}
     const interrupted = /interrupted/i.test(d?.emailError || '');
     if (interrupted && !confirm('Did you check the Gmail Sent folder? Send only if this email is NOT there.')) return;
     window.sendConfirmation(b.dataset.send, interrupted, false);
+  });
+
+  const renderDashboard = window.renderDash;
+  window.renderDash = function (docs) { renderDashboard(docs); render(); };
+})();
+</script>
+
+<script>
+(function () {
+  const SUBMIT_EMAIL_API_URL = "https://script.google.com/macros/s/AKfycbwerdATIv2fzct7qLR7pk3jsPE9AXYs9pWrJeHWXc5_XUevRhWGblQafNBqyTOZKgKh/exec";
+  const byId = id => document.getElementById(id);
+  const busy = new Set();
+  let tab = 'Sent';
+
+  const isActiveSubmission = d => !['cancelled', 'canceled', 'failed', 'rejected'].includes(String(d.status || '').trim().toLowerCase());
+
+  function subEmailState(d) {
+    if (d.submissionEmailStatus === 'Sent') return { status: 'Sent', reason: '' };
+    if (d.submissionEmailStatus === 'Failed') return { status: 'Failed', reason: 'Email sending failed: ' + (d.submissionEmailError || 'unknown error') };
+    if (d.submissionEmailStatus === 'Pending' && d.emailEligible && d.emailAddress) return { status: 'Pending', reason: 'Submission email pending' };
+    if (!d.submissionEmailStatus && d.emailEligible && d.emailAddress) return { status: 'Pending', reason: 'Not sent yet (older booking or pending)' };
+    const reason = d.submissionEmailError || (
+      d.studentUid ? 'Email address unavailable'
+      : d.studentSignedIn === false ? 'Student not logged in'
+      : d.studentSignedIn === true ? 'Login not confirmed by the email server'
+      : 'No student login recorded (admin-added or older booking)'
+    );
+    return { status: 'Not Sent', reason };
+  }
+
+  function when(value) {
+    const t = value && value.toDate ? value.toDate() : value ? new Date(value) : null;
+    return t && !isNaN(t) ? t : null;
+  }
+
+  function render() {
+    const all = window._allDocs || [];
+    const active = all.filter(isActiveSubmission);
+    const count = s => active.filter(d => subEmailState(d).status === s).length;
+    const sent = all.filter(d => subEmailState(d).status === 'Sent');
+
+    byId('subem-total').textContent = active.length;
+    byId('subem-eligible').textContent = new Set(active.filter(d => d.emailEligible).map(d => d.studentUid)).size;
+    byId('subem-sent').textContent = sent.length;
+    byId('subem-notsent').textContent = active.filter(d => subEmailState(d).status !== 'Sent').length;
+    byId('subem-failed').textContent = count('Failed');
+    byId('subem-pending').textContent = count('Pending');
+
+    const q = byId('subem-q').value.trim().toLowerCase();
+
+    const source = tab === 'Sent' ? sent : active.filter(d => {
+      const s = subEmailState(d).status;
+      return tab === 'Not Sent' ? s !== 'Sent' : s === tab;
+    });
+    const rows = source
+      .filter(d => !q || [d.name, d.bookingId, d.emailAddress].some(v => String(v || '').toLowerCase().includes(q)))
+      .sort((a, b) => {
+        const ta = when(a.submissionEmailSentAt) || when(a.createdAt);
+        const tb = when(b.submissionEmailSentAt) || when(b.createdAt);
+        return (tb ? tb.getTime() : 0) - (ta ? ta.getTime() : 0);
+      });
+
+    const columns = tab === 'Sent'
+      ? ['Name', 'Email', 'Booking ID', 'Mobile Number', 'Email Status', 'Sent Date and Time', 'Action']
+      : ['Name', 'Email', 'Booking ID', 'Mobile Number', 'Reason Not Sent', 'Current Email Status', 'Action'];
+
+    window.getSubEmailDataset = () => ({
+      file: 'submission_email_report',
+      title: byId('subem-title').textContent,
+      headers: ['#', 'Name', 'Email', 'Booking ID', 'Mobile Number', 'Email Status', tab === 'Sent' ? 'Sent On' : 'Reason Not Sent'],
+      rows: rows.map((d, i) => {
+        const st = subEmailState(d), t = when(d.submissionEmailSentAt);
+        const mobile = String(d.mobile || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
+        return [String(i + 1), d.name || '—', d.emailAddress || '—', d.bookingId || d.id, mobile || '—', st.status,
+          tab === 'Sent' ? (t ? t.toLocaleString('en-IN') : '—') : st.reason];
+      })
+    });
+
+    byId('subem-head').innerHTML = '<tr>' + columns.map(c => `<th>${c}</th>`).join('') + '</tr>';
+    byId('subem-title').textContent = tab === 'Pending' ? 'Pending Submission Emails' : tab === 'Failed' ? 'Failed Submission Emails' : 'Submission Emails ' + tab;
+    byId('subem-count').textContent = rows.length + (rows.length === 1 ? ' record' : ' records');
+    document.querySelectorAll('#subem-tabs button').forEach(b => b.classList.toggle('ok', b.dataset.tab === tab));
+
+    const badge = { Sent: 'sb sb-v', Failed: 'sb sb-f', Pending: 'sb sb-p', 'Not Sent': 'sb sb-s' };
+    byId('subem-body').innerHTML = rows.map(d => {
+      const st = subEmailState(d);
+      const start = `<td class="td-name">${esc(d.name || '—')}</td><td>${esc(d.emailAddress || '—')}</td>
+        <td class="td-muted">${esc(d.bookingId || d.id)}</td><td>${window.phoneLink(d.mobile)}</td>`;
+      const chip = `<td><span class="${badge[st.status]}">${st.status}</span></td>`;
+      if (tab === 'Sent') {
+        const t = when(d.submissionEmailSentAt);
+        const canResend = !!d.emailAddress;
+        const sentMeta = (t ? esc(t.toLocaleString('en-IN')) : '—')
+          + (d.submissionEmailError ? ` <span style="font-size:11px;color:var(--error)" title="${esc(d.submissionEmailError)}">· last resend failed</span>` : '');
+        const action = canResend
+          ? `<button type="button" class="btn-row" data-sub-resend="${esc(d.id)}" ${busy.has(d.id) ? 'disabled' : ''}>${busy.has(d.id) ? 'Resending…' : 'Resend Email'}</button>`
+          : '—';
+        return `<tr>${start}${chip}<td class="td-muted">${sentMeta}</td><td>${action}</td></tr>`;
+      }
+      const canSend = d.emailEligible && d.emailAddress;
+      const action = canSend
+        ? `<button type="button" class="btn-row" data-sub-send="${esc(d.id)}" ${busy.has(d.id) ? 'disabled' : ''}>${busy.has(d.id) ? 'Sending…' : st.status === 'Failed' ? 'Retry Email' : 'Send Email'}</button>`
+        : '—';
+      return `<tr>${start}<td>${esc(st.reason)}</td>${chip}<td>${action}</td></tr>`;
+    }).join('') || `<tr><td class="empty-td" colspan="${columns.length}">No records.</td></tr>`;
+  }
+
+  window.sendSubmissionEmail = async function (docId, force, resend) {
+    if (busy.has(docId)) return;
+    if (!SUBMIT_EMAIL_API_URL.startsWith('https://')) {
+      return showToast('Submission email service URL is not set up yet.', 'error');
+    }
+    const isResend = !!(resend || force);
+    busy.add(docId); render();
+    let out;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 25000);
+    try {
+      const res = await fetch(SUBMIT_EMAIL_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        signal: ctrl.signal,
+        body: JSON.stringify({
+          action: 'sendSubmitted',
+          idToken: await window._idToken(),
+          bookingDocId: docId,
+          resend: isResend
+        })
+      });
+      out = await res.json();
+    } catch (e) {
+      const msg = e?.name === 'AbortError' ? 'Request timed out.' : (e?.message || 'Unknown error');
+      out = { ok: false, error: 'Could not reach the submission email service: ' + msg };
+    } finally {
+      clearTimeout(timer);
+    }
+    busy.delete(docId); render();
+
+    if (!out.ok) showToast((isResend ? 'Resend failed. ' : 'Email not sent. ') + out.error, 'error');
+    else if (out.duplicate) showToast('Submission email was already sent. No duplicate.', 'success');
+    else if (out.submissionEmailStatus === 'Sent') showToast(isResend ? 'Submission email resent.' : 'Submission email sent.', 'success');
+    else showToast('No email: ' + (out.error || 'Not eligible'), 'error');
+  };
+
+  let subTimer = null;
+  byId('subem-tabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-tab]');
+    if (b) { tab = b.dataset.tab; render(); }
+  });
+  byId('subem-q').addEventListener('input', () => {
+    clearTimeout(subTimer);
+    subTimer = setTimeout(render, 150);
+  });
+  byId('subem-body').addEventListener('click', e => {
+    const resendBtn = e.target.closest('[data-sub-resend]');
+    if (resendBtn) {
+      const d = (window._allDocs || []).find(x => x.id === resendBtn.dataset.subResend);
+      if (!d) return;
+      const interrupted = /interrupted/i.test(d.submissionEmailError || '');
+      const msg = interrupted
+        ? `A previous submission email attempt for ${d.name || d.emailAddress} was interrupted. Check the secondary Gmail Sent folder first, and resend to ${d.emailAddress} only if needed.`
+        : `Resend submission email to ${d.name || 'this student'} (${d.emailAddress})?`;
+      if (!confirm(msg)) return;
+      window.sendSubmissionEmail(resendBtn.dataset.subResend, interrupted, true);
+      return;
+    }
+
+    const b = e.target.closest('[data-sub-send]');
+    if (!b) return;
+    const d = (window._allDocs || []).find(x => x.id === b.dataset.subSend);
+    const interrupted = /interrupted/i.test(d?.submissionEmailError || '');
+    if (interrupted && !confirm('Did you check the secondary Gmail Sent folder? Send only if this email is NOT there.')) return;
+    window.sendSubmissionEmail(b.dataset.subSend, interrupted, false);
   });
 
   const renderDashboard = window.renderDash;
