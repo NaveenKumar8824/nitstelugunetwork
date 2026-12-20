@@ -5,43 +5,59 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Booking Admin</title>
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --primary: #2F3337;
-  --primary-hover: #17191B;
-  --primary-soft: #ECEDEE;
-  --sidebar-bg: #1F2123;
-  --sidebar-hover: rgba(255,255,255,0.08);
-  --sidebar-active: #43484D;
-  --sidebar-text: #DADCDE;
-  --sidebar-muted: #9A9EA3;
+  --primary: #0F172A;
+  --primary-hover: #1E293B;
+  --primary-soft: #F1F5F9;
+  --accent: #2563EB;
+  --accent-soft: #EFF6FF;
+  --sidebar-bg: #FFFFFF;
+  --sidebar-hover: #F1F5F9;
+  --sidebar-active-bg: #0F172A;
+  --sidebar-active-text: #FFFFFF;
+  --sidebar-text: #334155;
+  --sidebar-muted: #64748B;
   --bg-main: #F5F7FB;
   --bg-card: #FFFFFF;
-  --bg-subtle: #F8FAFD;
-  --text-primary: #202124;
-  --text-secondary: #5F6368;
-  --text-muted: #80868B;
-  --border: #DADCE0;
-  --border-light: #ECEFF1;
-  --success: #188038;
-  --success-soft: #E6F4EA;
-  --warning: #E37400;
-  --warning-soft: #FEF7E0;
-  --error: #D93025;
-  --error-soft: #FCE8E6;
-  --selected: #ECEDEE;
-  --font-heading: 'Google Sans', 'Roboto', Arial, sans-serif;
-  --font-body: 'Roboto', Arial, sans-serif;
-  --sidebar-w: 244px;
-  --sidebar-collapsed-w: 72px;
+  --bg-subtle: #F8FAFC;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --border: #E2E8F0;
+  --border-light: #F1F5F9;
+  --success: #15803D;
+  --success-soft: #DCFCE7;
+  --success-bg: #ECFDF5;
+  --warning: #B45309;
+  --warning-soft: #FEF3C7;
+  --error: #DC2626;
+  --error-soft: #FEE2E2;
+  --error-row: #FEF2F2;
+  --info: #0369A1;
+  --info-soft: #E0F2FE;
+  --row-hover: #F8FAFC;
+  --shadow-xs: 0 1px 2px rgba(15,23,42,0.04);
+  --shadow-sm: 0 2px 8px rgba(15,23,42,0.05), 0 1px 2px rgba(15,23,42,0.04);
+  --shadow-md: 0 12px 32px rgba(15,23,42,0.10), 0 2px 6px rgba(15,23,42,0.04);
+  --shadow-lg: 0 20px 48px rgba(15,23,42,0.14);
+  --font-heading: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --sidebar-w: 256px;
+  --sidebar-rail-w: 72px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
 }
 
-html{font-size:14px;scroll-behavior:smooth}
+html{font-size:14px;scroll-behavior:smooth;background:var(--bg-main)}
 body{
   font-family:var(--font-body);
   background:var(--bg-main);
@@ -51,14 +67,18 @@ body{
   -webkit-font-smoothing:antialiased;
   overflow-x:hidden;
 }
-h1,h2,h3,h4,.card-title,.panel-title,.dm-title,.login-title{
+h1,h2,h3,h4,.card-title,.panel-title,.dm-title,.login-title,.em-sec-title{
   font-family:var(--font-heading);
 }
 
 ::-webkit-scrollbar{width:7px;height:7px}
 ::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:#C4C7C5;border-radius:4px}
-::-webkit-scrollbar-thumb:hover{background:#9AA0A6}
+::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:#94A3B8}
+
+.logo-fallback{display:none}
+.logo-img.is-broken{display:none !important}
+.logo-img.is-broken+.logo-fallback{display:block !important}
 
 /* ── LOGIN SCREEN ── */
 #login-screen{
@@ -67,65 +87,79 @@ h1,h2,h3,h4,.card-title,.panel-title,.dm-title,.login-title{
   justify-content:center;
   min-height:100vh;
   padding:24px;
-  background:var(--bg-main);
+  background-color:#F8FAFC;
+  background-image:
+    radial-gradient(at 18% 18%, rgba(223,24,39,0.06) 0px, transparent 50%),
+    radial-gradient(at 84% 82%, rgba(37,99,235,0.07) 0px, transparent 50%),
+    radial-gradient(#CBD5E1 1px, transparent 1px);
+  background-size:100% 100%, 100% 100%, 24px 24px;
 }
 .login-card{
-  background:var(--bg-card);
+  background:rgba(255,255,255,0.96);
+  backdrop-filter:blur(12px);
   border:1px solid var(--border);
-  border-radius:12px;
-  padding:36px 32px;
-  width:400px;
+  border-radius:20px;
+  padding:40px 34px 34px;
+  width:410px;
   max-width:100%;
-  box-shadow:0 1px 3px rgba(60,64,67,0.08);
+  box-shadow:var(--shadow-lg);
 }
-.login-brand{
+.login-logo-wrap{
+  width:64px;
+  height:64px;
+  margin:0 auto 16px;
   display:flex;
   align-items:center;
   justify-content:center;
-  gap:10px;
-  margin-bottom:14px;
-  color:var(--primary);
-  font-family:var(--font-heading);
-  font-weight:700;
-  font-size:15px;
+  border-radius:16px;
+  background:#FFF5F5;
+  border:1px solid #FECACA;
+  padding:8px;
+}
+.login-logo-wrap img,.login-logo-wrap .logo-fallback{
+  width:100%;
+  height:100%;
+  object-fit:contain;
 }
 .login-title{
   font-size:24px;
-  font-weight:500;
+  font-weight:800;
   color:var(--text-primary);
   text-align:center;
+  letter-spacing:-0.025em;
   margin-bottom:6px;
 }
 .login-sub{
   font-size:13.5px;
   color:var(--text-secondary);
   text-align:center;
-  margin-bottom:24px;
+  margin-bottom:26px;
 }
 .login-err{
-  background:var(--error-soft);
+  background:var(--error-row);
   color:var(--error);
-  border:1px solid rgba(217,48,37,0.25);
-  border-radius:8px;
+  border:1px solid #FECACA;
+  border-radius:10px;
   padding:10px 12px;
   font-size:13px;
+  font-weight:500;
   margin-bottom:16px;
   display:none;
 }
 .lbl{
   display:block;
   font-size:12.5px;
-  font-weight:500;
+  font-weight:600;
   color:var(--text-primary);
   margin-bottom:6px;
 }
 .lbl .req{color:var(--error);margin-left:2px}
-.lbl .opt{color:var(--text-secondary);font-weight:400;margin-left:4px;font-size:11.5px}
+.lbl .opt{color:var(--text-muted);font-weight:400;margin-left:4px;font-size:11.5px}
 .linput{
   width:100%;
   padding:10px 12px;
   border:1px solid var(--border);
-  border-radius:8px;
+  border-radius:10px;
   font-size:13.5px;
   font-family:var(--font-body);
   background:var(--bg-card);
@@ -134,115 +168,141 @@ h1,h2,h3,h4,.card-title,.panel-title,.dm-title,.login-title{
   transition:border-color .15s ease,box-shadow .15s ease,background-color .15s ease;
   margin-bottom:16px;
 }
-.linput:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(47,51,55,0.14)}
-.linput.invalid{border-color:var(--error)}
+.linput:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(15,23,42,0.08)}
+.linput.invalid{border-color:var(--error);box-shadow:0 0 0 3px rgba(220,38,38,0.08)}
 .linput:disabled{background:var(--bg-subtle);color:var(--text-muted);cursor:not-allowed}
+.pw-wrap{position:relative;margin-bottom:20px}
+.pw-wrap .linput{margin-bottom:0;padding-right:42px}
+.pw-toggle{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  width:30px;height:30px;border:0;border-radius:8px;background:transparent;
+  color:var(--text-muted);display:flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.pw-toggle:hover{background:var(--bg-subtle);color:var(--text-primary)}
+.pw-toggle svg{width:17px;height:17px}
 .login-btn{
   width:100%;
-  padding:11px 16px;
+  padding:12px 16px;
   background:var(--primary);
   color:#FFFFFF;
   border:none;
-  border-radius:8px;
+  border-radius:10px;
   font-size:14px;
-  font-weight:500;
+  font-weight:600;
   font-family:var(--font-heading);
   cursor:pointer;
-  transition:background-color .15s ease;
+  transition:background-color .15s ease,transform .1s ease,box-shadow .15s ease;
 }
-.login-btn:hover{background:var(--primary-hover)}
-.login-btn:disabled{background:#DADCE0;color:#80868B;cursor:not-allowed}
+.login-btn:hover:not(:disabled){background:var(--primary-hover);box-shadow:0 6px 16px rgba(15,23,42,0.16)}
+.login-btn:active:not(:disabled){transform:scale(0.99)}
+.login-btn:disabled{background:#CBD5E1;color:#64748B;cursor:not-allowed}
 
-/* ── APP SHELL ── */
+/* ── APP SHELL & LIGHT HOVER-TO-OPEN SIDEBAR ── */
 #app-screen{display:none;min-height:100vh}
 .app-shell{display:flex;min-height:100vh;width:100%}
 
-/* Left Sidebar */
 .sidebar{
-  width:var(--sidebar-w);
+  position:fixed;
+  left:0;top:0;bottom:0;
+  width:var(--sidebar-rail-w);
   background:var(--sidebar-bg);
   color:var(--sidebar-text);
+  border-right:1px solid var(--border);
   display:flex;
   flex-direction:column;
-  flex-shrink:0;
-  position:sticky;
-  top:0;
-  height:100vh;
-  transition:width .2s ease,transform .22s ease;
   z-index:120;
+  overflow:hidden;
+  transition:width .22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .22s ease, transform .22s ease;
 }
-.sidebar.collapsed{width:var(--sidebar-collapsed-w)}
+@media(min-width:901px){
+  .sidebar:hover:not(.force-collapse),
+  .sidebar.pinned{
+    width:var(--sidebar-w);
+    box-shadow:var(--shadow-md);
+  }
+}
+
 .sidebar-head{
-  height:60px;
+  height:70px;
   padding:0 16px;
   display:flex;
   align-items:center;
   justify-content:flex-start;
-  border-bottom:1px solid rgba(255,255,255,0.09);
-  gap:8px;
-}
-.brand-link{
-  display:flex;
-  align-items:center;
+  border-bottom:1px solid var(--border-light);
   gap:10px;
-  color:#FFFFFF;
-  font-family:var(--font-heading);
-  font-size:17px;
-  font-weight:500;
-  white-space:nowrap;
-  overflow:hidden;
-}
-.brand-mark{
-  width:32px;
-  height:32px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
   flex-shrink:0;
 }
-.brand-mark svg{width:22px;height:22px;stroke:#FFFFFF}
-.sidebar.collapsed .brand-link,
-.sidebar.collapsed .brand-text,
-.sidebar.collapsed .nav-label,
-.sidebar.collapsed .nav-arrow,
-.sidebar.collapsed .nav-sub,
-.sidebar.collapsed .profile-meta,
-.sidebar.collapsed .profile-chev{display:none}
-.sidebar.collapsed .sidebar-head{justify-content:center;padding:0}
-.sidebar.collapsed .nav-item{justify-content:center;padding:11px}
-.sidebar.collapsed .profile-card{justify-content:center;padding:8px}
-
 .collapse-btn{
-  width:30px;
-  height:30px;
-  border-radius:6px;
+  width:40px;
+  height:40px;
+  border-radius:10px;
   border:0;
   background:transparent;
-  color:var(--sidebar-text);
+  color:var(--text-primary);
   display:inline-flex;
   align-items:center;
   justify-content:center;
   cursor:pointer;
   flex-shrink:0;
+  transition:background-color .15s ease, color .15s ease;
 }
 .collapse-btn:hover{background:var(--sidebar-hover)}
-.collapse-btn svg{width:15px;height:15px}
+.sidebar.pinned .collapse-btn{background:var(--primary-soft);color:var(--primary)}
+.collapse-btn svg{width:20px;height:20px}
+
+.brand-link{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  white-space:nowrap;
+  opacity:0;
+  width:0;
+  overflow:hidden;
+  pointer-events:none;
+  transform:scale(0.75) translateX(-6px);
+  transform-origin:left center;
+  transition:opacity .2s ease, transform .22s cubic-bezier(0.22, 1, 0.36, 1), width .22s ease;
+}
+.brand-mark{
+  width:36px;
+  height:36px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+.brand-mark img,.brand-mark .logo-fallback{
+  width:36px;
+  height:36px;
+  object-fit:contain;
+  display:block;
+}
+.brand-text{
+  font-family:var(--font-heading);
+  font-size:16.5px;
+  font-weight:800;
+  color:var(--text-primary);
+  letter-spacing:-0.02em;
+}
 
 .sidebar-nav{
   flex:1;
   overflow-y:auto;
-  padding:12px 10px;
+  overflow-x:hidden;
+  padding:14px 12px;
   display:flex;
   flex-direction:column;
-  gap:3px;
+  gap:4px;
 }
 .nav-item{
   width:100%;
+  min-height:42px;
   display:flex;
   align-items:center;
   gap:12px;
-  padding:10px 12px;
-  border-radius:8px;
+  padding:9px 14px;
+  border-radius:10px;
   border:none;
   background:transparent;
   color:var(--sidebar-text);
@@ -250,21 +310,30 @@ h1,h2,h3,h4,.card-title,.panel-title,.dm-title,.login-title{
   font-size:13.5px;
   font-weight:500;
   text-align:left;
+  white-space:nowrap;
   cursor:pointer;
   transition:background-color .15s ease,color .15s ease;
 }
-.nav-item svg{width:18px;height:18px;flex-shrink:0;opacity:0.9}
-.nav-item:hover{background:var(--sidebar-hover);color:#FFFFFF}
+.nav-item svg{width:19px;height:19px;flex-shrink:0;color:var(--sidebar-muted);transition:color .15s ease}
+.nav-item:hover{background:var(--sidebar-hover);color:var(--text-primary)}
+.nav-item:hover svg{color:var(--text-primary)}
 .nav-item.active{
-  background:var(--sidebar-active);
-  color:#FFFFFF;
-  font-weight:500;
+  background:var(--sidebar-active-bg);
+  color:var(--sidebar-active-text);
+  font-weight:600;
+}
+.nav-item.active svg{color:#FFFFFF}
+.nav-label{
+  opacity:0;
+  transform:translateX(-4px);
+  transition:opacity .16s ease, transform .18s ease;
 }
 .nav-arrow{
   margin-left:auto;
   width:15px !important;
   height:15px !important;
-  transition:transform .18s ease;
+  opacity:0;
+  transition:transform .18s ease, opacity .16s ease;
 }
 .nav-item.open .nav-arrow{transform:rotate(180deg)}
 
@@ -272,68 +341,96 @@ h1,h2,h3,h4,.card-title,.panel-title,.dm-title,.login-title{
   display:none;
   flex-direction:column;
   gap:2px;
-  padding-left:34px;
+  padding-left:38px;
   margin:2px 0 4px;
 }
-.nav-sub.open{display:flex}
 .nav-sub-btn{
   padding:8px 10px;
-  border-radius:6px;
+  border-radius:8px;
   border:none;
   background:transparent;
   color:var(--sidebar-muted);
   font-family:var(--font-body);
-  font-size:13px;
+  font-size:12.5px;
   font-weight:500;
   text-align:left;
+  white-space:nowrap;
   cursor:pointer;
+  transition:background-color .15s ease, color .15s ease;
 }
-.nav-sub-btn:hover{color:#FFFFFF;background:var(--sidebar-hover)}
-.nav-sub-btn.active{color:#FFFFFF;background:rgba(255,255,255,0.14)}
+.nav-sub-btn:hover{color:var(--text-primary);background:var(--sidebar-hover)}
+.nav-sub-btn.active{color:var(--primary);background:var(--primary-soft);font-weight:600}
 
 .sidebar-foot{
   padding:12px;
-  border-top:1px solid rgba(255,255,255,0.09);
+  border-top:1px solid var(--border-light);
+  flex-shrink:0;
 }
 .profile-card{
   display:flex;
   align-items:center;
-  gap:10px;
-  padding:8px 10px;
-  border-radius:8px;
+  gap:11px;
+  padding:9px 12px;
+  border-radius:10px;
   cursor:pointer;
+  white-space:nowrap;
   transition:background-color .15s ease;
 }
 .profile-card:hover{background:var(--sidebar-hover)}
-.avatar{
-  width:34px;
-  height:34px;
-  border-radius:50%;
-  background:var(--primary);
-  color:#FFFFFF;
-  font-family:var(--font-heading);
-  font-size:12.5px;
-  font-weight:700;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex-shrink:0;
+.profile-ico{
+  width:24px;height:24px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--sidebar-muted);
 }
-.profile-meta{flex:1;min-width:0}
-.profile-name{font-size:13px;font-weight:500;color:#FFFFFF;line-height:1.25}
+.profile-ico svg{width:19px;height:19px}
+.profile-meta{
+  flex:1;min-width:0;
+  opacity:0;
+  transition:opacity .16s ease;
+}
+.profile-name{font-size:13px;font-weight:600;color:var(--text-primary);line-height:1.2}
 .profile-sub{font-size:11.5px;color:var(--sidebar-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.profile-chev{width:15px;height:15px;color:var(--sidebar-muted);flex-shrink:0}
+
+@media(min-width:901px){
+  .sidebar:hover:not(.force-collapse) .brand-link,
+  .sidebar.pinned .brand-link{
+    opacity:1;width:auto;pointer-events:auto;transform:scale(1) translateX(0);
+  }
+  .sidebar:hover:not(.force-collapse) .nav-label,
+  .sidebar.pinned .nav-label{
+    opacity:1;transform:translateX(0);
+  }
+  .sidebar:hover:not(.force-collapse) .nav-arrow,
+  .sidebar.pinned .nav-arrow{
+    opacity:1;
+  }
+  .sidebar:hover:not(.force-collapse) .nav-sub.open,
+  .sidebar.pinned .nav-sub.open{
+    display:flex;
+  }
+  .sidebar:hover:not(.force-collapse) .profile-meta,
+  .sidebar.pinned .profile-meta{
+    opacity:1;
+  }
+}
 
 /* Main Column */
-.main-col{flex:1;min-width:0;display:flex;flex-direction:column}
+.main-col{
+  flex:1;
+  min-width:0;
+  margin-left:var(--sidebar-rail-w);
+  width:calc(100% - var(--sidebar-rail-w));
+  display:flex;
+  flex-direction:column;
+}
 
 /* Top Header */
 .topbar{
-  height:auto;
-  min-height:74px;
-  background:var(--bg-card);
+  min-height:70px;
+  background:rgba(255,255,255,0.92);
+  backdrop-filter:blur(10px);
   border-bottom:1px solid var(--border);
-  padding:12px 24px;
+  padding:12px 28px;
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -345,503 +442,405 @@ h1,h2,h3,h4,.card-title,.panel-title,.dm-title,.login-title{
 .topbar-left{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
 .mobile-menu-btn{
   display:none;
-  width:36px;
-  height:36px;
-  border-radius:8px;
-  border:0;
-  background:transparent;
-  color:var(--text-primary);
-  align-items:center;
-  justify-content:center;
-  cursor:pointer;
-  flex-shrink:0;
+  width:38px;height:38px;border-radius:10px;border:1px solid var(--border);
+  background:var(--bg-card);color:var(--text-primary);
+  align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;
 }
-.mobile-menu-btn svg{width:18px;height:18px}
+.mobile-menu-btn:hover{background:var(--bg-subtle)}
+.mobile-menu-btn svg{width:19px;height:19px}
 
 .top-title{min-width:0}
-.top-title-row{display:flex;align-items:center;gap:10px;min-width:0}
-.top-title h1{font-size:22px;font-weight:600;line-height:1.25;letter-spacing:-0.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top-title p{font-size:13px;color:var(--text-secondary);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-.live-pill{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  height:24px;
-  padding:0 9px;
-  border-radius:999px;
-  background:var(--success-soft);
-  color:var(--success);
-  font-size:12px;
-  font-weight:500;
-  white-space:nowrap;
-  flex-shrink:0;
+.top-title h1{
+  font-size:21px;font-weight:700;line-height:1.2;letter-spacing:-0.02em;
+  color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.live-dot{
-  width:7px;
-  height:7px;
-  border-radius:50%;
-  background:var(--success);
-  animation:pulse 2s infinite;
+.top-title p{
+  font-size:12.5px;color:var(--text-secondary);margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
 
 .topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
-.hdr-btn{
-  height:38px;
-  padding:0 14px;
-  border-radius:8px;
-  border:1px solid var(--border);
-  background:var(--bg-card);
-  color:var(--text-primary);
-  font-family:var(--font-body);
-  font-size:13px;
-  font-weight:500;
-  display:inline-flex;
-  align-items:center;
-  gap:7px;
-  cursor:pointer;
-  transition:background-color .15s ease,border-color .15s ease;
-  white-space:nowrap;
+.live-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  height:32px;padding:0 11px;border-radius:999px;
+  background:var(--success-bg);border:1px solid #BBF7D0;color:var(--success);
+  font-size:12px;font-weight:600;white-space:nowrap;flex-shrink:0;
 }
-.hdr-btn:hover:not(:disabled){background:var(--bg-subtle);border-color:#BDC1C6}
+.live-dot{
+  width:7px;height:7px;border-radius:50%;background:#16A34A;
+  box-shadow:0 0 0 0 rgba(22,163,74,0.5);
+  animation:livePulse 2s infinite;
+}
+@keyframes livePulse{
+  0%{box-shadow:0 0 0 0 rgba(22,163,74,0.45)}
+  70%{box-shadow:0 0 0 6px rgba(22,163,74,0)}
+  100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}
+}
+
+.hdr-btn{
+  height:36px;padding:0 14px;border-radius:10px;
+  border:1px solid var(--border);background:var(--bg-card);color:var(--text-primary);
+  font-family:var(--font-body);font-size:13px;font-weight:600;
+  display:inline-flex;align-items:center;gap:7px;cursor:pointer;
+  transition:background-color .15s ease,border-color .15s ease;white-space:nowrap;
+}
+.hdr-btn:hover:not(:disabled){background:var(--bg-subtle);border-color:#CBD5E1}
 .hdr-btn:disabled{opacity:.5;cursor:not-allowed}
 .hdr-btn.primary{
-  background:var(--primary);
-  border-color:var(--primary);
-  color:#FFFFFF;
+  background:var(--primary);border-color:var(--primary);color:#FFFFFF;
 }
 .hdr-btn.primary:hover:not(:disabled){background:var(--primary-hover);border-color:var(--primary-hover)}
-.hdr-btn.icon-only{width:38px;padding:0;justify-content:center}
+.hdr-btn.icon-only{width:36px;padding:0;justify-content:center}
 .hdr-btn svg{width:16px;height:16px;flex-shrink:0}
 .hdr-btn.spinning svg{animation:spin .75s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 .notif-wrap{position:relative}
 .notif-badge{
-  position:absolute;
-  top:-4px;
-  right:-4px;
-  min-width:17px;
-  height:17px;
-  padding:0 4px;
-  border-radius:999px;
-  background:var(--error);
-  color:#FFFFFF;
-  font-size:10.5px;
-  font-weight:700;
-  display:none;
-  align-items:center;
-  justify-content:center;
+  position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;
+  border-radius:999px;background:var(--error);color:#FFFFFF;border:2px solid #FFFFFF;
+  font-size:10px;font-weight:700;display:none;align-items:center;justify-content:center;
 }
 .notif-badge.show{display:inline-flex}
 .notif-pop{
-  display:none;
-  position:absolute;
-  right:0;
-  top:44px;
-  width:320px;
-  max-width:90vw;
-  background:var(--bg-card);
-  border:1px solid var(--border);
-  border-radius:10px;
-  box-shadow:0 6px 20px rgba(32,33,36,0.14);
-  z-index:150;
-  overflow:hidden;
+  display:none;position:absolute;right:0;top:44px;width:330px;max-width:92vw;
+  background:var(--bg-card);border:1px solid var(--border);border-radius:14px;
+  box-shadow:var(--shadow-md);z-index:150;overflow:hidden;
 }
 .notif-pop.open{display:block}
 .notif-pop-head{
-  padding:12px 14px;
-  border-bottom:1px solid var(--border-light);
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  font-family:var(--font-heading);
-  font-weight:500;
-  font-size:14px;
+  padding:13px 16px;border-bottom:1px solid var(--border-light);
+  display:flex;justify-content:space-between;align-items:center;
+  font-family:var(--font-heading);font-weight:700;font-size:14px;
 }
-.notif-pop-body{max-height:280px;overflow-y:auto}
+.notif-pop-body{max-height:300px;overflow-y:auto}
 .notif-item{
-  padding:10px 14px;
-  border-bottom:1px solid var(--border-light);
-  font-size:12.5px;
-  cursor:pointer;
+  padding:11px 16px;border-bottom:1px solid var(--border-light);font-size:12.5px;cursor:pointer;
 }
 .notif-item:last-child{border-bottom:none}
 .notif-item:hover{background:var(--bg-subtle)}
-.notif-item strong{display:block;color:var(--text-primary);font-weight:500}
+.notif-item strong{display:block;color:var(--text-primary);font-weight:600}
 .notif-item span{color:var(--text-secondary);font-size:11.5px}
 
 /* Workspace & Views */
-.workspace{padding:24px;max-width:1480px;width:100%;margin:0 auto;flex:1}
+.workspace{padding:24px 28px;max-width:1480px;width:100%;margin:0 auto;flex:1}
 .page-view{display:none}
 .page-view.active{display:block}
 
 /* KPI Grid */
 .kpi-grid{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:16px;
-  margin-bottom:20px;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px;
 }
 .kpi-grid.kpi-3{grid-template-columns:repeat(3,1fr)}
 .em-kpis{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
-.em-switcher-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
-.em-switcher-bar[hidden]{display:none}
-.em-switcher-note{font-size:12.5px;color:var(--text-secondary)}
-.em-sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.em-sec-title-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.em-sec-title{font-family:var(--font-heading);font-size:18px;font-weight:600;color:var(--text-primary)}
-.em-sec-sub{font-size:12.5px;color:var(--text-secondary);margin-top:2px}
-.em-sec-tag{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600}
-.em-sec-tag.sub{background:#E0F2FE;color:#0369A1}
-.em-sec-tag.ver{background:var(--success-soft);color:var(--success)}
-#view-submission-email.active+#view-email.active{margin-top:28px;padding-top:24px;border-top:2px solid var(--border)}
 .kpi-card{
-  background:var(--bg-card);
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:18px 20px;
-  display:flex;
-  align-items:flex-start;
-  gap:14px;
-  box-shadow:0 1px 2px rgba(60,64,67,0.05);
+  background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);
+  padding:18px 20px;display:flex;align-items:flex-start;gap:14px;
+  box-shadow:var(--shadow-xs);
 }
+.kpi-body{flex:1;min-width:0}
 .kpi-icon{
-  width:42px;
-  height:42px;
-  border-radius:10px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex-shrink:0;
+  width:42px;height:42px;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
 }
 .kpi-icon svg{width:20px;height:20px}
-.kpi-icon.indigo{background:#EDE7F6;color:#5E35B1}
+.kpi-icon.slate{background:#F1F5F9;color:#0F172A}
 .kpi-icon.green{background:var(--success-soft);color:var(--success)}
 .kpi-icon.orange{background:var(--warning-soft);color:var(--warning)}
+.kpi-icon.blue{background:var(--info-soft);color:var(--info)}
 .kpi-val{
-  font-family:var(--font-body);
-  font-size:28px;
-  font-weight:700;
-  color:var(--text-primary);
-  line-height:1.15;
-  letter-spacing:-0.01em;
+  font-family:var(--font-heading);font-size:26px;font-weight:800;
+  color:var(--text-primary);line-height:1.15;letter-spacing:-0.02em;
 }
-.kpi-lbl{font-size:13px;font-weight:500;color:var(--text-secondary);margin-top:3px}
+.kpi-val small{font-size:14px;font-weight:600;color:var(--text-muted)}
+.kpi-lbl{font-size:12.5px;font-weight:600;color:var(--text-secondary);margin-top:4px}
 .kpi-meta{font-size:11.5px;color:var(--text-muted);margin-top:2px}
+.kpi-bar{
+  width:100%;height:5px;border-radius:999px;background:#E2E8F0;overflow:hidden;margin-top:9px;
+}
+.kpi-bar-fill{
+  height:100%;width:0%;border-radius:999px;background:var(--info);transition:width .35s ease;
+}
 
 /* Analytics Row */
 .analytics-grid{
-  display:grid;
-  grid-template-columns:1.25fr 1.15fr 0.9fr;
-  gap:16px;
-  margin-bottom:20px;
+  display:grid;grid-template-columns:1.25fr 1.15fr 0.9fr;gap:16px;margin-bottom:20px;
 }
 .card{
-  background:var(--bg-card);
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:18px 20px;
-  box-shadow:0 1px 2px rgba(60,64,67,0.05);
+  background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);
+  padding:20px;box-shadow:var(--shadow-xs);
 }
 .card-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  margin-bottom:14px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;
 }
 .card-title{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  font-size:15.5px;
-  font-weight:500;
-  color:var(--text-primary);
+  display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--text-primary);
 }
-.card-title svg{width:17px;height:17px;color:var(--primary)}
+.card-title svg{width:17px;height:17px;color:var(--text-secondary)}
 .card-sub{font-size:12px;color:var(--text-secondary)}
 
 /* Bar Chart */
 .bar-chart{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:14px;
-  align-items:end;
-  height:185px;
-  padding-top:24px;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:16px;
+  align-items:end;height:180px;padding-top:22px;
 }
 .bar-col{display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
 .bar-count{font-size:13px;font-weight:700;color:var(--text-primary);margin-bottom:6px}
 .bar-track{
-  width:100%;
-  max-width:54px;
-  flex:1;
-  background:var(--primary-soft);
-  border-radius:6px 6px 0 0;
-  display:flex;
-  align-items:flex-end;
-  overflow:hidden;
+  width:100%;max-width:52px;flex:1;background:var(--primary-soft);
+  border-radius:8px 8px 0 0;display:flex;align-items:flex-end;overflow:hidden;
 }
 .bar-fill{
-  width:100%;
-  background:var(--primary);
-  border-radius:6px 6px 0 0;
-  transition:height .35s ease;
-  min-height:4px;
+  width:100%;background:var(--primary);border-radius:8px 8px 0 0;
+  transition:height .35s ease;min-height:4px;
 }
 .bar-lbl{font-size:12px;font-weight:500;color:var(--text-secondary);margin-top:8px;text-align:center}
 
 /* Donut Chart */
-.donut-wrap{display:flex;align-items:center;gap:20px;min-height:185px}
+.donut-wrap{display:flex;align-items:center;gap:22px;min-height:180px}
 .donut-box{position:relative;width:136px;height:136px;flex-shrink:0}
 .donut-box svg{width:136px;height:136px;transform:rotate(-90deg)}
 .donut-center{
-  position:absolute;
-  inset:0;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  pointer-events:none;
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;pointer-events:none;
 }
-.donut-total{font-size:22px;font-weight:700;color:var(--text-primary);line-height:1.1}
-.donut-cap{font-size:11.5px;color:var(--text-secondary)}
+.donut-total{font-family:var(--font-heading);font-size:22px;font-weight:800;color:var(--text-primary);line-height:1.1}
+.donut-cap{font-size:11.5px;color:var(--text-muted)}
 .donut-legend{flex:1;display:flex;flex-direction:column;gap:10px}
 .leg-row{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:8px}
 .leg-left{display:flex;align-items:center;gap:8px;color:var(--text-primary);font-weight:500}
-.leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
 .leg-val{color:var(--text-secondary);font-size:12.5px}
 
 /* Quick Actions */
 .qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .qa-btn{
-  border:1px solid var(--border);
-  background:var(--bg-subtle);
-  border-radius:8px;
-  padding:14px 10px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:7px;
-  cursor:pointer;
-  font-family:var(--font-body);
-  font-size:12.5px;
-  font-weight:500;
-  color:var(--text-primary);
-  transition:background-color .15s ease,border-color .15s ease,color .15s ease;
+  border:1px solid var(--border);background:var(--bg-subtle);border-radius:10px;
+  padding:15px 10px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:8px;cursor:pointer;font-family:var(--font-body);
+  font-size:12.5px;font-weight:600;color:var(--text-primary);
+  transition:background-color .15s ease,border-color .15s ease,transform .1s ease;
 }
-.qa-btn:hover{
-  background:var(--primary-soft);
-  border-color:var(--primary);
-  color:var(--primary);
-}
+.qa-btn:hover{background:#FFFFFF;border-color:#94A3B8;box-shadow:var(--shadow-xs)}
 .qa-btn svg{width:19px;height:19px;color:var(--primary)}
 
 /* Year Sheets */
 .sheets-card{margin-bottom:20px}
-.sheets-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sheets-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .sheet-box{
-  border:1px solid var(--border);background:var(--bg-subtle);border-radius:8px;padding:16px 10px;
-  display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;
-  color:var(--text-primary);font-size:13px;font-weight:500;transition:background-color .15s ease,border-color .15s ease;
+  border:1px solid var(--border);background:var(--bg-subtle);border-radius:10px;
+  padding:15px 12px;display:flex;align-items:center;gap:12px;text-decoration:none;
+  color:var(--text-primary);transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease;
 }
-.sheet-box:hover{background:var(--primary-soft);border-color:var(--primary)}
-.sheet-box svg{width:22px;height:22px;color:var(--success)}
-.sheet-box small{font-size:12px;font-weight:400;color:var(--text-secondary)}
+.sheet-box:hover{background:#FFFFFF;border-color:#94A3B8;box-shadow:var(--shadow-xs)}
+.sheet-box svg{width:22px;height:22px;color:var(--success);flex-shrink:0}
+.sheet-box span{display:block;font-size:13px;font-weight:600;line-height:1.2}
+.sheet-box small{font-size:12px;color:var(--text-muted)}
 
 /* Table Panel */
 .panel{
-  background:var(--bg-card);
-  border:1px solid var(--border);
-  border-radius:10px;
-  overflow:hidden;
-  box-shadow:0 1px 2px rgba(60,64,67,0.05);
+  background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);
+  overflow:hidden;box-shadow:var(--shadow-xs);
 }
 .panel-top{
-  padding:14px 18px;
-  border-bottom:1px solid var(--border-light);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  flex-wrap:wrap;
+  padding:14px 18px;border-bottom:1px solid var(--border-light);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
 }
 .panel-title-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
-.panel-title{font-size:16px;font-weight:500;color:var(--text-primary)}
+.panel-title{font-size:15.5px;font-weight:700;color:var(--text-primary)}
 .count-chip{
-  padding:2px 9px;
-  border-radius:999px;
-  background:var(--primary-soft);
-  color:var(--primary);
-  font-size:12px;
-  font-weight:500;
+  padding:2px 9px;border-radius:999px;background:var(--primary-soft);
+  color:var(--text-secondary);font-size:12px;font-weight:600;
 }
 .toolbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 
 .filter-bar{
-  padding:12px 18px;
-  background:var(--bg-subtle);
-  border-bottom:1px solid var(--border);
-  display:flex;
-  align-items:center;
-  gap:10px;
-  flex-wrap:wrap;
+  padding:11px 18px;background:var(--bg-subtle);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
 }
 .sel-filter{
   height:34px;padding:0 10px;border:1px solid var(--border);border-radius:8px;
-  background:var(--bg-card);font-family:var(--font-body);font-size:13px;
+  background:var(--bg-card);font-family:var(--font-body);font-size:12.5px;font-weight:500;
   color:var(--text-primary);cursor:pointer;outline:none;
 }
 .sel-filter:focus{border-color:var(--primary)}
+.dup-filter-btn{
+  height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--border);
+  background:var(--bg-card);color:var(--text-secondary);
+  font-family:var(--font-body);font-size:12.5px;font-weight:600;
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  transition:all .15s ease;
+}
+.dup-filter-btn:hover{border-color:#FCA5A5;color:var(--error);background:var(--error-row)}
+.dup-filter-btn.active{background:var(--error-soft);border-color:#FCA5A5;color:var(--error)}
+.dup-filter-dot{width:7px;height:7px;border-radius:50%;background:var(--error);display:none}
+.dup-filter-btn.has-dups .dup-filter-dot{display:inline-block}
 
 .table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;text-align:left}
 thead th{
-  padding:11px 14px;
-  font-family:var(--font-body);
-  font-size:12px;
-  font-weight:500;
-  color:var(--text-secondary);
-  background:var(--bg-subtle);
-  border-bottom:1px solid var(--border);
-  white-space:nowrap;
-  user-select:none;
+  padding:11px 14px;font-family:var(--font-body);font-size:11.5px;font-weight:600;
+  color:var(--text-muted);background:var(--bg-subtle);border-bottom:1px solid var(--border);
+  text-transform:uppercase;letter-spacing:0.03em;white-space:nowrap;user-select:none;
 }
 thead th[data-sort]{cursor:pointer}
 thead th[data-sort]:hover{color:var(--text-primary)}
-tbody tr{
-  border-bottom:1px solid var(--border-light);
-  transition:background-color .12s ease;
-}
+tbody tr{border-bottom:1px solid var(--border-light);transition:background-color .12s ease}
 tbody tr.clickable{cursor:pointer}
 tbody tr:last-child{border-bottom:none}
-tbody tr.clickable:hover{background:var(--selected)}
-tbody tr.dup-row{background:var(--error-soft)}
-tbody tr.dup-row td{color:#A50E0E}
-tbody tr.dup-row td.td-num{color:#B3261E}
+tbody tr.clickable:hover{background:var(--row-hover)}
+tbody tr.dup-row{background:var(--error-row)}
+tbody tr.dup-row td{color:#991B1B}
+tbody tr.dup-row td.td-num{color:#B91C1C}
 tbody tr.dup-row td.td-name{color:var(--error);font-weight:600}
-tbody tr.dup-row td.td-muted{color:#B3261E}
-tbody tr.dup-row.clickable:hover{background:#FAD2CF}
+tbody tr.dup-row td.td-muted{color:#B91C1C}
+tbody tr.dup-row.clickable:hover{background:#FEE2E2}
 tbody td{
-  padding:11px 14px;
-  font-family:var(--font-body);
-  font-size:13px;
-  color:var(--text-primary);
-  vertical-align:middle;
-  white-space:nowrap;
+  padding:12px 14px;font-family:var(--font-body);font-size:13px;
+  color:var(--text-primary);vertical-align:middle;white-space:nowrap;
 }
-.td-num{color:var(--text-secondary);font-size:12px;width:44px}
-.td-name{font-weight:500;color:var(--text-primary)}
+.td-num{color:var(--text-muted);font-size:12px;width:44px}
+.td-name{font-weight:600;color:var(--text-primary)}
 .td-muted{color:var(--text-secondary);font-size:12.5px}
+.td-bid{font-family:var(--font-body);font-size:12.5px;color:var(--text-secondary);font-weight:500}
 .dup-text{color:var(--error);font-weight:600}
 .dup-pill{
   display:inline-flex;align-items:center;margin-left:6px;padding:1px 6px;
-  border-radius:999px;background:rgba(217,48,37,0.16);color:var(--error);
-  font-size:10.5px;font-weight:700;letter-spacing:0.03em;vertical-align:middle;
+  border-radius:999px;background:rgba(220,38,38,0.14);color:var(--error);
+  font-size:10px;font-weight:700;letter-spacing:0.04em;vertical-align:middle;
 }
 a.tel{color:inherit;text-decoration:none;white-space:nowrap}
-a.tel:hover{text-decoration:underline}
+a.tel:hover{text-decoration:underline;color:var(--accent)}
 
 .sb{
   display:inline-flex;align-items:center;gap:5px;
-  padding:3px 9px;border-radius:999px;font-size:12px;font-weight:500;
+  padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;
 }
 .sb::before{content:'';width:6px;height:6px;border-radius:50%}
-.sb-v{background:var(--success-soft);color:var(--success)}.sb-v::before{background:var(--success)}
-.sb-s{background:var(--primary-soft);color:var(--primary)}.sb-s::before{background:var(--primary)}
-.sb-p{background:var(--warning-soft);color:var(--warning)}.sb-p::before{background:var(--warning)}
+.sb-v{background:var(--success-soft);color:var(--success)}.sb-v::before{background:#16A34A}
+.sb-s{background:var(--primary-soft);color:var(--text-secondary)}.sb-s::before{background:#64748B}
+.sb-p{background:var(--warning-soft);color:var(--warning)}.sb-p::before{background:#D97706}
 .sb-f{background:var(--error-soft);color:var(--error)}.sb-f::before{background:var(--error)}
 
 .act-group{display:inline-flex;align-items:center;gap:6px}
 .btn-row{
-  padding:4px 9px;border-radius:6px;border:1px solid var(--border);
-  background:var(--bg-card);color:var(--text-primary);
-  font-family:var(--font-body);font-size:12px;font-weight:500;cursor:pointer;
+  padding:5px 11px;border-radius:8px;border:none;
+  background:var(--primary-soft);color:var(--text-primary);
+  font-family:var(--font-body);font-size:12px;font-weight:600;cursor:pointer;
+  transition:background-color .14s ease, opacity .14s ease;
 }
-.btn-row:hover:not(:disabled){background:var(--bg-subtle);border-color:#BDC1C6}
-.btn-row:disabled{opacity:.5;cursor:not-allowed}
-.btn-row.ok{border-color:rgba(24,128,56,0.3);color:var(--success);background:var(--success-soft)}
-.btn-row.no{border-color:rgba(217,48,37,0.3);color:var(--error);background:var(--error-soft)}
+.btn-row:hover:not(:disabled){background:#E2E8F0}
+.btn-row:disabled{opacity:.45;cursor:not-allowed}
+.btn-row.ok{color:var(--success);background:var(--success-soft)}
+.btn-row.ok:hover:not(:disabled){background:#BBF7D0}
+.btn-row.no{color:var(--error);background:var(--error-soft)}
+.btn-row.no:hover:not(:disabled){background:#FECACA}
+.btn-row.link{background:transparent;color:var(--accent);padding:4px 8px}
+.btn-row.link:hover:not(:disabled){background:var(--accent-soft)}
+.btn-tab{
+  padding:5px 11px;border-radius:8px;border:none;
+  background:transparent;color:var(--text-secondary);
+  font-family:var(--font-body);font-size:12px;font-weight:600;cursor:pointer;
+  transition:background-color .14s ease, color .14s ease;
+}
+.btn-tab:hover{background:var(--primary-soft);color:var(--text-primary)}
+.btn-tab.active{background:var(--primary);color:#FFFFFF}
 
 .table-foot{
-  padding:12px 18px;
-  border-top:1px solid var(--border-light);
+  padding:12px 18px;border-top:1px solid var(--border-light);
   display:flex;align-items:center;justify-content:space-between;
   gap:12px;flex-wrap:wrap;background:var(--bg-subtle);
 }
-.pg-info{font-size:12.5px;color:var(--text-secondary)}
+.pg-info{font-size:12px;color:var(--text-muted);font-weight:500}
 .pagination{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .pb{
-  min-width:30px;height:30px;padding:0 6px;border-radius:6px;
+  min-width:30px;height:30px;padding:0 6px;border-radius:8px;
   border:1px solid var(--border);background:var(--bg-card);
-  color:var(--text-primary);font-size:12.5px;font-weight:500;cursor:pointer;
+  color:var(--text-primary);font-size:12.5px;font-weight:600;cursor:pointer;
 }
+.pb:hover:not(:disabled):not(.active){background:var(--bg-subtle)}
 .pb.active{background:var(--primary);border-color:var(--primary);color:#FFFFFF}
 .pb:disabled{opacity:.45;cursor:not-allowed}
 .pg-ellipsis{padding:0 4px;color:var(--text-muted);font-size:12.5px;user-select:none}
 
-.empty-td,.spin-td{text-align:center;padding:40px 16px;color:var(--text-secondary)}
+.empty-td,.spin-td{text-align:center;padding:40px 16px;color:var(--text-muted);font-size:13px}
 .spinner{
   display:inline-block;width:24px;height:24px;
   border:2.5px solid var(--border);border-top-color:var(--primary);
   border-radius:50%;animation:spin .7s linear infinite;
 }
 
+/* Email Section Header */
+.em-sec-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;
+}
+.em-sec-title-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.em-sec-title{font-size:17px;font-weight:700;color:var(--text-primary)}
+.em-sec-sub{font-size:12.5px;color:var(--text-secondary);margin-top:2px}
+.em-sec-tag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700}
+.em-sec-tag.sub{background:var(--info-soft);color:var(--info)}
+.em-sec-tag.ver{background:var(--success-soft);color:var(--success)}
+.em-tabs-wrap{
+  display:inline-flex;background:var(--bg-subtle);border:1px solid var(--border);
+  border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap;
+}
+
 /* Seat Mapping */
 .sm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
 .sm-stat{
-  background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:16px 18px;
+  background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);
+  padding:16px 20px;box-shadow:var(--shadow-xs);
 }
-.sm-stat b{display:block;font-size:24px;font-weight:700;color:var(--text-primary)}
-.sm-stat span{font-size:12.5px;color:var(--text-secondary)}
+.sm-stat b{display:block;font-family:var(--font-heading);font-size:24px;font-weight:800;color:var(--text-primary)}
+.sm-stat span{font-size:12.5px;color:var(--text-secondary);font-weight:500}
 .sm-stat.occ b{color:var(--error)}
 .sm-stat.rem b{color:var(--success)}
 .sm-top-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .sm-top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sm-msg{font-size:13px;color:var(--text-secondary)}
-.sm-msg.warn{color:var(--warning);font-weight:500}
-.sm-cols{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start}
+.sm-msg.warn{color:var(--warning);font-weight:600}
+.sm-cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.sm-panel{position:sticky;top:92px}
 .map-scroll{overflow-x:auto}
 .map{width:max-content;margin:0 auto;padding:4px 8px}
 .map-row{display:grid;grid-template-columns:28px repeat(17,30px);gap:8px 7px;margin-bottom:9px;align-items:center}
-.map-row.gap{margin-top:36px}
-.map-row>strong{color:var(--text-secondary);grid-column:1;font-size:12px;font-weight:500}
+.map-row.gap{margin-top:34px}
+.map-row>strong{color:var(--text-muted);grid-column:1;font-size:12px;font-weight:700}
 .seat{
-  height:28px;border-radius:6px;border:1px solid var(--border);
-  background:var(--bg-subtle);font-size:11px;font-weight:500;
+  height:28px;border-radius:7px;border:1px solid var(--border);
+  background:var(--bg-subtle);font-size:11px;font-weight:600;
   color:var(--text-primary);cursor:pointer;position:relative;
+  transition:border-color .12s ease, transform .1s ease, background-color .12s ease;
 }
-.seat:hover{border-color:var(--primary)}
-.seat.occupied{background:var(--error-soft);border-color:rgba(217,48,37,0.35);color:var(--error)}
+.seat:hover{border-color:var(--primary);transform:translateY(-1px)}
+.seat.occupied{background:var(--error-soft);border-color:#FECACA;color:var(--error)}
 .seat.occupied::after{
   content:'×';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-size:14px;background:rgba(217,48,37,0.12);border-radius:5px;
+  font-size:14px;font-weight:700;background:rgba(220,38,38,0.10);border-radius:6px;
 }
-.seat.selected{background:var(--primary);border-color:var(--primary-hover);color:#FFFFFF}
+.seat.selected{background:var(--primary);border-color:var(--primary);color:#FFFFFF}
 .seat.selected::after{content:none}
 .screen{
-  width:420px;max-width:100%;height:24px;margin:24px auto 6px;
-  background:#E8EAED;border-bottom:3px solid #9AA0A6;
+  width:420px;max-width:100%;height:22px;margin:24px auto 6px;
+  background:linear-gradient(180deg,#E2E8F0,#CBD5E1);border-bottom:3px solid #64748B;
   clip-path:polygon(7% 0,93% 0,100% 100%,0 100%);
 }
-.screen-lbl{text-align:center;font-size:11px;font-weight:500;letter-spacing:0.12em;color:var(--text-secondary)}
+.screen-lbl{text-align:center;font-size:11px;font-weight:600;letter-spacing:0.12em;color:var(--text-muted);text-transform:uppercase}
 .legend{
-  display:flex;justify-content:center;gap:20px;margin-top:16px;padding-top:12px;
+  display:flex;justify-content:center;gap:22px;margin-top:16px;padding-top:12px;
   border-top:1px solid var(--border-light);font-size:12.5px;color:var(--text-secondary);flex-wrap:wrap;
 }
 .legend .seat{display:inline-block;width:16px;height:16px;vertical-align:middle;margin-right:6px;cursor:default}
+.legend .seat:hover{transform:none}
 .legend .seat.occupied::after{font-size:11px}
 
-.sm-panel h3{font-size:16px;font-weight:500;margin-bottom:10px}
+.sm-panel h3{font-size:16px;font-weight:700;margin-bottom:10px}
 .kv{
   display:flex;justify-content:space-between;gap:12px;
   padding:8px 0;border-bottom:1px solid var(--border-light);font-size:13px;
 }
-.kv span{color:var(--text-secondary)}
-.kv b{text-align:right;font-weight:500;color:var(--text-primary);word-break:break-word}
+.kv span{color:var(--text-muted)}
+.kv b{text-align:right;font-weight:600;color:var(--text-primary);word-break:break-word}
 .sm-in{
   width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:8px;
   font-family:var(--font-body);font-size:13px;color:var(--text-primary);
@@ -849,230 +848,254 @@ a.tel:hover{text-decoration:underline}
 }
 .sm-in:focus{border-color:var(--primary)}
 .sm-btn{
-  width:100%;margin-top:8px;padding:8px 12px;border-radius:8px;
-  border:1px solid var(--border);background:var(--bg-card);color:var(--text-primary);
-  font-family:var(--font-body);font-size:13px;font-weight:500;cursor:pointer;
+  width:100%;margin-top:8px;padding:9px 12px;border-radius:9px;
+  border:none;background:var(--primary-soft);color:var(--text-primary);
+  font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;
 }
-.sm-btn:hover:not(:disabled){background:var(--bg-subtle)}
-.sm-btn.pri{background:var(--primary);border-color:var(--primary);color:#FFFFFF}
+.sm-btn:hover:not(:disabled){background:#E2E8F0}
+.sm-btn.pri{background:var(--primary);color:#FFFFFF}
 .sm-btn.pri:hover:not(:disabled){background:var(--primary-hover)}
-.sm-btn.danger{background:var(--error-soft);border-color:rgba(217,48,37,0.28);color:var(--error)}
+.sm-btn.danger{background:var(--error-soft);color:var(--error)}
+.sm-btn.danger:hover:not(:disabled){background:#FECACA}
 .sm-btn:disabled{opacity:.45;cursor:not-allowed}
 
 /* Modals */
 .overlay{
-  display:none;position:fixed;inset:0;background:rgba(32,33,36,0.45);
+  display:none;position:fixed;inset:0;background:rgba(15,23,42,0.45);backdrop-filter:blur(3px);
   z-index:200;align-items:center;justify-content:center;padding:18px;
 }
 .overlay.open{display:flex}
 .drawer-backdrop{
-  display:none;position:fixed;inset:0;background:rgba(32,33,36,0.45);z-index:110;
+  display:none;position:fixed;inset:0;background:rgba(15,23,42,0.40);z-index:110;
 }
 .drawer-backdrop.open{display:block}
 .modal-card{
-  background:var(--bg-card);border:1px solid var(--border);border-radius:12px;
-  width:100%;max-width:460px;max-height:86vh;display:flex;flex-direction:column;
-  overflow:hidden;box-shadow:0 8px 24px rgba(32,33,36,0.16);
+  background:var(--bg-card);border:1px solid var(--border);border-radius:16px;
+  width:100%;max-width:480px;max-height:88vh;display:flex;flex-direction:column;
+  overflow:hidden;box-shadow:var(--shadow-lg);
 }
 .dm-header{
-  padding:15px 18px;border-bottom:1px solid var(--border-light);
+  padding:16px 20px;border-bottom:1px solid var(--border-light);
   display:flex;align-items:center;justify-content:space-between;gap:12px;
 }
-.dm-title{font-size:17px;font-weight:500;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-title{font-size:17px;font-weight:700;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dm-close{
-  width:32px;height:32px;border-radius:8px;border:1px solid var(--border);
-  background:var(--bg-card);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer;
+  width:32px;height:32px;border-radius:8px;border:none;
+  background:var(--primary-soft);color:var(--text-secondary);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
   font-size:18px;line-height:1;
 }
-.dm-close:hover{background:var(--bg-subtle);color:var(--text-primary)}
+.dm-close:hover{background:#E2E8F0;color:var(--text-primary)}
 .dm-close svg{width:15px;height:15px}
-.dm-body{padding:8px 18px;overflow-y:auto;flex:1}
-.dm-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border-light);gap:14px}
+.dm-body{padding:10px 20px;overflow-y:auto;flex:1}
+.dm-row{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border-light);gap:14px}
 .dm-row:last-child{border-bottom:none}
-.dm-key{font-size:12.5px;color:var(--text-secondary);font-weight:500}
-.dm-val{font-size:13px;color:var(--text-primary);font-weight:500;text-align:right;word-break:break-word}
+.dm-key{font-size:12.5px;color:var(--text-muted);font-weight:500;padding-top:1px;flex-shrink:0}
+.dm-val{font-size:13px;color:var(--text-primary);font-weight:600;text-align:right;word-break:break-word}
+.dm-val small{display:block;font-size:11px;font-weight:400;color:var(--text-muted);margin-top:2px}
 .dm-dup-alert{
-  margin:8px 0 4px;padding:10px 12px;border-radius:8px;
-  background:var(--error-soft);border:1px solid rgba(217,48,37,0.28);
+  margin:8px 0 6px;padding:10px 12px;border-radius:10px;
+  background:var(--error-row);border:1px solid #FECACA;
   color:var(--error);font-size:12.5px;font-weight:500;line-height:1.4;
 }
 .dm-footer{
-  padding:12px 18px;border-top:1px solid var(--border-light);background:var(--bg-subtle);
+  padding:14px 20px;border-top:1px solid var(--border-light);background:var(--bg-subtle);
   display:flex;gap:8px;flex-wrap:wrap;
 }
 .btn-mark{
-  flex:1;padding:9px 14px;border-radius:8px;border:none;background:var(--primary);
-  color:#FFFFFF;font-family:var(--font-body);font-size:13px;font-weight:500;cursor:pointer;
+  flex:1;padding:10px 16px;border-radius:10px;border:none;background:var(--primary);
+  color:#FFFFFF;font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;
 }
 .btn-mark:hover:not(:disabled){background:var(--primary-hover)}
-.btn-mark:disabled{background:#DADCE0;color:#80868B;cursor:not-allowed}
+.btn-mark:disabled{background:#CBD5E1;color:#64748B;cursor:not-allowed}
 .btn-cancel{
-  padding:9px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg-card);
-  color:var(--text-primary);font-family:var(--font-body);font-size:13px;font-weight:500;cursor:pointer;
+  padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg-card);
+  color:var(--text-primary);font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;
 }
 .btn-cancel:hover:not(:disabled){background:var(--bg-subtle)}
 .btn-cancel:disabled{opacity:.5;cursor:not-allowed}
 .btn-del2{
-  padding:9px 14px;border-radius:8px;border:1px solid rgba(217,48,37,0.28);
+  padding:10px 14px;border-radius:10px;border:none;
   background:var(--error-soft);color:var(--error);font-family:var(--font-body);
-  font-size:13px;font-weight:500;cursor:pointer;
+  font-size:13px;font-weight:600;cursor:pointer;
 }
-.btn-del2:hover:not(:disabled){filter:brightness(0.96)}
+.btn-del2:hover:not(:disabled){background:#FECACA}
 
-.add-body{padding:16px 18px 4px;overflow-y:auto;flex:1}
+.add-body{padding:16px 20px 6px;overflow-y:auto;flex:1}
 .add-note{font-size:12.5px;color:var(--text-secondary);margin-bottom:14px}
 .add-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .add-body .linput{margin-bottom:4px}
 .fgrp{margin-bottom:12px}
 .ferr{font-size:11.5px;color:var(--error);margin-top:2px;display:none}
 .ferr.show{display:block}
-.img-overlay{background:rgba(20,24,28,0.88)}
+.img-overlay{background:rgba(15,23,42,0.88)}
 .img-modal-content{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;max-width:1040px;padding:16px}
 .img-controls-top{width:100%;display:flex;justify-content:flex-end;margin-bottom:12px}
-.img-close-btn{width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-primary);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.img-close-btn{width:36px;height:36px;border-radius:10px;border:none;background:var(--bg-card);color:var(--text-primary);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .img-body-clean{position:relative;display:flex;align-items:center;justify-content:center;flex:1;width:100%}
-.img-body-clean img{max-width:100%;max-height:76vh;object-fit:contain;border-radius:8px;display:none}
+.img-body-clean img{max-width:100%;max-height:76vh;object-fit:contain;border-radius:10px;display:none}
 .img-controls-bottom{margin-top:14px}
-.btn-full-size-clean{padding:7px 14px;border-radius:8px;background:var(--bg-card);color:var(--text-primary);text-decoration:none;font-size:12.5px;font-weight:500}
+.btn-full-size-clean{padding:8px 16px;border-radius:10px;background:var(--bg-card);color:var(--text-primary);text-decoration:none;font-size:12.5px;font-weight:600}
 
 /* Toast */
 .toast{
-  position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
   z-index:9999;background:var(--text-primary);color:#FFFFFF;
-  padding:10px 18px;border-radius:8px;font-size:13px;font-weight:500;
-  display:flex;align-items:center;gap:8px;opacity:0;
-  transition:transform .22s ease,opacity .22s ease;max-width:90vw;
-  pointer-events:none;
+  padding:11px 18px;border-radius:10px;font-size:13px;font-weight:600;
+  display:flex;align-items:center;gap:8px;opacity:0;box-shadow:var(--shadow-md);
+  transition:transform .22s ease,opacity .22s ease;max-width:90vw;pointer-events:none;
 }
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 .toast.toast-success{background:var(--success)}
 .toast.toast-error{background:var(--error)}
 
 /* Icon buttons & expanding search */
-.ico-actions{display:flex;gap:6px;flex-wrap:wrap}
+.ico-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .ico-btn{
-  height:36px;min-width:36px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  border:1px solid transparent;border-radius:18px;background:transparent;color:var(--text-secondary);
-  font-family:var(--font-body);font-size:12px;font-weight:500;cursor:pointer;
+  height:34px;min-width:34px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  border:none;border-radius:8px;background:transparent;color:var(--text-secondary);
+  font-family:var(--font-body);font-size:12px;font-weight:600;cursor:pointer;
 }
 .ico-btn:hover{background:var(--primary-soft);color:var(--text-primary)}
-.ico-btn svg{width:18px;height:18px}
+.ico-btn svg{width:17px;height:17px}
 
-.xsearch{display:flex;align-items:center;height:38px;width:38px;border:1px solid var(--border);border-radius:19px;background:var(--bg-card);overflow:hidden;transition:width .2s ease,box-shadow .2s ease}
-.xsearch.open{width:340px;max-width:100%;box-shadow:0 1px 6px rgba(32,33,36,0.14)}
-.xsearch-btn,.xsearch-close{flex:0 0 36px;height:36px;border:0;background:transparent;color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer}
-.xsearch-btn svg{width:18px;height:18px}
-.xsearch-close{font-size:20px;display:none}
+.xsearch{display:flex;align-items:center;height:36px;width:36px;border:1px solid var(--border);border-radius:18px;background:var(--bg-card);overflow:hidden;transition:width .2s ease,box-shadow .2s ease}
+.xsearch.open{width:320px;max-width:100%;box-shadow:var(--shadow-xs)}
+.xsearch-btn,.xsearch-close{flex:0 0 34px;height:34px;border:0;background:transparent;color:var(--text-muted);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.xsearch-btn svg{width:17px;height:17px}
+.xsearch-close{font-size:19px;display:none}
 .xsearch.open .xsearch-close{display:flex}
-.xsearch input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:var(--font-body);font-size:13.5px;color:var(--text-primary);visibility:hidden}
+.xsearch input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:var(--font-body);font-size:13px;color:var(--text-primary);visibility:hidden}
 .xsearch.open input{visibility:visible}
 .xsearch input::-webkit-search-cancel-button{display:none}
-.panel-title-wrap .xsearch{height:34px;width:34px;border-color:transparent;background:transparent;flex-shrink:0}
-.panel-title-wrap .xsearch.open{width:280px;max-width:100%;border-color:var(--border);background:var(--bg-card)}
-.panel-title-wrap .xsearch-btn,.panel-title-wrap .xsearch-close{flex-basis:32px;height:32px}
+.panel-title-wrap .xsearch{height:32px;width:32px;border-color:transparent;background:transparent;flex-shrink:0}
+.panel-title-wrap .xsearch.open{width:260px;max-width:100%;border-color:var(--border);background:var(--bg-card)}
+.panel-title-wrap .xsearch-btn,.panel-title-wrap .xsearch-close{flex-basis:30px;height:30px}
 
-.file-drop{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px dashed var(--border);border-radius:10px;background:var(--bg-subtle);cursor:pointer;position:relative}
+.file-drop{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px dashed #CBD5E1;border-radius:10px;background:var(--bg-subtle);cursor:pointer;position:relative}
 .file-drop:hover,.file-drop:focus-within{border-color:var(--primary)}
 .file-drop input{position:absolute;opacity:0;width:1px;height:1px}
-.file-drop svg{width:22px;height:22px;color:var(--text-secondary);flex-shrink:0}
+.file-drop svg{width:22px;height:22px;color:var(--text-muted);flex-shrink:0}
 .file-drop span{min-width:0;display:flex;flex-direction:column}
-.file-drop b{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.file-drop small{font-size:11.5px;color:var(--text-secondary)}
-.file-drop.has-file{border-style:solid;border-color:var(--success);background:var(--success-soft)}
+.file-drop b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-drop small{font-size:11.5px;color:var(--text-muted)}
+.file-drop.has-file{border-style:solid;border-color:var(--success);background:var(--success-bg)}
 
-.export-list{padding:12px;display:flex;flex-direction:column;gap:8px}
-.export-list button{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--bg-card);cursor:pointer;text-align:left;font-family:var(--font-body);color:var(--text-primary)}
-.export-list button:hover{background:var(--primary-soft);border-color:var(--primary)}
+.export-list{padding:14px;display:flex;flex-direction:column;gap:8px}
+.export-list button{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--bg-card);cursor:pointer;text-align:left;font-family:var(--font-body);color:var(--text-primary);transition:background-color .14s ease, border-color .14s ease}
+.export-list button:hover{background:var(--bg-subtle);border-color:#94A3B8}
 .export-list svg{width:22px;height:22px;flex-shrink:0;color:var(--text-secondary)}
 .export-list span{display:flex;flex-direction:column}
-.export-list small{font-size:12px;color:var(--text-secondary)}
+.export-list small{font-size:12px;color:var(--text-muted)}
 
-.report-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.year-filter{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary);font-weight:500}
-.report-note{margin-bottom:14px;padding:10px 14px;border-radius:8px;background:var(--warning-soft);color:#8A4B00;font-size:13px;font-weight:500}
+.report-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.year-filter{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-secondary);font-weight:600}
+.report-note{margin-bottom:14px;padding:10px 14px;border-radius:10px;background:var(--warning-soft);color:var(--warning);font-size:12.5px;font-weight:600}
 
-/* Settings & Payment Settings */
-.settings{max-width:740px}
-.set-h{font-size:14px;font-weight:500;color:var(--text-secondary);margin:0 0 4px 4px}
-.set-sub{font-size:12.5px;color:var(--text-muted);margin:0 0 10px 4px}
-.set-group{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;margin-bottom:22px;overflow:hidden}
-.set-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;min-height:60px;flex-wrap:wrap}
+/* Clean Minimalist Payment Settings & Settings */
+.settings{max-width:760px}
+.ps-card{
+  background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);
+  margin-bottom:18px;overflow:hidden;box-shadow:var(--shadow-xs);
+}
+.ps-card-head{
+  padding:16px 20px;border-bottom:1px solid var(--border-light);
+}
+.ps-card-head h2{font-size:15px;font-weight:700;color:var(--text-primary);margin-bottom:2px}
+.ps-card-head p{font-size:12.5px;color:var(--text-muted)}
+.set-h{font-family:var(--font-heading);font-size:14px;font-weight:700;color:var(--text-primary);margin:0 0 8px 4px}
+.set-group{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:20px;overflow:hidden;box-shadow:var(--shadow-xs)}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;min-height:60px;flex-wrap:wrap}
 .set-row+.set-row{border-top:1px solid var(--border-light)}
-.set-row b{display:block;font-size:13.5px;font-weight:500;color:var(--text-primary)}
-.set-row span{font-size:12.5px;color:var(--text-secondary);word-break:break-word}
-.set-row em{font-style:normal;font-size:13px;color:var(--text-secondary);text-align:right}
+.set-row b{display:block;font-size:13.5px;font-weight:600;color:var(--text-primary)}
+.set-row span{font-size:12.5px;color:var(--text-muted);word-break:break-word}
+.set-row em{font-style:normal;font-size:13px;font-weight:500;color:var(--text-secondary);text-align:right}
 .set-row[hidden]{display:none}
-.ps-mode-toggle{display:inline-flex;background:var(--bg-subtle);border:1px solid var(--border);border-radius:8px;padding:3px;gap:3px;flex-wrap:wrap}
+.ps-mode-toggle{display:inline-flex;background:var(--bg-subtle);border:1px solid var(--border);border-radius:10px;padding:3px;gap:3px;flex-wrap:wrap}
 .ps-mode-btn{
   border:0;background:transparent;color:var(--text-secondary);
-  font-family:var(--font-body);font-size:12.5px;font-weight:500;
-  padding:6px 12px;border-radius:6px;cursor:pointer;transition:background-color .15s,color .15s;
+  font-family:var(--font-body);font-size:12.5px;font-weight:600;
+  padding:6px 13px;border-radius:7px;cursor:pointer;transition:background-color .15s,color .15s;
 }
 .ps-mode-btn.active{background:var(--primary);color:#FFFFFF}
 .ps-fields{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.ps-fields .linput{margin-bottom:0}
+.ps-fields .linput{margin-bottom:0;height:38px;padding:0 12px}
 .ps-fields .ps-upi{width:240px;max-width:100%}
 .ps-fields .ps-amt{width:130px}
 .ps-hint-open{color:var(--success) !important;font-weight:500}
 .ps-hint-paused{color:var(--error) !important;font-weight:500}
 .ps-hint-flex{color:var(--warning) !important;font-weight:500}
-.ps-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.ps-actions .btn-mark{flex:0 0 auto;min-width:140px;padding:10px 22px}
-.ps-status{font-size:13px;color:var(--text-secondary)}
-.switch{position:relative;width:42px;height:24px;cursor:pointer;flex-shrink:0}
+.ps-actions{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:4px 0 8px;
+}
+.ps-actions .btn-mark{flex:0 0 auto;min-width:150px;padding:11px 24px}
+.ps-status{font-size:13px;color:var(--text-muted);font-weight:500}
+
+/* iOS-style switches */
+.switch{position:relative;width:44px;height:24px;cursor:pointer;flex-shrink:0}
 .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
-.switch i{position:absolute;inset:0;border-radius:12px;background:#BDC1C6;pointer-events:none;transition:background-color .15s}
-.switch i::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#FFFFFF;transition:transform .15s}
-.switch input:checked+i{background:var(--success)}
+.switch i{position:absolute;inset:0;border-radius:999px;background:#CBD5E1;pointer-events:none;transition:background-color .18s ease}
+.switch i::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 3px rgba(15,23,42,0.2);transition:transform .18s cubic-bezier(0.22,1,0.36,1)}
+.switch input:checked+i{background:#16A34A}
 .switch.switch-warn input:checked+i{background:var(--error)}
-.switch.switch-amber input:checked+i{background:var(--warning)}
-.switch input:checked+i::after{transform:translateX(18px)}
+.switch.switch-amber input:checked+i{background:#D97706}
+.switch input:checked+i::after{transform:translateX(20px)}
 .switch input:focus-visible+i{outline:2px solid var(--primary);outline-offset:2px}
 
 /* Print Stylesheet */
 @media print{
   @page{size:A4 portrait;margin:8mm}
-  body{background:#FFFFFF !important;color:#202124 !important;font-family:'Roboto',Arial,sans-serif !important;text-transform:none !important;overflow:visible !important}
+  body{background:#FFFFFF !important;color:#0F172A !important;font-family:'Inter',Arial,sans-serif !important;text-transform:none !important;overflow:visible !important}
   *{overflow:visible !important;box-shadow:none !important}
   .sidebar,.topbar,.no-print{display:none !important}
+  .main-col{margin-left:0 !important;width:100% !important}
   table{width:100% !important;border-collapse:collapse !important}
   thead{display:table-header-group !important}
   tr{break-inside:avoid !important;page-break-inside:avoid !important}
-  h1,h2,h3{break-after:avoid !important;page-break-after:avoid !important}
 }
 
-@media(max-width:1160px){
+@media(max-width:1200px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
   .analytics-grid{grid-template-columns:1fr 1fr}
   .analytics-grid>.card:last-child{grid-column:span 2}
   .qa-grid{grid-template-columns:repeat(4,1fr)}
   .sm-cols{grid-template-columns:minmax(0,1fr)}
+  .sm-panel{position:static}
 }
 @media(max-width:900px){
-  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .main-col{margin-left:0;width:100%}
   .sheets-strip{grid-template-columns:repeat(2,1fr)}
   .kpi-grid.kpi-3{grid-template-columns:repeat(3,1fr)}
   .analytics-grid{grid-template-columns:1fr}
   .analytics-grid>.card:last-child{grid-column:span 1}
   .qa-grid{grid-template-columns:repeat(2,1fr)}
   .sidebar{
-    position:fixed;left:0;top:0;bottom:0;
+    width:270px;
     transform:translateX(-100%);
+    box-shadow:none;
   }
-  .sidebar.mobile-open{transform:translateX(0)}
-  .collapse-btn{display:none}
+  .sidebar.mobile-open{
+    transform:translateX(0);
+    box-shadow:var(--shadow-lg);
+  }
+  .sidebar.mobile-open .brand-link{
+    opacity:1;width:auto;pointer-events:auto;transform:scale(1) translateX(0);
+  }
+  .sidebar.mobile-open .nav-label,
+  .sidebar.mobile-open .nav-arrow,
+  .sidebar.mobile-open .profile-meta{opacity:1;transform:none}
+  .sidebar.mobile-open .nav-sub.open{display:flex}
   .mobile-menu-btn{display:inline-flex}
 }
 @media(max-width:600px){
   .workspace{padding:14px}
-  .topbar{min-height:60px;padding:10px 12px}
+  .topbar{min-height:60px;padding:10px 14px}
   .top-title p{display:none}
   .top-title h1{font-size:17px}
-  .top-title .live-pill{display:none}
+  .live-pill{height:30px;padding:0 9px;font-size:11.5px}
   .topbar-right{gap:6px}
-  .topbar-right .hdr-btn.primary{width:38px;padding:0;justify-content:center}
-  .topbar-right .hdr-btn.primary span{display:none}
-  .kpi-grid,.kpi-grid.kpi-3{grid-template-columns:1fr}
-  .sm-stats{grid-template-columns:1fr}
+  .kpi-grid,.kpi-grid.kpi-3,.sm-stats,.sheets-strip{grid-template-columns:1fr}
   .donut-wrap{flex-direction:column;align-items:flex-start}
   .add-row{grid-template-columns:1fr}
   .ps-fields{width:100%}
@@ -1092,18 +1115,24 @@ a.tel:hover{text-decoration:underline}
 <!-- LOGIN SCREEN -->
 <div id="login-screen">
   <div class="login-card">
-    <div class="login-brand">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="20"/></svg>
-      <span>Booking Admin</span>
+    <div class="login-logo-wrap">
+      <img class="logo-img" src="https://nitstelugu.in/Ticket%20Svg.png" alt="Booking Admin logo" onerror="this.classList.add('is-broken')">
+      <svg class="logo-fallback" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#FEE2E2"/><path d="M9 14a2 2 0 0 1 2-2h18a2 2 0 0 1 2 2v3.2a2.8 2.8 0 0 0 0 5.6V26a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2v-3.2a2.8 2.8 0 0 0 0-5.6V14Z" fill="#DF1827"/><path d="M18 16.5L23.5 20L18 23.5V16.5Z" fill="#FFFFFF"/></svg>
     </div>
-    <div class="login-title">Admin Sign In</div>
-    <div class="login-sub">Sign in to manage bookings, payments, and seat allocations</div>
+    <div class="login-title">Booking Admin</div>
+    <div class="login-sub">Sign in to manage bookings, payments, and seats</div>
     <div class="login-err" id="login-err" role="alert"></div>
     <label class="lbl" for="l-uid">Admin Email</label>
     <input class="linput" id="l-uid" type="email" placeholder="Enter admin email" autocomplete="username">
     <label class="lbl" for="l-pass">Password</label>
-    <input class="linput" id="l-pass" type="password" placeholder="••••••••" autocomplete="current-password"
-      onkeydown="if(event.key==='Enter')doLogin()">
+    <div class="pw-wrap">
+      <input class="linput" id="l-pass" type="password" placeholder="Enter your password" autocomplete="current-password"
+        onkeydown="if(event.key==='Enter')doLogin()">
+      <button type="button" class="pw-toggle" id="pw-toggle" onclick="togglePasswordVisibility()" aria-label="Show password" title="Show password">
+        <svg id="pw-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg id="pw-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+      </button>
+    </div>
     <button type="button" class="login-btn" id="l-btn" onclick="doLogin()">Sign In</button>
   </div>
 </div>
@@ -1111,61 +1140,60 @@ a.tel:hover{text-decoration:underline}
 <!-- MAIN DASHBOARD SHELL -->
 <div id="app-screen">
   <div class="app-shell">
-    <!-- LEFT SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
+    <!-- LEFT LIGHT HOVER-TO-OPEN SIDEBAR -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
       <div class="sidebar-head">
-        <button type="button" class="collapse-btn" onclick="toggleSidebar()" title="Collapse sidebar" aria-label="Collapse sidebar">
+        <button type="button" class="collapse-btn" id="sidebar-menu-btn" onclick="toggleSidebar()" title="Open / pin menu" aria-label="Toggle menu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>
           </svg>
         </button>
         <div class="brand-link">
           <div class="brand-mark">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 10c-1.1 0-2 .9-2 2s.9 2 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4c1.1 0 2-.9 2-2s-.9-2-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4z"/>
-            </svg>
+            <img class="logo-img" src="https://nitstelugu.in/Ticket%20Svg.png" alt="Booking Admin logo" onerror="this.classList.add('is-broken')">
+            <svg class="logo-fallback" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#FEE2E2"/><path d="M9 14a2 2 0 0 1 2-2h18a2 2 0 0 1 2 2v3.2a2.8 2.8 0 0 0 0 5.6V26a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2v-3.2a2.8 2.8 0 0 0 0-5.6V14Z" fill="#DF1827"/><path d="M18 16.5L23.5 20L18 23.5V16.5Z" fill="#FFFFFF"/></svg>
           </div>
           <span class="brand-text">Booking Admin</span>
         </div>
       </div>
 
       <nav class="sidebar-nav">
-        <button type="button" class="nav-item active" data-nav="dashboard" onclick="navigateTo('dashboard')">
+        <button type="button" class="nav-item active" data-nav="dashboard" onclick="navigateTo('dashboard')" title="Dashboard">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>
+            <rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>
           </svg>
           <span class="nav-label">Dashboard</span>
         </button>
 
-        <button type="button" class="nav-item" data-nav="bookings" onclick="navigateTo('bookings')">
+        <button type="button" class="nav-item" data-nav="bookings" onclick="navigateTo('bookings')" title="Bookings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
           </svg>
           <span class="nav-label">Bookings</span>
         </button>
 
-        <button type="button" class="nav-item" data-nav="seats" onclick="navigateTo('seats')">
+        <button type="button" class="nav-item" data-nav="seats" onclick="navigateTo('seats')" title="Seat Mapping">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
           </svg>
           <span class="nav-label">Seat Mapping</span>
         </button>
 
-        <button type="button" class="nav-item" data-nav="payments" onclick="navigateTo('payments')">
+        <button type="button" class="nav-item" data-nav="payments" onclick="navigateTo('payments')" title="Payments">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/>
+            <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
           </svg>
           <span class="nav-label">Payments</span>
         </button>
 
-        <button type="button" class="nav-item" data-nav="payment-settings" onclick="navigateTo('payment-settings')">
+        <button type="button" class="nav-item" data-nav="payment-settings" onclick="navigateTo('payment-settings')" title="Payment Settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/>
           </svg>
           <span class="nav-label">Payment Settings</span>
         </button>
 
-        <button type="button" class="nav-item" id="nav-email-parent" onclick="toggleEmailGroup()">
+        <button type="button" class="nav-item" id="nav-email-parent" onclick="toggleEmailGroup()" title="Email Management">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>
           </svg>
@@ -1175,11 +1203,11 @@ a.tel:hover{text-decoration:underline}
           </svg>
         </button>
         <div class="nav-sub" id="email-sub">
-          <button type="button" class="nav-sub-btn" data-nav="submission-email" onclick="navigateTo('submission-email')">Submission Email Notification</button>
-          <button type="button" class="nav-sub-btn" data-nav="email" onclick="navigateTo('email')">Verified Email Notification</button>
+          <button type="button" class="nav-sub-btn" data-nav="submission-email" onclick="navigateTo('submission-email')">Submission Emails</button>
+          <button type="button" class="nav-sub-btn" data-nav="email" onclick="navigateTo('email')">Verified Emails</button>
         </div>
 
-        <button type="button" class="nav-item" id="nav-reports-parent" onclick="toggleReportsGroup()">
+        <button type="button" class="nav-item" id="nav-reports-parent" onclick="toggleReportsGroup()" title="Reports">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
           </svg>
@@ -1194,7 +1222,7 @@ a.tel:hover{text-decoration:underline}
           <button type="button" class="nav-sub-btn" data-nav="report-seats" onclick="navigateTo('report-seats')">Seat Allocation Report</button>
         </div>
 
-        <button type="button" class="nav-item" data-nav="settings" onclick="navigateTo('settings')">
+        <button type="button" class="nav-item" data-nav="settings" onclick="navigateTo('settings')" title="Settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
           </svg>
@@ -1203,15 +1231,14 @@ a.tel:hover{text-decoration:underline}
       </nav>
 
       <div class="sidebar-foot">
-        <div class="profile-card" onclick="navigateTo('settings')" title="Admin Profile &amp; Settings">
-          <div class="avatar" id="admin-avatar">AD</div>
+        <div class="profile-card" onclick="navigateTo('settings')" title="Account &amp; Settings">
+          <div class="profile-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
           <div class="profile-meta">
             <div class="profile-name">Admin</div>
-            <div class="profile-sub" id="admin-email-sub">Booking Console</div>
+            <div class="profile-sub" id="admin-email-sub">Booking Admin</div>
           </div>
-          <svg class="profile-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="6 9 12 15 18 9"/>
-          </svg>
         </div>
       </div>
     </aside>
@@ -1226,14 +1253,12 @@ a.tel:hover{text-decoration:underline}
             </svg>
           </button>
           <div class="top-title">
-            <div class="top-title-row">
-              <h1 id="page-heading">Overview</h1>
-              <div class="live-pill"><span class="live-dot"></span>Live</div>
-            </div>
-            <p id="page-subheading">Live summary of bookings, payment verification, and seat allocations.</p>
+            <h1 id="page-heading">Dashboard</h1>
+            <p id="page-subheading">Live overview of bookings, payment verification, and seat allocations.</p>
           </div>
         </div>
         <div class="topbar-right">
+          <div class="live-pill" title="Connected to Firestore in real time"><span class="live-dot"></span>Live</div>
           <button type="button" class="hdr-btn icon-only" id="refresh-top-btn" onclick="doRefresh()" title="Refresh data" aria-label="Refresh data">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
@@ -1248,18 +1273,12 @@ a.tel:hover{text-decoration:underline}
             </button>
             <div class="notif-pop" id="notif-pop">
               <div class="notif-pop-head">
-                <span>Notifications</span>
-                <span id="notif-summary" style="color:var(--text-secondary);font-size:12px">0 items</span>
+                <span>Pending Verification</span>
+                <span id="notif-summary" style="color:var(--text-muted);font-size:12px">0 items</span>
               </div>
               <div class="notif-pop-body" id="notif-list"></div>
             </div>
           </div>
-          <button type="button" class="hdr-btn primary" onclick="openAddModal()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-            </svg>
-            <span>Add Booking</span>
-          </button>
           <button type="button" class="hdr-btn icon-only" onclick="handleLogout()" title="Sign out" aria-label="Sign out">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
@@ -1271,14 +1290,14 @@ a.tel:hover{text-decoration:underline}
       <main class="workspace">
         <!-- 1. DASHBOARD OVERVIEW -->
         <section class="page-view active" id="view-dashboard">
-          <div class="kpi-grid kpi-3">
+          <div class="kpi-grid">
             <div class="kpi-card">
-              <div class="kpi-icon indigo">
+              <div class="kpi-icon slate">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
                 </svg>
               </div>
-              <div>
+              <div class="kpi-body">
                 <div class="kpi-val" id="kpi-total">0</div>
                 <div class="kpi-lbl">Total Bookings</div>
                 <div class="kpi-meta" id="kpi-total-meta">All active records</div>
@@ -1291,7 +1310,7 @@ a.tel:hover{text-decoration:underline}
                   <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
                 </svg>
               </div>
-              <div>
+              <div class="kpi-body">
                 <div class="kpi-val" id="kpi-verified">0</div>
                 <div class="kpi-lbl">Verified Bookings</div>
                 <div class="kpi-meta" id="kpi-verified-meta">Confirmed payments</div>
@@ -1304,10 +1323,23 @@ a.tel:hover{text-decoration:underline}
                   <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
                 </svg>
               </div>
-              <div>
+              <div class="kpi-body">
                 <div class="kpi-val" id="kpi-pending">0</div>
                 <div class="kpi-lbl">Pending Bookings</div>
                 <div class="kpi-meta" id="kpi-pending-meta">Awaiting verification</div>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+                </svg>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-val"><span id="kpi-seats">0</span> <small>/ 184</small></div>
+                <div class="kpi-lbl">Seats Allocated</div>
+                <div class="kpi-bar"><div class="kpi-bar-fill" id="kpi-seats-bar"></div></div>
               </div>
             </div>
           </div>
@@ -1337,14 +1369,14 @@ a.tel:hover{text-decoration:underline}
               <div class="donut-wrap">
                 <div class="donut-box">
                   <svg viewBox="0 0 120 120">
-                    <circle cx="60" cy="60" r="44" fill="none" stroke="#E8EAED" stroke-width="14"/>
-                    <circle id="donut-verified" cx="60" cy="60" r="44" fill="none" stroke="#188038" stroke-width="14" stroke-dasharray="0 276.46"/>
-                    <circle id="donut-pending" cx="60" cy="60" r="44" fill="none" stroke="#E37400" stroke-width="14" stroke-dasharray="0 276.46"/>
-                    <circle id="donut-failed" cx="60" cy="60" r="44" fill="none" stroke="#D93025" stroke-width="14" stroke-dasharray="0 276.46"/>
+                    <circle cx="60" cy="60" r="44" fill="none" stroke="#E2E8F0" stroke-width="14"/>
+                    <circle id="donut-verified" cx="60" cy="60" r="44" fill="none" stroke="#16A34A" stroke-width="14" stroke-dasharray="0 276.46"/>
+                    <circle id="donut-pending" cx="60" cy="60" r="44" fill="none" stroke="#D97706" stroke-width="14" stroke-dasharray="0 276.46"/>
+                    <circle id="donut-failed" cx="60" cy="60" r="44" fill="none" stroke="#DC2626" stroke-width="14" stroke-dasharray="0 276.46"/>
                   </svg>
                   <div class="donut-center">
                     <div class="donut-total" id="donut-total">0</div>
-                    <div class="donut-cap">Bookings</div>
+                    <div class="donut-cap">Total</div>
                   </div>
                 </div>
                 <div class="donut-legend" id="donut-legend"></div>
@@ -1361,11 +1393,11 @@ a.tel:hover{text-decoration:underline}
                 </div>
               </div>
               <div class="qa-grid">
-                <button type="button" class="qa-btn" onclick="openAddModal()">
+                <button type="button" class="qa-btn" onclick="navigateTo('bookings')">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
                   </svg>
-                  <span>Add Booking</span>
+                  <span>All Bookings</span>
                 </button>
                 <button type="button" class="qa-btn" onclick="navigateTo('seats')">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1381,7 +1413,7 @@ a.tel:hover{text-decoration:underline}
                 </button>
                 <button type="button" class="qa-btn" onclick="navigateTo('report-bookings')">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
                   </svg>
                   <span>Booking Report</span>
                 </button>
@@ -1394,24 +1426,47 @@ a.tel:hover{text-decoration:underline}
             <div class="sheets-strip">
               <a class="sheet-box" href="https://docs.google.com/spreadsheets/d/103lvYWRd06piUYup3vcmQJZpE_swASp_6i2TBQm-M7o/edit?usp=sharing" target="_blank" rel="noopener noreferrer">
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM11 19H5v-4h6v4zm0-6H5V9h6v4zm8 6h-6v-4h6v4zm0-6h-6V9h6v4z"/></svg>
-                <span>1st Year Sheet</span>
-                <small><b id="sc-1">0</b> bookings</small>
+                <div><span>1st Year Sheet</span><small><b id="sc-1">0</b> bookings</small></div>
               </a>
               <a class="sheet-box" href="https://docs.google.com/spreadsheets/d/1L82CpC7xrGqp99rAfT7awaE_UgksBN6aND2K6b6KDbA/edit?usp=sharing" target="_blank" rel="noopener noreferrer">
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM11 19H5v-4h6v4zm0-6H5V9h6v4zm8 6h-6v-4h6v4zm0-6h-6V9h6v4z"/></svg>
-                <span>2nd Year Sheet</span>
-                <small><b id="sc-2">0</b> bookings</small>
+                <div><span>2nd Year Sheet</span><small><b id="sc-2">0</b> bookings</small></div>
               </a>
               <a class="sheet-box" href="https://docs.google.com/spreadsheets/d/1g1AmrPhNqjFZsD6QOPIvvm122o6nhk6PoxauxrFahM4/edit?usp=sharing" target="_blank" rel="noopener noreferrer">
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM11 19H5v-4h6v4zm0-6H5V9h6v4zm8 6h-6v-4h6v4zm0-6h-6V9h6v4z"/></svg>
-                <span>3rd Year Sheet</span>
-                <small><b id="sc-3">0</b> bookings</small>
+                <div><span>3rd Year Sheet</span><small><b id="sc-3">0</b> bookings</small></div>
               </a>
               <a class="sheet-box" href="https://docs.google.com/spreadsheets/d/1-4JbtwlRn57YGYtEnUH6kWEEojoRzjhXSEQhTpdeoQI/edit?usp=sharing" target="_blank" rel="noopener noreferrer">
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM11 19H5v-4h6v4zm0-6H5V9h6v4zm8 6h-6v-4h6v4zm0-6h-6V9h6v4z"/></svg>
-                <span>4th Year Sheet</span>
-                <small><b id="sc-4">0</b> bookings</small>
+                <div><span>4th Year Sheet</span><small><b id="sc-4">0</b> bookings</small></div>
               </a>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-top">
+              <div class="panel-title-wrap">
+                <span class="panel-title">Recent Bookings</span>
+                <span class="count-chip" id="recent-count">0</span>
+              </div>
+              <button type="button" class="btn-row link" onclick="navigateTo('bookings')">View all →</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Year</th>
+                    <th>Mobile</th>
+                    <th>Booking ID</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-tbody">
+                  <tr><td class="spin-td" colspan="6"><div class="spinner"></div></td></tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </section>
@@ -1430,10 +1485,10 @@ a.tel:hover{text-decoration:underline}
         <section class="page-view" id="view-payments">
           <div class="kpi-grid kpi-3">
             <div class="kpi-card">
-              <div class="kpi-icon indigo">
+              <div class="kpi-icon slate">
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.66 7c-.56-1.18-1.76-2-3.16-2H6V3h12v2h-3.26c.48.58.84 1.26 1.05 2H18v2h-2.02c-.25 2.8-2.61 5-5.48 5h-.73l6.73 7h-2.77L7 14v-2h3.5c1.76 0 3.22-1.3 3.46-3H6V7h7.66z"/></svg>
               </div>
-              <div>
+              <div class="kpi-body">
                 <div class="kpi-val" id="pay-submitted">₹0</div>
                 <div class="kpi-lbl">Submission Amount</div>
                 <div class="kpi-meta" id="pay-submitted-sub">Fixed-amount submissions only</div>
@@ -1444,7 +1499,7 @@ a.tel:hover{text-decoration:underline}
               <div class="kpi-icon green">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
               </div>
-              <div>
+              <div class="kpi-body">
                 <div class="kpi-val" id="pay-received">₹0</div>
                 <div class="kpi-lbl">Received Amount</div>
                 <div class="kpi-meta" id="pay-received-sub">Verified fixed-amount payments</div>
@@ -1455,7 +1510,7 @@ a.tel:hover{text-decoration:underline}
               <div class="kpi-icon orange">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               </div>
-              <div>
+              <div class="kpi-body">
                 <div class="kpi-val" id="pay-pending">₹0</div>
                 <div class="kpi-lbl">Pending Verification</div>
                 <div class="kpi-meta" id="pay-pending-sub">Unverified fixed-amount submissions</div>
@@ -1490,8 +1545,8 @@ a.tel:hover{text-decoration:underline}
                     <th>UTR / Transaction ID</th>
                     <th>Fixed Amount</th>
                     <th>Received</th>
-                    <th>Payment Status</th>
-                    <th>Payment Timestamp</th>
+                    <th>Status</th>
+                    <th>Timestamp</th>
                     <th>Verification</th>
                   </tr>
                 </thead>
@@ -1501,39 +1556,30 @@ a.tel:hover{text-decoration:underline}
           </div>
         </section>
 
-        <!-- 5. EMAIL MANAGEMENT -->
-        <div class="em-switcher-bar" id="em-switcher-bar" hidden>
-          <div class="ps-mode-toggle" role="group" aria-label="Email management sections">
-            <button type="button" class="ps-mode-btn" id="em-sw-all" onclick="navigateTo('email-all')">All Sections</button>
-            <button type="button" class="ps-mode-btn" id="em-sw-sub" onclick="navigateTo('submission-email')">Submission Email Notification</button>
-            <button type="button" class="ps-mode-btn" id="em-sw-ver" onclick="navigateTo('email')">Verified Email Notification</button>
-          </div>
-          <span class="em-switcher-note">"Not sent" includes failed and pending.</span>
-        </div>
-
+        <!-- 5A. SUBMISSION EMAILS (SEPARATE PAGE) -->
         <section class="page-view" id="view-submission-email">
           <div class="em-sec-head">
             <div>
               <div class="em-sec-title-wrap">
                 <h2 class="em-sec-title">Submission Email Notification</h2>
-                <span class="em-sec-tag sub">After Submission</span>
+                <span class="em-sec-tag sub">Auto-sent on submit</span>
               </div>
-              <p class="em-sec-sub">Automatic acknowledgment sent right after a student submits a booking (secondary Gmail quota).</p>
+              <p class="em-sec-sub">Sent automatically when a student submits a booking. Tap any student in Bookings to also see delivery status.</p>
             </div>
           </div>
           <div class="kpi-grid em-kpis">
-            <div class="kpi-card"><div><div class="kpi-val" id="subem-total">0</div><div class="kpi-lbl">Total submissions</div></div></div>
-            <div class="kpi-card"><div><div class="kpi-val" id="subem-eligible">0</div><div class="kpi-lbl">Eligible booked people</div></div></div>
-            <div class="kpi-card"><div><div class="kpi-val" id="subem-sent">0</div><div class="kpi-lbl">Emails sent</div></div></div>
-            <div class="kpi-card"><div><div class="kpi-val" id="subem-notsent">0</div><div class="kpi-lbl">Emails not sent</div></div></div>
-            <div class="kpi-card"><div><div class="kpi-val" id="subem-failed">0</div><div class="kpi-lbl">Emails failed</div></div></div>
-            <div class="kpi-card"><div><div class="kpi-val" id="subem-pending">0</div><div class="kpi-lbl">Emails pending</div></div></div>
+            <div class="kpi-card"><div class="kpi-body"><div class="kpi-val" id="subem-total">0</div><div class="kpi-lbl">Total submissions</div></div></div>
+            <div class="kpi-card"><div class="kpi-body"><div class="kpi-val" id="subem-eligible">0</div><div class="kpi-lbl">Eligible students</div></div></div>
+            <div class="kpi-card"><div class="kpi-body"><div class="kpi-val" id="subem-sent">0</div><div class="kpi-lbl">Emails sent</div></div></div>
+            <div class="kpi-card"><div class="kpi-body"><div class="kpi-val" id="subem-notsent">0</div><div class="kpi-lbl">Emails not sent</div></div></div>
+            <div class="kpi-card"><div class="kpi-body"><div class="kpi-val" id="subem-failed">0</div><div class="kpi-lbl">Emails failed</div></div></div>
+            <div class="kpi-card"><div class="kpi-body"><div class="kpi-val" id="subem-pending">0</div><div class="kpi-lbl">Emails pending</div></div></div>
           </div>
 
           <div class="panel">
             <div class="panel-top">
               <div class="panel-title-wrap">
-                <span class="panel-title" id="subem-title">Submission Email Notification — Sent</span>
+                <span class="panel-title" id="subem-title">Submission Emails — Sent</span>
                 <span class="count-chip" id="subem-count">0 records</span>
                 <div class="xsearch subem-search">
                   <button type="button" class="xsearch-btn" onclick="openSearch(this)" title="Search" aria-label="Search"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
@@ -1542,11 +1588,11 @@ a.tel:hover{text-decoration:underline}
                 </div>
               </div>
               <div class="toolbar-actions">
-                <div class="toolbar-actions" id="subem-tabs">
-                  <button type="button" class="btn-row" data-tab="Sent">Sent</button>
-                  <button type="button" class="btn-row" data-tab="Not Sent">Not Sent</button>
-                  <button type="button" class="btn-row" data-tab="Failed">Failed</button>
-                  <button type="button" class="btn-row" data-tab="Pending">Pending</button>
+                <div class="em-tabs-wrap" id="subem-tabs">
+                  <button type="button" class="btn-tab active" data-tab="Sent">Sent</button>
+                  <button type="button" class="btn-tab" data-tab="Not Sent">Not Sent</button>
+                  <button type="button" class="btn-tab" data-tab="Failed">Failed</button>
+                  <button type="button" class="btn-tab" data-tab="Pending">Pending</button>
                 </div>
                 <div class="ico-actions">
                   <button type="button" class="ico-btn" onclick="printData('subemail')" title="Print" aria-label="Print"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg></button>
@@ -1562,6 +1608,7 @@ a.tel:hover{text-decoration:underline}
           </div>
         </section>
 
+        <!-- 5B. VERIFIED EMAILS (SEPARATE PAGE) -->
         <section class="page-view" id="view-email">
           <div class="em-sec-head">
             <div>
@@ -1569,22 +1616,22 @@ a.tel:hover{text-decoration:underline}
                 <h2 class="em-sec-title">Verified Email Notification</h2>
                 <span class="em-sec-tag ver">After Verify</span>
               </div>
-              <p class="em-sec-sub">Confirmation email sent after you click Verify on a booking (primary Gmail quota).</p>
+              <p class="em-sec-sub">Confirmation email sent only after clicking Verify on a booking. "Not sent" includes failed and pending.</p>
             </div>
           </div>
           <div class="kpi-grid em-kpis">
-            <div class="kpi-card"><div><div class="kpi-val" id="em-verified">0</div><div class="kpi-lbl">Verified bookings</div></div></div>
-            <div class="kpi-card"><div><div class="kpi-val" id="em-eligible">0</div><div class="kpi-lbl">Eligible booked people</div></div></div>
-            <div class="kpi-card"><div><div class="kpi-val" id="em-sent">0</div><div class="kpi-lbl">Emails sent</div></div></div>
-            <div class="kpi-card"><div><div class="kpi-val" id="em-notsent">0</div><div class="kpi-lbl">Emails not sent</div></div></div>
-            <div class="kpi-card"><div><div class="kpi-val" id="em-failed">0</div><div class="kpi-lbl">Emails failed</div></div></div>
-            <div class="kpi-card"><div><div class="kpi-val" id="em-pending">0</div><div class="kpi-lbl">Emails pending</div></div></div>
+            <div class="kpi-card"><div class="kpi-body"><div class="kpi-val" id="em-verified">0</div><div class="kpi-lbl">Verified bookings</div></div></div>
+            <div class="kpi-card"><div class="kpi-body"><div class="kpi-val" id="em-eligible">0</div><div class="kpi-lbl">Eligible students</div></div></div>
+            <div class="kpi-card"><div class="kpi-body"><div class="kpi-val" id="em-sent">0</div><div class="kpi-lbl">Emails sent</div></div></div>
+            <div class="kpi-card"><div class="kpi-body"><div class="kpi-val" id="em-notsent">0</div><div class="kpi-lbl">Emails not sent</div></div></div>
+            <div class="kpi-card"><div class="kpi-body"><div class="kpi-val" id="em-failed">0</div><div class="kpi-lbl">Emails failed</div></div></div>
+            <div class="kpi-card"><div class="kpi-body"><div class="kpi-val" id="em-pending">0</div><div class="kpi-lbl">Emails pending</div></div></div>
           </div>
 
           <div class="panel">
             <div class="panel-top">
               <div class="panel-title-wrap">
-                <span class="panel-title" id="em-title">Verified Email Notification — Sent</span>
+                <span class="panel-title" id="em-title">Verified Emails — Sent</span>
                 <span class="count-chip" id="em-count">0 records</span>
                 <div class="xsearch em-search">
                   <button type="button" class="xsearch-btn" onclick="openSearch(this)" title="Search" aria-label="Search"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
@@ -1593,11 +1640,11 @@ a.tel:hover{text-decoration:underline}
                 </div>
               </div>
               <div class="toolbar-actions">
-                <div class="toolbar-actions" id="em-tabs">
-                  <button type="button" class="btn-row" data-tab="Sent">Sent</button>
-                  <button type="button" class="btn-row" data-tab="Not Sent">Not Sent</button>
-                  <button type="button" class="btn-row" data-tab="Failed">Failed</button>
-                  <button type="button" class="btn-row" data-tab="Pending">Pending</button>
+                <div class="em-tabs-wrap" id="em-tabs">
+                  <button type="button" class="btn-tab active" data-tab="Sent">Sent</button>
+                  <button type="button" class="btn-tab" data-tab="Not Sent">Not Sent</button>
+                  <button type="button" class="btn-tab" data-tab="Failed">Failed</button>
+                  <button type="button" class="btn-tab" data-tab="Pending">Pending</button>
                 </div>
                 <div class="ico-actions">
                   <button type="button" class="ico-btn" onclick="printData('email')" title="Print" aria-label="Print"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg></button>
@@ -1643,29 +1690,29 @@ a.tel:hover{text-decoration:underline}
           </div>
         </section>
 
-        <!-- 7. PAYMENT SETTINGS PAGE -->
+        <!-- 7. CLEAN PAYMENT SETTINGS PAGE -->
         <section class="page-view" id="view-payment-settings">
           <form class="settings" id="ps-form" onsubmit="savePaymentSettings(event)" novalidate>
-            <h2 class="set-h">UPI ID and amount</h2>
-            <p class="set-sub">Set a different UPI ID and amount for each year, or use the same UPI ID for all years.</p>
-            <div class="set-group">
+            <div class="ps-card">
+              <div class="ps-card-head">
+                <h2>UPI ID &amp; Ticket Amount</h2>
+                <p>Use one UPI ID for all years, or configure each year separately.</p>
+              </div>
               <div class="set-row">
                 <div><b>Payment mode</b></div>
                 <div class="ps-mode-toggle" role="group" aria-label="Payment mode">
-                  <button type="button" class="ps-mode-btn" id="ps-mode-yearwise" onclick="setPayMode('yearwise')">Different for each year</button>
-                  <button type="button" class="ps-mode-btn active" id="ps-mode-same" onclick="setPayMode('same')">Same UPI for all years</button>
+                  <button type="button" class="ps-mode-btn" id="ps-mode-yearwise" onclick="setPayMode('yearwise')">Year-wise</button>
+                  <button type="button" class="ps-mode-btn active" id="ps-mode-same" onclick="setPayMode('same')">Same for all</button>
                 </div>
                 <input type="hidden" id="ps-mode" value="same">
               </div>
-
               <div class="set-row ps-pay" data-key="all">
-                <div><b>All years</b><span>Used for all four years</span></div>
+                <div><b>All Years</b><span>Shared across 1st–4th year</span></div>
                 <div class="ps-fields">
                   <input class="linput ps-upi" id="ps-upi-all" placeholder="UPI ID (name@bank)" autocomplete="off" spellcheck="false" aria-label="All years UPI ID">
                   <input class="linput ps-amt" id="ps-amt-all" type="number" min="1" step="1" inputmode="numeric" placeholder="₹ Amount" aria-label="All years amount">
                 </div>
               </div>
-
               <div class="set-row ps-pay" data-key="1" hidden>
                 <div><b>1st Year</b></div>
                 <div class="ps-fields">
@@ -1673,7 +1720,6 @@ a.tel:hover{text-decoration:underline}
                   <input class="linput ps-amt" id="ps-amt-1" type="number" min="1" step="1" inputmode="numeric" placeholder="₹ Amount" aria-label="1st Year amount">
                 </div>
               </div>
-
               <div class="set-row ps-pay" data-key="2" hidden>
                 <div><b>2nd Year</b></div>
                 <div class="ps-fields">
@@ -1681,7 +1727,6 @@ a.tel:hover{text-decoration:underline}
                   <input class="linput ps-amt" id="ps-amt-2" type="number" min="1" step="1" inputmode="numeric" placeholder="₹ Amount" aria-label="2nd Year amount">
                 </div>
               </div>
-
               <div class="set-row ps-pay" data-key="3" hidden>
                 <div><b>3rd Year</b></div>
                 <div class="ps-fields">
@@ -1689,7 +1734,6 @@ a.tel:hover{text-decoration:underline}
                   <input class="linput ps-amt" id="ps-amt-3" type="number" min="1" step="1" inputmode="numeric" placeholder="₹ Amount" aria-label="3rd Year amount">
                 </div>
               </div>
-
               <div class="set-row ps-pay" data-key="4" hidden>
                 <div><b>4th Year</b></div>
                 <div class="ps-fields">
@@ -1699,9 +1743,11 @@ a.tel:hover{text-decoration:underline}
               </div>
             </div>
 
-            <h2 class="set-h">Remove fixed amount for</h2>
-            <p class="set-sub">When turned on, the fixed amount is removed from the QR so students enter the amount in their UPI app.</p>
-            <div class="set-group">
+            <div class="ps-card">
+              <div class="ps-card-head">
+                <h2>Flexible Amount</h2>
+                <p>Turn on to remove the fixed amount from the QR so students enter it in their UPI app.</p>
+              </div>
               <div class="set-row">
                 <div><b>1st Year</b><span id="ps-flex-hint-1">Fixed amount</span></div>
                 <label class="switch switch-amber"><input type="checkbox" id="ps-flex-1" onchange="syncPaySettingHints()" aria-label="Remove fixed amount for 1st Year"><i></i></label>
@@ -1720,11 +1766,13 @@ a.tel:hover{text-decoration:underline}
               </div>
             </div>
 
-            <h2 class="set-h">Pause booking</h2>
-            <p class="set-sub">Turn on to pause bookings for all years or a specific year.</p>
-            <div class="set-group">
+            <div class="ps-card">
+              <div class="ps-card-head">
+                <h2>Booking Availability</h2>
+                <p>Pause bookings for all years at once or for an individual year.</p>
+              </div>
               <div class="set-row">
-                <div><b>All years</b><span id="ps-pause-hint-all">Open</span></div>
+                <div><b>All Years</b><span id="ps-pause-hint-all">Open</span></div>
                 <label class="switch switch-warn"><input type="checkbox" id="ps-pause-all" onchange="syncPaySettingHints()" aria-label="Pause booking for all years"><i></i></label>
               </div>
               <div class="set-row">
@@ -1746,7 +1794,7 @@ a.tel:hover{text-decoration:underline}
             </div>
 
             <div class="ps-actions">
-              <button type="submit" class="btn-mark" id="ps-save" disabled>Save</button>
+              <button type="submit" class="btn-mark" id="ps-save" disabled>Save Settings</button>
               <p class="ps-status" id="ps-status" role="status">Loading…</p>
             </div>
           </form>
@@ -1769,7 +1817,7 @@ a.tel:hover{text-decoration:underline}
                 <button type="button" class="hdr-btn" onclick="playBeep()">Play beep</button></div>
             </div>
 
-            <h2 class="set-h">Tickets and seats</h2>
+            <h2 class="set-h">Tickets &amp; Seats</h2>
             <div class="set-group">
               <div class="set-row"><div><b>Ticket fee</b></div><em id="set-fee">—</em></div>
               <div class="set-row"><div><b>Auditorium capacity</b></div><em>184 seats (rows A–M)</em></div>
@@ -1789,7 +1837,7 @@ a.tel:hover{text-decoration:underline}
   </div>
 </div>
 
-<!-- SHARED BOOKINGS TABLE TEMPLATE -->
+<!-- SHARED BOOKINGS TABLE TEMPLATE (Add Booking lives ONLY here) -->
 <template id="bookings-panel-tpl">
   <div class="panel">
     <div class="panel-top">
@@ -1806,6 +1854,12 @@ a.tel:hover{text-decoration:underline}
         <button type="button" class="ico-btn" onclick="printData('list')" title="Print" aria-label="Print"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg></button>
         <button type="button" class="ico-btn" onclick="exportPDF('list')" title="Download PDF" aria-label="Download PDF"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg><span>PDF</span></button>
         <button type="button" class="ico-btn" onclick="exportCSV('list')" title="Download CSV" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM11 19H5v-4h6v4zm0-6H5V9h6v4zm8 6h-6v-4h6v4zm0-6h-6V9h6v4z"/></svg><span>CSV</span></button>
+        <button type="button" class="hdr-btn primary" onclick="openAddModal()" style="height:34px;padding:0 12px;font-size:12.5px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span>Add Booking</span>
+        </button>
       </div>
     </div>
 
@@ -1835,6 +1889,12 @@ a.tel:hover{text-decoration:underline}
         <option value="pending">Pending</option>
         <option value="failed">Failed</option>
       </select>
+
+      <button type="button" class="dup-filter-btn f-dup" onclick="toggleDupFilter()" aria-pressed="false">
+        <span class="dup-filter-dot"></span>
+        <span>Duplicates Only</span>
+        <span class="f-dup-count"></span>
+      </button>
     </div>
 
     <div class="table-wrap">
@@ -1845,12 +1905,12 @@ a.tel:hover{text-decoration:underline}
             <th data-sort="name" onclick="sortBy('name')">Name</th>
             <th data-sort="year" onclick="sortBy('year')">Year</th>
             <th data-sort="branch" onclick="sortBy('branch')">Branch</th>
-            <th data-sort="mobile" onclick="sortBy('mobile')">Mobile Number</th>
+            <th data-sort="mobile" onclick="sortBy('mobile')">Mobile</th>
             <th>Proof</th>
             <th data-sort="utr" onclick="sortBy('utr')">UTR / Transaction ID</th>
             <th data-sort="bookingId" onclick="sortBy('bookingId')">Booking ID</th>
-            <th data-sort="status" onclick="sortBy('status')">Payment Status</th>
-            <th data-sort="timestamp" onclick="sortBy('timestamp')">Booking Timestamp ↓</th>
+            <th data-sort="status" onclick="sortBy('status')">Status</th>
+            <th data-sort="timestamp" onclick="sortBy('timestamp')">Timestamp ↓</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -1927,7 +1987,7 @@ a.tel:hover{text-decoration:underline}
       <div class="add-row">
         <div class="fgrp">
           <label class="lbl" for="a-amount">Amount (₹)<span class="opt">optional</span></label>
-          <input class="linput" id="a-amount" type="number" min="1" step="1" inputmode="numeric" placeholder="Leave blank for year's fixed amount">
+          <input class="linput" id="a-amount" type="number" min="1" step="1" inputmode="numeric" placeholder="Leave blank for fixed amount">
           <div class="ferr" id="a-amount-err">Enter whole rupees (at least ₹1)</div>
         </div>
         <div class="fgrp">
@@ -2331,10 +2391,7 @@ a.tel:hover{text-decoration:underline}
                 seenSeats.add(lock.seatId);
               }
             }
-            if (lock.utrKey && !seenPays.has(lock.utrKey)) {
-              writes.push(['delete', 'seatPayments', lock.utrKey]);
-              seenPays.add(lock.utrKey);
-            }
+            if (lock.utrKey) seenPays.add(lock.utrKey);
             writes.push(['delete', 'seatBookings', docId]);
           }
           for (const id of [...S.seats.keys()]) {
@@ -2344,6 +2401,7 @@ a.tel:hover{text-decoration:underline}
             }
           }
           if (writes.length) await commitBatches(writes);
+          if (seenPays.size) cleanupLegacyPayments(seenPays);
           selected = null; panelKey = ''; failed = '';
           toast('Old seat records deleted.', 'success');
         } catch (e) { toast('Reset failed: ' + e.message, 'error'); }
@@ -2690,7 +2748,7 @@ a.tel:hover{text-decoration:underline}
   window._filteredRows = [];
   window._seatAllocations = [];
 
-  let filters = { year: 'all', branch: 'all', status: 'all' };
+  let filters = { year: 'all', branch: 'all', status: 'all', dupOnly: false };
   let reportYear = 'all';
   let sortField = 'timestamp', sortDir = -1;
   let currentPage = 1;
@@ -2950,13 +3008,29 @@ a.tel:hover{text-decoration:underline}
   /* ── NAVIGATION & SHELL ── */
   window.setAdminProfile = function(email) {
     const clean = String(email || '').trim();
-    const parts = clean.split('@')[0] || 'AD';
-    $('admin-avatar').textContent = parts.slice(0, 2).toUpperCase() || 'AD';
-    $('admin-email-sub').textContent = clean || 'Booking Console';
+    $('admin-email-sub').textContent = clean || 'Booking Admin';
     $('set-admin-email').textContent = clean || '—';
   };
 
-  window.toggleSidebar = () => $('sidebar').classList.toggle('collapsed');
+  const isMobile = () => window.matchMedia('(max-width: 900px)').matches;
+  const sidebarEl = $('sidebar');
+  if (sidebarEl) {
+    sidebarEl.addEventListener('mouseleave', () => sidebarEl.classList.remove('force-collapse'));
+  }
+
+  window.toggleSidebar = () => {
+    const sb = $('sidebar');
+    if (!sb) return;
+    if (isMobile()) {
+      if (sb.classList.contains('mobile-open')) closeMobileDrawer();
+      else openMobileDrawer();
+      return;
+    }
+    const willPin = !sb.classList.contains('pinned');
+    sb.classList.toggle('pinned', willPin);
+    if (!willPin) sb.classList.add('force-collapse');
+    else sb.classList.remove('force-collapse');
+  };
   window.openMobileDrawer = () => {
     $('sidebar').classList.add('mobile-open');
     $('drawer-backdrop').classList.add('open');
@@ -2966,34 +3040,46 @@ a.tel:hover{text-decoration:underline}
     $('drawer-backdrop').classList.remove('open');
   };
   window.toggleEmailGroup = () => {
-    if ($('sidebar').classList.contains('collapsed')) $('sidebar').classList.remove('collapsed');
-    const sub = $('email-sub');
-    const parent = $('nav-email-parent');
-    const onEmail = $('view-email').classList.contains('active') || $('view-submission-email').classList.contains('active');
-    if (!onEmail) {
-      sub.classList.add('open');
-      parent.classList.add('open');
-      navigateTo('email-all');
-    } else {
-      sub.classList.toggle('open');
-      parent.classList.toggle('open');
+    const sb = $('sidebar');
+    if (!isMobile() && sb && !sb.classList.contains('pinned') && !sb.matches(':hover')) {
+      sb.classList.remove('force-collapse');
+      sb.classList.add('pinned');
     }
+    $('email-sub').classList.toggle('open');
+    $('nav-email-parent').classList.toggle('open');
   };
   window.toggleReportsGroup = () => {
-    if ($('sidebar').classList.contains('collapsed')) $('sidebar').classList.remove('collapsed');
+    const sb = $('sidebar');
+    if (!isMobile() && sb && !sb.classList.contains('pinned') && !sb.matches(':hover')) {
+      sb.classList.remove('force-collapse');
+      sb.classList.add('pinned');
+    }
     $('reports-sub').classList.toggle('open');
     $('nav-reports-parent').classList.toggle('open');
   };
 
+  window.togglePasswordVisibility = (forceHide) => {
+    const inp = $('l-pass');
+    const btn = $('pw-toggle');
+    const eyeOpen = $('pw-eye-open');
+    const eyeOff = $('pw-eye-off');
+    if (!inp || !btn) return;
+    const show = forceHide === true ? false : inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    if (eyeOpen) eyeOpen.style.display = show ? 'none' : 'block';
+    if (eyeOff) eyeOff.style.display = show ? 'block' : 'none';
+    btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    btn.title = show ? 'Hide password' : 'Show password';
+  };
+
   const HEADINGS = {
-    'dashboard': ['Overview', 'Live summary of bookings, payment verification, and seat allocations.'],
-    'bookings': ['All Bookings', 'Search, filter, verify, or export ticket bookings.'],
+    'dashboard': ['Dashboard', 'Live overview of bookings, payment verification, and seat allocations.'],
+    'bookings': ['Bookings', 'Search, filter, verify, or export ticket bookings.'],
     'seats': ['Seat Mapping', '184-seat layout synced with verified bookings (including same UTR) and year-wise priority allocation.'],
     'payments': ['Payments', 'Submission and received totals calculated from fixed-amount bookings only.'],
     'payment-settings': ['Payment Settings', 'UPI ID, ticket amount, and pause controls for each year.'],
-    'email-all': ['Email Management', 'Submission Email Notification and Verified Email Notification — managed separately.'],
-    'email': ['Verified Email Notification', 'Confirmation emails sent after clicking Verify. "Not sent" includes failed and pending.'],
-    'submission-email': ['Submission Email Notification', 'Notification emails sent right after booking submission. "Not sent" includes failed and pending.'],
+    'email': ['Verified Emails', 'Confirmation emails sent only after clicking Verify.'],
+    'submission-email': ['Submission Emails', 'Acknowledgment emails sent automatically on booking submission.'],
     'report-bookings': ['Booking Report', 'Filter by year, then print or download.'],
     'report-payments': ['Payment Report', 'Filter by year, then print or download.'],
     'report-seats': ['Seat Allocation Report', 'Filter by year, then print or download.'],
@@ -3001,6 +3087,7 @@ a.tel:hover{text-decoration:underline}
   };
 
   window.navigateTo = function(route) {
+    if (route === 'email-all') route = 'email';
     const [heading, sub] = HEADINGS[route] || HEADINGS.dashboard;
     $('page-heading').textContent = heading;
     $('page-subheading').textContent = sub;
@@ -3021,23 +3108,9 @@ a.tel:hover{text-decoration:underline}
       'settings': 'view-settings'
     };
     const targetViewId = viewMap[route] || 'view-dashboard';
-    const isEmailRoute = route === 'email-all' || route === 'email' || route === 'submission-email';
 
     document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active'));
-    if (route === 'email-all') {
-      $('view-submission-email').classList.add('active');
-      $('view-email').classList.add('active');
-    } else {
-      $(targetViewId).classList.add('active');
-    }
-
-    const swBar = $('em-switcher-bar');
-    if (swBar) {
-      swBar.hidden = !isEmailRoute;
-      $('em-sw-all')?.classList.toggle('active', route === 'email-all');
-      $('em-sw-sub')?.classList.toggle('active', route === 'submission-email');
-      $('em-sw-ver')?.classList.toggle('active', route === 'email');
-    }
+    $(targetViewId).classList.add('active');
 
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
     document.querySelectorAll('.nav-sub-btn').forEach(b => b.classList.remove('active'));
@@ -3048,13 +3121,11 @@ a.tel:hover{text-decoration:underline}
       const subBtn = document.querySelector(`.nav-sub-btn[data-nav="${route}"]`);
       if (subBtn) subBtn.classList.add('active');
       setActiveReportTab(route.replace('report-', ''));
-    } else if (isEmailRoute) {
+    } else if (route === 'email' || route === 'submission-email') {
       $('nav-email-parent').classList.add('active', 'open');
       $('email-sub').classList.add('open');
-      if (route !== 'email-all') {
-        const subBtn = document.querySelector(`.nav-sub-btn[data-nav="${route}"]`);
-        if (subBtn) subBtn.classList.add('active');
-      }
+      const subBtn = document.querySelector(`.nav-sub-btn[data-nav="${route}"]`);
+      if (subBtn) subBtn.classList.add('active');
     } else {
       const mainNav = document.querySelector(`.nav-item[data-nav="${route}"]`);
       if (mainNav) mainNav.classList.add('active');
@@ -3122,6 +3193,7 @@ a.tel:hover{text-decoration:underline}
   window.showApp = function() {
     $('login-screen').style.display = 'none';
     $('app-screen').style.display = 'block';
+    window.togglePasswordVisibility(true);
   };
 
   window.showLogin = function(message) {
@@ -3132,13 +3204,18 @@ a.tel:hover{text-decoration:underline}
     const err = $('login-err');
     err.textContent = message || '';
     err.style.display = message ? 'block' : 'none';
+    window.togglePasswordVisibility(true);
     window._allDocs = [];
+    window._filteredRows = [];
+    window._seatAllocations = [];
     knownIds = null;
-    closeModal?.();
-    closeAddModal?.();
-    closeExportModal?.();
-    closeImageModal?.();
-    const swBar = $('em-switcher-bar'); if (swBar) swBar.hidden = true;
+    currentDocId = null;
+    closeMobileDrawer();
+    $('sidebar')?.classList.remove('pinned', 'force-collapse');
+    window.closeModal?.();
+    window.closeAddModal?.();
+    window.closeExportModal?.();
+    window.closeImageModal?.();
     psDirty = false;
     paymentConfig = undefined;
     bookingControl = undefined;
@@ -3176,10 +3253,19 @@ a.tel:hover{text-decoration:underline}
   window.phoneLink = function(m) {
     const n = localMobile(m);
     if (!n) return '—';
-    return `<a class="tel" href="tel:${n.length === 10 ? '+91' + n : n}" onclick="event.stopPropagation()">${esc(n)}</a>`;
+    return `<a class="tel" href="tel:${esc(n)}" onclick="event.stopPropagation()">${esc(n)}</a>`;
   };
 
-  const yearNumOf = v => (String(v || '').match(/^[1-4]/) || [''])[0];
+  const yearNumOf = v => {
+    const s = String(v || '').trim().toLowerCase();
+    const m = s.match(/^([1-4])/);
+    if (m) return m[1];
+    if (s.startsWith('first')) return '1';
+    if (s.startsWith('second')) return '2';
+    if (s.startsWith('third')) return '3';
+    if (s.startsWith('fourth')) return '4';
+    return '';
+  };
   const isFailedStatus = s => ['cancelled', 'canceled', 'failed', 'rejected'].includes(String(s || '').trim().toLowerCase());
   const normUtr = d => String(d?.utr || d?.txnId || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
 
@@ -3217,7 +3303,9 @@ a.tel:hover{text-decoration:underline}
   function fixedAmountOf(d) {
     if (d.amount === '') return null;
     if (d.amount !== null && d.amount !== undefined) {
-      const n = Number(d.amount);
+      const cleaned = String(d.amount).replace(/[₹,\s]/g, '');
+      if (cleaned === '') return null;
+      const n = Number(cleaned);
       return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
     }
     const yr = yearNumOf(d.year);
@@ -3305,15 +3393,15 @@ a.tel:hover{text-decoration:underline}
     const pctText = n => totalS ? `${((n / totalS) * 100).toFixed(1)}%` : '0%';
     $('donut-legend').innerHTML = `
       <div class="leg-row">
-        <span class="leg-left"><span class="leg-dot" style="background:#188038"></span>Verified</span>
+        <span class="leg-left"><span class="leg-dot" style="background:#16A34A"></span>Verified</span>
         <span class="leg-val">${verified.length} (${pctText(verified.length)})</span>
       </div>
       <div class="leg-row">
-        <span class="leg-left"><span class="leg-dot" style="background:#E37400"></span>Pending</span>
+        <span class="leg-left"><span class="leg-dot" style="background:#D97706"></span>Pending</span>
         <span class="leg-val">${pending.length} (${pctText(pending.length)})</span>
       </div>
       <div class="leg-row">
-        <span class="leg-left"><span class="leg-dot" style="background:#D93025"></span>Failed</span>
+        <span class="leg-left"><span class="leg-dot" style="background:#DC2626"></span>Failed</span>
         <span class="leg-val">${failed.length} (${pctText(failed.length)})</span>
       </div>`;
 
@@ -3333,15 +3421,50 @@ a.tel:hover{text-decoration:underline}
       nList.innerHTML = `<div class="notif-item" style="cursor:default"><span>No pending bookings to verify.</span></div>`;
     }
 
+    updateSeatsKpi();
+    renderRecentBookings(scoped);
     applyFilters();
     renderPaymentsView();
     if ($('view-reports').classList.contains('active')) {
       renderReportPreview();
     }
     if (currentDocId && $('overlay').classList.contains('open')) {
-      window.openModal(currentDocId);
+      window.openModal(currentDocId, true);
     }
   };
+
+  function updateSeatsKpi() {
+    const filled = (window._seatAllocations || []).length;
+    const el = $('kpi-seats');
+    const bar = $('kpi-seats-bar');
+    if (el) el.textContent = String(filled);
+    if (bar) bar.style.width = `${Math.min(100, Math.round((filled / 184) * 100))}%`;
+  }
+
+  function renderRecentBookings(docs) {
+    const tb = $('recent-tbody');
+    const chip = $('recent-count');
+    if (!tb) return;
+    const dupMaps = buildDupMaps(docs || []);
+    const recent = [...(docs || [])].sort((a, b) => docMs(b) - docMs(a)).slice(0, 6);
+    if (chip) chip.textContent = `${recent.length}`;
+    if (!recent.length) {
+      tb.innerHTML = `<tr><td class="empty-td" colspan="6">No bookings yet.</td></tr>`;
+      return;
+    }
+    tb.innerHTML = recent.map(d => {
+      const dup = getDupInfo(d, dupMaps);
+      const dupPill = dup.isDup ? `<span class="dup-pill" title="Duplicate ${esc(dup.reasons)}">DUP</span>` : '';
+      return `<tr class="${dup.isDup ? 'clickable dup-row' : 'clickable'}" onclick="openModal('${esc(d.id)}')">
+        <td class="td-name">${esc(d.name || '—')}${dupPill}</td>
+        <td>${esc(d.year || '—')}</td>
+        <td>${phoneLink(d.mobile)}</td>
+        <td class="td-bid">${esc(d.bookingId || d.id || '—')}</td>
+        <td><span class="${statusClass(d.status)}">${esc(d.status || 'Pending')}</span></td>
+        <td class="td-muted">${esc(docTimeShort(d))}</td>
+      </tr>`;
+    }).join('');
+  }
 
   window.applySearch = function() { currentPage = 1; applyFilters(); };
   window.debouncedBookingSearch = debounce(() => window.applySearch(), 150);
@@ -3369,20 +3492,39 @@ a.tel:hover{text-decoration:underline}
     applyFilters();
   };
 
+  window.toggleDupFilter = function() {
+    filters.dupOnly = !filters.dupOnly;
+    document.querySelectorAll('.f-dup').forEach(btn => {
+      btn.classList.toggle('active', filters.dupOnly);
+      btn.setAttribute('aria-pressed', String(filters.dupOnly));
+    });
+    currentPage = 1;
+    applyFilters();
+  };
+
   window.applyFilters = function() {
     const q = (document.querySelector('.bk-search input')?.value || '').toLowerCase().trim();
     const base = window._allDocs || [];
+    const dupMaps = buildDupMaps(base);
+    const totalDups = base.filter(d => getDupInfo(d, dupMaps).isDup).length;
+    document.querySelectorAll('.f-dup').forEach(btn => {
+      btn.classList.toggle('has-dups', totalDups > 0);
+      const cnt = btn.querySelector('.f-dup-count');
+      if (cnt) cnt.textContent = totalDups ? `(${totalDups})` : '';
+    });
+
     let rows = base.filter(d => {
-      const yOk = filters.year === 'all' || (d.year || '').trim() === filters.year;
+      const yOk = filters.year === 'all' || (d.year || '').trim() === filters.year || yearNumOf(d.year) === yearNumOf(filters.year);
       const bOk = filters.branch === 'all' || (d.branch || '').toUpperCase() === filters.branch.toUpperCase();
       const st = (d.status || 'pending').toLowerCase();
       const sOk = filters.status === 'all'
         || (filters.status === 'failed' && ['cancelled', 'canceled', 'failed', 'rejected'].includes(st))
         || (filters.status === 'pending' && !['verified', 'cancelled', 'canceled', 'failed', 'rejected'].includes(st))
         || st === filters.status;
+      const dOk = !filters.dupOnly || getDupInfo(d, dupMaps).isDup;
       const qOk = !q || [d.name, localMobile(d.mobile), d.mobile, d.utr, d.txnId, d.branch, d.bookingId, d.year]
         .some(v => String(v || '').toLowerCase().includes(q));
-      return yOk && bOk && sOk && qOk;
+      return yOk && bOk && sOk && dOk && qOk;
     });
 
     const sortVal = d => {
@@ -3481,14 +3623,13 @@ a.tel:hover{text-decoration:underline}
         <td>${mobDisp}</td>
         <td onclick="event.stopPropagation()">${proofCell}</td>
         <td class="td-muted">${utrDisp}</td>
-        <td class="td-muted">${esc(d.bookingId || d.id || '—')}</td>
+        <td class="td-bid">${esc(d.bookingId || d.id || '—')}</td>
         <td><span class="${statusClass(d.status)}">${esc(d.status || 'Pending')}</span></td>
         <td class="td-muted">${esc(docTimeShort(d))}</td>
         <td onclick="event.stopPropagation()">
           <div class="act-group">
             ${verifyBtn}
             ${rejectBtn}
-            <button type="button" class="btn-row" onclick="openModal('${esc(d.id)}')">Details</button>
           </div>
         </td>
       </tr>`;
@@ -3690,8 +3831,9 @@ a.tel:hover{text-decoration:underline}
   }
 
   window.onSeatsChanged = function() {
+    updateSeatsKpi();
     if (activeReportKind === 'seats' && $('view-reports').classList.contains('active')) renderReportPreview();
-    if (currentDocId && $('overlay').classList.contains('open')) window.openModal(currentDocId);
+    if (currentDocId && $('overlay').classList.contains('open')) window.openModal(currentDocId, true);
   };
 
   $('report-year').addEventListener('change', e => {
@@ -3755,9 +3897,11 @@ a.tel:hover{text-decoration:underline}
     }
   });
 
-  window.openModal = function(id) {
+  window.openModal = function(id, preserveScroll) {
     const d = (window._allDocs || []).find(x => x.id === id);
     if (!d) { closeModal(); return; }
+    const bodyEl = $('dm-body');
+    const prevScroll = preserveScroll && bodyEl ? bodyEl.scrollTop : 0;
     currentDocId = id;
     $('dm-name').textContent = d.name || 'Booking Details';
     const stLower = (d.status || '').toLowerCase();
@@ -3769,6 +3913,11 @@ a.tel:hover{text-decoration:underline}
     $('dm-reject-btn').disabled = isFailed;
     $('dm-del-btn').disabled = false;
 
+    const fmtTs = v => {
+      const t = v && typeof v.toDate === 'function' ? v.toDate() : v ? new Date(v) : null;
+      return t && !isNaN(t) ? t.toLocaleString('en-IN') : '';
+    };
+
     const dup = getDupInfo(d, buildDupMaps(window._allDocs || []));
     const seatRec = (window._seatAllocations || []).find(a => a.bookingDocId === d.id);
     const proofBtn = isSafeImgUrl(d.screenshotUrl)
@@ -3776,22 +3925,53 @@ a.tel:hover{text-decoration:underline}
       : '<span class="td-muted">No screenshot</span>';
     const a = fixedAmountOf(d);
     const amtText = a === null ? 'Open (UPI)' : '₹' + a;
-    const subEmailLabel = d.submissionEmailStatus || '—';
-    const confEmailLabel = d.emailStatus || '—';
+
+    // Submission email (auto-sent on submit)
+    let subHtml = '';
+    if (d.submissionEmailStatus === 'Sent') {
+      const st = fmtTs(d.submissionEmailSentAt);
+      const rc = Number(d.submissionEmailResendCount || 0);
+      subHtml = `<span class="sb sb-v">Sent</span>` + (st ? `<small>Auto-sent · ${esc(st)}${rc > 0 ? ` (resent ${rc}×)` : ''}</small>` : `<small>Auto-sent on submission</small>`);
+    } else if (d.submissionEmailStatus === 'Failed') {
+      subHtml = `<span class="sb sb-f">Failed</span><small>${esc(d.submissionEmailError || 'Sending failed')}</small>`;
+    } else if (d.submissionEmailStatus === 'Pending' || (!d.submissionEmailStatus && d.emailEligible && d.emailAddress)) {
+      subHtml = `<span class="sb sb-p">Pending</span><small>Auto-sends on booking submission</small>`;
+    } else {
+      const why = d.submissionEmailError || (d.studentSignedIn === false ? 'Student not logged in' : d.studentUid ? 'Email unavailable' : 'No student login');
+      subHtml = `<span class="sb sb-s">Not Sent</span><small>${esc(why)}</small>`;
+    }
+
+    // Verified email (sent only after clicking Verify)
+    let verHtml = '';
+    if (d.emailStatus === 'Sent') {
+      const vt = fmtTs(d.emailSentAt);
+      const rc = Number(d.emailResendCount || 0);
+      verHtml = `<span class="sb sb-v">Sent</span>` + (vt ? `<small>${esc(vt)}${rc > 0 ? ` (resent ${rc}×)` : ''}</small>` : '');
+    } else if (d.emailStatus === 'Failed') {
+      verHtml = `<span class="sb sb-f">Failed</span><small>${esc(d.emailError || 'Sending failed')}</small>`;
+    } else if (!isVerified) {
+      verHtml = `<span class="sb sb-s">Not Sent</span><small>Sent only after clicking Verify</small>`;
+    } else if (d.emailEligible && d.emailAddress) {
+      verHtml = `<span class="sb sb-p">Pending</span><small>Ready to send in Verified Emails</small>`;
+    } else {
+      const why = d.emailError || (d.studentSignedIn === false ? 'Student not logged in' : d.studentUid ? 'Email unavailable' : 'No student login');
+      verHtml = `<span class="sb sb-s">Not Sent</span><small>${esc(why)}</small>`;
+    }
 
     const rows = [
       ['Name', d.name || '—', false],
       ['Year', d.year || '—', false],
       ['Branch', d.branch || '—', false],
       ['Mobile', phoneLink(d.mobile), true],
+      ['Email', d.emailAddress || '—', false],
       ['Amount', amtText, false],
       ['UTR / TXN ID', d.utr || d.txnId || '—', false],
       ['Booking ID', d.bookingId || d.id || '—', false],
-      ['Assigned Seat', seatRec ? `<strong>${esc(seatRec.seatId)}</strong>` : (isVerified ? 'Pending allocation' : 'Assigned after verify'), true],
+      ['Assigned Seat', seatRec ? `<strong>${esc(seatRec.seatId)}</strong>` : (isVerified ? 'Allocating…' : 'Assigned after verify'), true],
       ['Payment Proof', proofBtn, true],
       ['Status', `<span class="${statusClass(d.status)}">${esc(d.status || 'Pending')}</span>`, true],
-      ['Submission Email Notification', subEmailLabel === '—' ? '—' : `<span class="${statusClass(subEmailLabel)}">${esc(subEmailLabel)}</span>`, true],
-      ['Verified Email Notification', confEmailLabel === '—' ? '—' : `<span class="${statusClass(confEmailLabel)}">${esc(confEmailLabel)}</span>`, true],
+      ['Submission Email', subHtml, true],
+      ['Verified Email', verHtml, true],
       ['Timestamp', docTimeFull(d), false]
     ];
 
@@ -3799,11 +3979,12 @@ a.tel:hover{text-decoration:underline}
       ? `<div class="dm-dup-alert">Duplicate submission detected (matching ${esc(dup.reasons)}). Verify to confirm and clear this warning, or reject/delete if it is a duplicate.</div>`
       : '';
 
-    $('dm-body').innerHTML = dupBanner + rows.map(([k, v, isHtml]) => `
+    bodyEl.innerHTML = dupBanner + rows.map(([k, v, isHtml]) => `
       <div class="dm-row">
         <span class="dm-key">${esc(k)}</span>
         <span class="dm-val">${isHtml ? v : esc(String(v))}</span>
       </div>`).join('');
+    if (preserveScroll) bodyEl.scrollTop = prevScroll;
     $('overlay').classList.add('open');
   };
 
@@ -4369,15 +4550,15 @@ a.tel:hover{text-decoration:underline}
     });
 
     byId('em-head').innerHTML = '<tr>' + columns.map(c => `<th>${c}</th>`).join('') + '</tr>';
-    byId('em-title').textContent = 'Verified Email Notification — ' + tab;
+    byId('em-title').textContent = 'Verified Emails — ' + tab;
     byId('em-count').textContent = rows.length + (rows.length === 1 ? ' record' : ' records');
-    document.querySelectorAll('#em-tabs button').forEach(b => b.classList.toggle('ok', b.dataset.tab === tab));
+    document.querySelectorAll('#em-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
 
     const badge = { Sent: 'sb sb-v', Failed: 'sb sb-f', Pending: 'sb sb-p', 'Not Sent': 'sb sb-s' };
     byId('em-body').innerHTML = rows.map(d => {
       const st = emailState(d);
       const start = `<td class="td-name">${esc(d.name || '—')}</td><td>${esc(d.emailAddress || '—')}</td>
-        <td class="td-muted">${esc(d.bookingId || d.id)}</td><td>${window.phoneLink(d.mobile)}</td>`;
+        <td class="td-bid">${esc(d.bookingId || d.id)}</td><td>${window.phoneLink(d.mobile)}</td>`;
       const chip = `<td><span class="${badge[st.status]}">${st.status}</span></td>`;
       if (tab === 'Sent') {
         const t = when(d.emailSentAt);
@@ -4550,20 +4731,22 @@ a.tel:hover{text-decoration:underline}
     });
 
     byId('subem-head').innerHTML = '<tr>' + columns.map(c => `<th>${c}</th>`).join('') + '</tr>';
-    byId('subem-title').textContent = 'Submission Email Notification — ' + tab;
+    byId('subem-title').textContent = 'Submission Emails — ' + tab;
     byId('subem-count').textContent = rows.length + (rows.length === 1 ? ' record' : ' records');
-    document.querySelectorAll('#subem-tabs button').forEach(b => b.classList.toggle('ok', b.dataset.tab === tab));
+    document.querySelectorAll('#subem-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
 
     const badge = { Sent: 'sb sb-v', Failed: 'sb sb-f', Pending: 'sb sb-p', 'Not Sent': 'sb sb-s' };
     byId('subem-body').innerHTML = rows.map(d => {
       const st = subEmailState(d);
       const start = `<td class="td-name">${esc(d.name || '—')}</td><td>${esc(d.emailAddress || '—')}</td>
-        <td class="td-muted">${esc(d.bookingId || d.id)}</td><td>${window.phoneLink(d.mobile)}</td>`;
+        <td class="td-bid">${esc(d.bookingId || d.id)}</td><td>${window.phoneLink(d.mobile)}</td>`;
       const chip = `<td><span class="${badge[st.status]}">${st.status}</span></td>`;
       if (tab === 'Sent') {
         const t = when(d.submissionEmailSentAt);
         const canResend = !!d.emailAddress;
+        const resendCount = Number(d.submissionEmailResendCount || 0);
         const sentMeta = (t ? esc(t.toLocaleString('en-IN')) : '—')
+          + (resendCount > 0 ? ` <span style="font-size:11px;color:var(--text-muted)">(resent ${resendCount}×)</span>` : '')
           + (d.submissionEmailError ? ` <span style="font-size:11px;color:var(--error)" title="${esc(d.submissionEmailError)}">· last resend failed</span>` : '');
         const action = canResend
           ? `<button type="button" class="btn-row" data-sub-resend="${esc(d.id)}" ${busy.has(d.id) ? 'disabled' : ''}>${busy.has(d.id) ? 'Resending…' : 'Resend Email'}</button>`
@@ -4597,6 +4780,7 @@ a.tel:hover{text-decoration:underline}
           action: 'sendSubmitted',
           idToken: await window._idToken(),
           bookingDocId: docId,
+          force: !!force,
           resend: isResend
         })
       });
