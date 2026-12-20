@@ -698,7 +698,7 @@
   const app = getApps().some(a => a.name === "movie") ? getApp("movie") : initializeApp(firebaseConfig, "movie");
   const db  = getFirestore(app);
 
-  const EMAIL_API_URL = "https://script.google.com/macros/s/AKfycbyL2LZboWrfO9C-qCyuXLDgSFPH3ElO251sDDfqRU-iHJ_UTD2iXbY5Zo0Qgx8HFNGO/exec";
+  const EMAIL_API_URL = "https://script.google.com/macros/s/AKfycbwerdATIv2fzct7qLR7pk3jsPE9AXYs9pWrJeHWXc5_XUevRhWGblQafNBqyTOZKgKh/exec";
   const PENDING_KEY = "movieEmailRegistrations";
   const PENDING_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
   const PENDING_MAX_ITEMS = 20;
@@ -1966,11 +1966,11 @@
       emailBox.textContent = "";
       if (window._studentEmail) {
         emailBox.className = "success-email-box";
-        emailBox.append("Confirmation will be automatically emailed to ");
+        emailBox.append("A submission email is being sent to ");
         const emailStrong = document.createElement("strong");
         emailStrong.textContent = window._studentEmail;
         emailBox.appendChild(emailStrong);
-        emailBox.append(" once your payment is verified.");
+        emailBox.append(". You'll get a second confirmation email once your payment is verified.");
       } else if (window._studentSignedIn) {
         emailBox.className = "success-email-box no-email";
         emailBox.textContent = "Your account has no email address, so no confirmation email will be sent.";
