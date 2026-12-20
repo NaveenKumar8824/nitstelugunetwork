@@ -770,10 +770,15 @@
       box.className = "email-notice is-ready";
       icon.innerHTML = `<span class="status-check-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>`;
       text.textContent = "";
-      text.append("Confirmation email will be sent to ");
+      text.append("Email notifications will be sent to ");
       const strong = document.createElement("strong");
       strong.textContent = user.email;
       text.appendChild(strong);
+      text.append(" — please check your ");
+      const folder = document.createElement("strong");
+      folder.textContent = "Inbox / Spam folder";
+      text.appendChild(folder);
+      text.append(".");
     } else if (user) {
       box.className = "email-notice is-info";
       icon.innerHTML = `<span class="status-info-circle">i</span>`;
@@ -935,7 +940,6 @@
   const UTR_REGEX = /^[A-Z0-9][A-Z0-9\-_.]{5,39}$/;
   const MAX_FILE_BYTES = 5 * 1024 * 1024;
   const FIRESTORE_SAFE_CHARS = 450000;
-  const SUBMITTED_SESSION_KEY = "ntnSubmittedUtrs";
   const CHECK_BADGE_HTML = `<span class="status-check-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>`;
 
   if (typeof window._studentSignedIn !== "boolean") window._studentSignedIn = false;
@@ -992,22 +996,6 @@
       .toUpperCase()
       .replace(/^[=+\-@]+/, "")
       .slice(0, 40);
-  }
-
-  function getSubmittedUtrs() {
-    try {
-      const arr = JSON.parse(sessionStorage.getItem(SUBMITTED_SESSION_KEY));
-      return Array.isArray(arr) ? arr : [];
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function rememberSubmittedUtr(utr) {
-    try {
-      const list = [...new Set([...getSubmittedUtrs(), utr])].slice(-20);
-      sessionStorage.setItem(SUBMITTED_SESSION_KEY, JSON.stringify(list));
-    } catch (e) {}
   }
 
   function settingsReady() {
@@ -1858,10 +1846,6 @@
       alert("Please upload your payment screenshot.");
       return;
     }
-    if (getSubmittedUtrs().includes(utr)) {
-      alert("This UTR was already submitted from this session. Please check your confirmation pass or contact the committee.");
-      return;
-    }
 
     const name = sanitizeText(document.getElementById("mfullName").value, 80);
     const year = mSelectedYear || document.getElementById("mgradYear").value;
@@ -1932,7 +1916,6 @@
         throw new Error("Could not save your booking. Please check your connection and try again — your booking has NOT been recorded yet.");
       }
 
-      rememberSubmittedUtr(utr);
       if (activeUploadXHR) { try { activeUploadXHR.abort(); } catch (e) {} activeUploadXHR = null; }
       window.stopSettingsListeners?.();
       window.terminateOcrWorker?.();
@@ -1966,10 +1949,14 @@
       emailBox.textContent = "";
       if (window._studentEmail) {
         emailBox.className = "success-email-box";
-        emailBox.append("A submission email is being sent to ");
+        emailBox.append("A submission email notification is being sent to ");
         const emailStrong = document.createElement("strong");
         emailStrong.textContent = window._studentEmail;
         emailBox.appendChild(emailStrong);
+        emailBox.append(". Please check your ");
+        const folderStrong = document.createElement("strong");
+        folderStrong.textContent = "Inbox / Spam folder";
+        emailBox.appendChild(folderStrong);
         emailBox.append(". You'll get a second confirmation email once your payment is verified.");
       } else if (window._studentSignedIn) {
         emailBox.className = "success-email-box no-email";
