@@ -32,7 +32,7 @@
   --text-muted: #64748B;
   --border: #E2E8F0;
   --border-light: #F1F5F9;
-  --success: #15803D;
+  --success: #16A34A;
   --success-dot: #16A34A;
   --success-soft: #DCFCE7;
   --warning: #B45309;
@@ -994,6 +994,9 @@ thead th{
   user-select:none;
 }
 thead th[data-sort]{cursor:pointer}
+thead th[data-dir]::after{content:'';display:inline-block;width:12px;height:12px;margin-left:4px;vertical-align:-2px;background:currentColor}
+thead th[data-dir="desc"]::after{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12l7 7 7-7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12l7 7 7-7'/%3E%3C/svg%3E") center/contain no-repeat}
+thead th[data-dir="asc"]::after{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5 12l7-7 7 7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5 12l7-7 7 7'/%3E%3C/svg%3E") center/contain no-repeat}
 thead th[data-sort]:hover{color:var(--text-primary)}
 tbody tr{
   border-bottom:1px solid var(--border-light);
@@ -1109,8 +1112,8 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
 .seat:hover{border-color:var(--primary);background:var(--primary-soft)}
 .seat.occupied{background:var(--error-soft);border-color:#FECACA;color:var(--error)}
 .seat.occupied::after{
-  content:'×';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-size:14px;background:rgba(220,38,38,0.1);border-radius:6px;
+  content:'';position:absolute;inset:0;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center/14px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center/14px no-repeat;
 }
 .seat.selected{background:var(--primary);border-color:var(--primary-hover);color:#FFFFFF}
 .seat.selected::after{content:none}
@@ -1125,7 +1128,7 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
   border-top:1px solid var(--border-light);font-size:12.5px;color:var(--text-secondary);flex-wrap:wrap;
 }
 .legend .seat{display:inline-block;width:16px;height:16px;vertical-align:middle;margin-right:6px;cursor:default}
-.legend .seat.occupied::after{font-size:11px}
+.legend .seat.occupied::after{-webkit-mask-size:11px;mask-size:11px}
 
 .sm-panel{position:sticky;top:90px}
 .sm-panel h3{font-size:16px;font-weight:700;margin-bottom:10px}
@@ -1241,7 +1244,9 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
   pointer-events:none;
 }
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
-.toast.toast-success{background:#15803D}
+.toast.toast-success{background:#16A34A}
+#toast-icon{display:inline-flex;flex-shrink:0}
+.ic{display:inline-block;vertical-align:middle}
 .toast.toast-error{background:#DC2626}
 
 /* Icon buttons & expanding search */
@@ -1412,6 +1417,7 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
 }
 @media(max-width:600px){
   .workspace{padding:14px}
+  .notif-pop{position:fixed;left:12px;right:12px;top:58px;width:auto;max-width:none}
   .topbar{min-height:60px;padding:10px 14px}
   .top-title p{display:none}
   .top-title h1{font-size:17px}
@@ -1432,7 +1438,7 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
 <body>
 
 <div class="toast" id="toast" role="status" aria-live="polite">
-  <span id="toast-icon">✓</span>
+  <span id="toast-icon"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
   <span id="toast-msg">Message</span>
 </div>
 
@@ -1782,7 +1788,7 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
                 <span class="panel-title">Recent Bookings</span>
                 <span class="count-chip" id="recent-count">0</span>
               </div>
-              <button type="button" class="btn-row link" onclick="navigateTo('bookings')">View all →</button>
+              <button type="button" class="btn-row link" onclick="navigateTo('bookings')">View all <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
             </div>
             <div class="table-wrap">
               <table>
@@ -1859,7 +1865,7 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
                 <div class="xsearch pay-search">
                   <button type="button" class="xsearch-btn" onclick="openSearch(this)" title="Search" aria-label="Search"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
                   <input class="tbl-search-in" type="search" id="pay-q" placeholder="Search name, booking ID or UTR" oninput="debouncedPaySearch()">
-                  <button type="button" class="xsearch-close" onclick="closeSearch(this)" aria-label="Clear search">&times;</button>
+                  <button type="button" class="xsearch-close" onclick="closeSearch(this)" aria-label="Clear search"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
                 </div>
               </div>
               <div class="ico-actions">
@@ -1883,7 +1889,7 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
                     <th>Verification</th>
                   </tr>
                 </thead>
-                <tbody id="payments-tbody"></tbody>
+                <tbody id="payments-tbody"><tr><td class="spin-td" colspan="9"><div class="spinner"></div></td></tr></tbody>
               </table>
             </div>
           </div>
@@ -1909,7 +1915,7 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
                 <div class="xsearch subem-search">
                   <button type="button" class="xsearch-btn" onclick="openSearch(this)" title="Search" aria-label="Search"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
                   <input class="tbl-search-in" type="search" id="subem-q" placeholder="Search name, booking ID or email">
-                  <button type="button" class="xsearch-close" onclick="closeSearch(this)" aria-label="Clear search">&times;</button>
+                  <button type="button" class="xsearch-close" onclick="closeSearch(this)" aria-label="Clear search"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
                 </div>
               </div>
               <div class="toolbar-actions">
@@ -1951,7 +1957,7 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
                 <div class="xsearch em-search">
                   <button type="button" class="xsearch-btn" onclick="openSearch(this)" title="Search" aria-label="Search"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
                   <input class="tbl-search-in" type="search" id="em-q" placeholder="Search name, booking ID or email">
-                  <button type="button" class="xsearch-close" onclick="closeSearch(this)" aria-label="Clear search">&times;</button>
+                  <button type="button" class="xsearch-close" onclick="closeSearch(this)" aria-label="Clear search"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
                 </div>
               </div>
               <div class="toolbar-actions">
@@ -2167,7 +2173,7 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
         <div class="xsearch bk-search">
           <button type="button" class="xsearch-btn" onclick="openSearch(this)" title="Search" aria-label="Search"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
           <input class="tbl-search-in" type="search" placeholder="Search name, mobile, UTR, booking ID" oninput="debouncedBookingSearch()">
-          <button type="button" class="xsearch-close" onclick="closeSearch(this)" aria-label="Clear search">&times;</button>
+          <button type="button" class="xsearch-close" onclick="closeSearch(this)" aria-label="Clear search"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         </div>
       </div>
       <div class="ico-actions">
@@ -2227,7 +2233,7 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
             <th data-sort="utr" onclick="sortBy('utr')">UTR / Transaction ID</th>
             <th data-sort="bookingId" onclick="sortBy('bookingId')">Booking ID</th>
             <th data-sort="status" onclick="sortBy('status')">Payment Status</th>
-            <th data-sort="timestamp" onclick="sortBy('timestamp')">Booking Timestamp ↓</th>
+            <th data-sort="timestamp" data-dir="desc" onclick="sortBy('timestamp')">Booking Timestamp</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -2349,7 +2355,7 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
   <div class="modal-card" style="max-width:360px">
     <div class="dm-header">
       <div class="dm-title">Export Data</div>
-      <button type="button" class="dm-close" onclick="closeExportModal()" aria-label="Close">&times;</button>
+      <button type="button" class="dm-close" onclick="closeExportModal()" aria-label="Close"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <div class="export-list">
       <button type="button" onclick="runExport('pdf')"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg><span><b>PDF</b><small>All bookings</small></span></button>
@@ -2839,15 +2845,13 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
         renderPanel();
       }
 
-      let panelKey = '';
+      let panelKey = '', panelSeat = null;
       function renderPanel() {
         const a = selected && S.seats.get(selected);
         const id = a ? a.bookingDocId : null;
         const b = id && byId(id);
         const liveOcc = !!(a && b && !isDead(b));
         const lock = liveOcc ? S.locks.get(id) : null;
-        const key = JSON.stringify([selected, id, b?.status, lock?.seatId, lock?.held, S.seats.size, S.bookings.length, ready(), resetting]);
-        if (key === panelKey) return; panelKey = key;
         const p = $('sm-panel');
         if (!p) return;
         if (!selected) { p.innerHTML = '<h3>Seat details</h3><p class="sm-msg">Select any seat on the map to inspect or assign it.</p>'; return; }
@@ -2882,7 +2886,14 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
             ? `<select class="sm-in" id="sm-who">${q.map(x => `<option value="${esc(x.id)}">${esc(x.name)} · ${esc(x.year)} · ${esc(x.bookingId || x.id)}</option>`).join('')}</select><input class="sm-in" id="sm-reason" maxlength="120" placeholder="Reason (optional)"><button type="button" class="sm-btn pri" id="sm-give" ${off}>Assign to this seat</button>`
             : '<p class="sm-msg">Available. No unassigned verified booking is waiting.</p>';
         }
+        if (h === panelKey) return; panelKey = h;
+        const typed = panelSeat === selected ? ['sm-reason', 'sm-who', 'sm-target'].map(i => [i, $(i)?.value]) : [];
+        panelSeat = selected;
         p.innerHTML = h;
+        for (const [i, v] of typed) {
+          const el = $(i);
+          if (el && v && (el.tagName !== 'SELECT' || [...el.options].some(o => o.value === v))) el.value = v;
+        }
 
         const reason = () => $('sm-reason')?.value || '';
         const on = (i, fn) => {
@@ -2985,15 +2996,19 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
     return auth.currentUser.getIdToken();
   };
 
+  let authRun = 0;
   onAuthStateChanged(auth, async user => {
+    const run = ++authRun;
     clearTimeout(dashTimer); dashTimer = null; firstSnap = true;
     stopBookings?.(); seatCtrl?.stop(); stopSettings?.();
     stopBookings = seatCtrl = stopSettings = null;
     if (!user) return window.showLogin();
     try {
       const admin = await getDoc(doc(db, 'admins', user.uid));
+      if (run !== authRun) return;
       if (!admin.exists()) throw new Error('This account is not an admin.');
     } catch (e) {
+      if (run !== authRun) return;
       await signOut(auth);
       return window.showLogin('Sign-in refused: ' + e.message);
     }
@@ -3004,7 +3019,11 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
       () => auth.currentUser);
     const watch = (id, apply) => onSnapshot(doc(db, 'settings', id),
       snap => apply(snap.exists() ? snap.data() : null),
-      err => window.showToast?.('Could not load settings: ' + err.message, 'error'));
+      err => {
+        const status = document.getElementById('ps-status');
+        if (status) status.textContent = 'Could not load settings: ' + err.message;
+        window.showToast?.('Could not load settings: ' + err.message, 'error');
+      });
     const stopPay = watch('paymentConfig', window.setPaymentConfig);
     const stopControl = watch('bookingControl', window.setBookingControl);
     stopSettings = () => { stopPay(); stopControl(); };
@@ -3024,7 +3043,7 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
       snap.forEach(d => docs.push({ id: d.id, ...d.data() }));
       const isSynced = !snap.metadata.fromCache && !snap.metadata.hasPendingWrites;
       window._allDocs = docs;
-      window.checkNewBookings(docs);
+      window.checkNewBookings(docs, snap.metadata.fromCache);
       seatCtrl?.setBookings(docs, isSynced);
       const flush = () => {
         window.renderDash(window._allDocs);
@@ -3039,9 +3058,12 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
       }
     }, err => {
       const safeMsg = String(err?.message || 'Error loading bookings').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-      document.querySelectorAll('.bookings-tbody').forEach(tb => {
-        tb.innerHTML = `<tr><td class="empty-td" colspan="11">${safeMsg}</td></tr>`;
+      document.querySelectorAll('.bookings-tbody, #recent-tbody, #payments-tbody').forEach(tb => {
+        const cols = tb.closest('table').querySelectorAll('thead th').length;
+        tb.innerHTML = `<tr><td class="empty-td" colspan="${cols}">Could not load bookings: ${safeMsg}</td></tr>`;
       });
+      document.querySelectorAll('.rec-badge').forEach(el => { el.textContent = 'Unavailable'; });
+      window.showToast?.('Could not load bookings: ' + (err?.message || 'unknown error'), 'error');
     });
   };
 </script>
@@ -3087,6 +3109,8 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
       .replace(/'/g, '&#39;');
   }
 
+  const jsArg = s => esc(String(s ?? '').replace(/[\\'\r\n\u2028\u2029]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')));
+
   function sanitizeText(s, maxLen) {
     return String(s ?? '')
       .replace(/[\u0000-\u001F\u007F]/g, '')
@@ -3117,7 +3141,7 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
   const PS_YEARS = ['1', '2', '3', '4'];
   const UPI_RE = /^[\w.\-]{2,256}@[a-zA-Z][a-zA-Z0-9.\-]{1,64}$/;
   let paymentConfig, bookingControl;
-  let psDirty = false;
+  let psDirty = false, psSaving = false;
 
   function paymentFor(year) {
     if (!paymentConfig) return { ...DEFAULT_PAYMENT, flexible: false };
@@ -3204,7 +3228,7 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
     $('set-fee').textContent = new Set(labels).size === 1
       ? labels[0]
       : PS_YEARS.map((y, i) => YEAR_LABEL[y] + ': ' + labels[i]).join(', ');
-    if (psDirty) return;
+    if (psDirty || psSaving) return;
 
     const mode = paymentConfig?.mode === 'yearwise' ? 'yearwise' : 'same';
     $('ps-mode').value = mode;
@@ -3309,15 +3333,17 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
     $('ps-save').disabled = true;
     $('ps-status').textContent = 'Saving…';
     psDirty = false;
+    psSaving = true;
     try {
       await window._saveSettings(payment, control);
       showToast('Payment settings saved.', 'success');
-      $('ps-status').textContent = 'Saved.';
+      $('ps-status').textContent = psDirty ? 'Unsaved changes.' : 'Saved.';
     } catch (err) {
       psDirty = true;
       showToast('Could not save: ' + err.message, 'error');
       $('ps-status').textContent = 'Could not save. Please try again.';
     } finally {
+      psSaving = false;
       $('ps-save').disabled = false;
     }
   };
@@ -3427,6 +3453,7 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
       'settings': 'view-settings'
     };
     const targetViewId = viewMap[route] || 'view-dashboard';
+    if (!$(targetViewId).classList.contains('active')) window.scrollTo(0, 0);
 
     document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active'));
     $(targetViewId).classList.add('active');
@@ -3498,7 +3525,9 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
   function showToast(msg, type = 'success') {
     const toast = $('toast');
     $('toast-msg').textContent = msg;
-    $('toast-icon').textContent = type === 'success' ? '✓' : '✕';
+    $('toast-icon').innerHTML = type === 'success'
+      ? '<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'
+      : '<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
     toast.className = 'toast toast-' + type;
     void toast.offsetWidth;
     toast.classList.add('show');
@@ -3542,7 +3571,11 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
     const email = $('l-uid').value.trim();
     const pass  = $('l-pass').value;
     const btn   = $('l-btn');
-    if (!window._signIn) return;
+    if (!window._signIn) {
+      window.showLogin('Could not load sign-in. Check your connection and reload the page.');
+      return;
+    }
+    if (btn.disabled) return;
     if (!email || !pass) {
       window.showLogin('Enter both email and password.');
       return;
@@ -3552,7 +3585,11 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
       await window._signIn(email, pass);
       $('l-pass').value = '';
     } catch (e) {
-      window.showLogin(e.code === 'auth/network-request-failed' ? 'Network error. Try again.' : 'Invalid email or password.');
+      window.showLogin({
+        'auth/network-request-failed': 'Network error. Try again.',
+        'auth/too-many-requests': 'Too many attempts. Wait a few minutes and try again.',
+        'auth/user-disabled': 'This account has been disabled.'
+      }[e.code] || 'Invalid email or password.');
     }
   };
 
@@ -3716,7 +3753,7 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
       badge.textContent = String(pending.length);
       badge.classList.add('show');
       nList.innerHTML = [...pending].sort((a, b) => docMs(b) - docMs(a)).slice(0, 8).map(item => `
-        <div class="notif-item" onclick="openModal('${esc(item.id)}');document.getElementById('notif-pop').classList.remove('open')">
+        <div class="notif-item" onclick="openModal('${jsArg(item.id)}');document.getElementById('notif-pop').classList.remove('open')">
           <strong>${esc(item.name || '—')} · ${esc(item.year || '')}</strong>
           <span>${esc(item.bookingId || item.id)} · ${esc(item.status || 'Pending')}</span>
         </div>`).join('');
@@ -3810,8 +3847,8 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
     sortDir = sortField === f ? sortDir * -1 : (f === 'timestamp' ? -1 : 1);
     sortField = f;
     document.querySelectorAll('thead th[data-sort]').forEach(th => {
-      const base = th.textContent.replace(/\s*[↑↓↕]$/, '');
-      th.textContent = th.dataset.sort === sortField ? `${base} ${sortDir === -1 ? '↓' : '↑'}` : base;
+      if (th.dataset.sort === sortField) th.dataset.dir = sortDir === -1 ? 'desc' : 'asc';
+      else delete th.dataset.dir;
     });
     applyFilters();
   };
@@ -3835,12 +3872,12 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
     if (cur < totalPages - 2) push('…');
     if (totalPages > 1) push(totalPages);
 
-    let html = `<button type="button" class="pb" onclick="goPage(${cur - 1})" ${cur === 1 ? 'disabled' : ''} aria-label="Previous page">‹</button>`;
+    let html = `<button type="button" class="pb" onclick="goPage(${cur - 1})" ${cur === 1 ? 'disabled' : ''} aria-label="Previous page"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>`;
     for (const item of nums) {
       if (item === '…') html += `<span class="pg-ellipsis">…</span>`;
       else html += `<button type="button" class="pb ${item === cur ? 'active' : ''}" onclick="goPage(${item})">${item}</button>`;
     }
-    html += `<button type="button" class="pb" onclick="goPage(${cur + 1})" ${cur === totalPages ? 'disabled' : ''} aria-label="Next page">›</button>`;
+    html += `<button type="button" class="pb" onclick="goPage(${cur + 1})" ${cur === totalPages ? 'disabled' : ''} aria-label="Next page"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>`;
     return html;
   }
 
@@ -3867,20 +3904,20 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
       const utrDisp = dup.isDupUtr ? `<span class="dup-text" title="Duplicate UTR">${esc(d.utr || d.txnId || '—')}</span>` : esc(d.utr || d.txnId || '—');
       const hasSafeProof = isSafeImgUrl(d.screenshotUrl);
       const proofCell = hasSafeProof
-        ? `<button type="button" class="btn-row" onclick="openImageModalById(event,'${esc(d.id)}')">View</button>`
+        ? `<button type="button" class="btn-row" onclick="openImageModalById(event,'${jsArg(d.id)}')">View</button>`
         : `<span class="dup-text" style="font-size:12px">Missing</span>`;
 
       const verifyBtn = !isVerified
-        ? `<button type="button" class="btn-row ok" onclick="quickVerify(event,'${esc(d.id)}')">Verify</button>`
+        ? `<button type="button" class="btn-row ok" onclick="quickVerify(event,'${jsArg(d.id)}')">Verify</button>`
         : '';
       const rejectBtn = !isFailed
-        ? `<button type="button" class="btn-row no" onclick="quickReject(event,'${esc(d.id)}')">Reject</button>`
+        ? `<button type="button" class="btn-row no" onclick="quickReject(event,'${jsArg(d.id)}')">Reject</button>`
         : '';
 
       const rowCls = dup.isDup ? 'clickable dup-row' : 'clickable';
       const rowTitle = dup.isDup ? ` title="Duplicate submission (${esc(dup.reasons)}) — verify to clear highlight"` : '';
 
-      return `<tr class="${rowCls}"${rowTitle} onclick="openModal('${esc(d.id)}')">
+      return `<tr class="${rowCls}"${rowTitle} onclick="openModal('${jsArg(d.id)}')">
         <td class="td-num">${start + i + 1}</td>
         <td class="td-name">${nameDisp}</td>
         <td>${esc(d.year || '—')}</td>
@@ -4004,7 +4041,7 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
       const verDisp = isVer ? 'Verified' : isFail ? 'Failed' : 'Pending';
       const dupPill = dup.isDup ? `<span class="dup-pill" title="Duplicate ${esc(dup.reasons)}">DUP</span>` : '';
       const rowCls = dup.isDup ? 'clickable dup-row' : 'clickable';
-      return `<tr class="${rowCls}" onclick="openModal('${esc(d.id)}')">
+      return `<tr class="${rowCls}" onclick="openModal('${jsArg(d.id)}')">
         <td class="td-num">${i + 1}</td>
         <td class="td-name">${esc(d.name || '—')}${dupPill}</td>
         <td class="td-bid">${esc(d.bookingId || d.id || '—')}</td>
@@ -4116,7 +4153,7 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
     tb.innerHTML = latest.map(d => {
       const dup = getDupInfo(d, dupMaps);
       const dupPill = dup.isDup ? `<span class="dup-pill" title="Duplicate ${esc(dup.reasons)}">DUP</span>` : '';
-      return `<tr class="clickable${dup.isDup ? ' dup-row' : ''}" onclick="openModal('${esc(d.id)}')">
+      return `<tr class="clickable${dup.isDup ? ' dup-row' : ''}" onclick="openModal('${jsArg(d.id)}')">
         <td class="td-name">${esc(d.name || '—')}${dupPill}</td>
         <td>${esc(d.year || '—')}</td>
         <td>${phoneLink(d.mobile)}</td>
@@ -4188,6 +4225,7 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
 
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
+      if ($('img-overlay').classList.contains('open')) { closeImageModal(); return; }
       closeModal(); closeImageModal(); closeAddModal(); closeExportModal(); closeMobileDrawer();
       $('notif-pop').classList.remove('open');
     }
@@ -4210,7 +4248,7 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
     const dup = getDupInfo(d, buildDupMaps(window._allDocs || []));
     const seatRec = (window._seatAllocations || []).find(a => a.bookingDocId === d.id);
     const proofBtn = isSafeImgUrl(d.screenshotUrl)
-      ? `<button type="button" onclick="openImageModalById(event,'${esc(d.id)}')" class="btn-row">View Proof</button>`
+      ? `<button type="button" onclick="openImageModalById(event,'${jsArg(d.id)}')" class="btn-row">View Proof</button>`
       : '<span class="td-muted">No screenshot</span>';
     const a = fixedAmountOf(d);
     const amtText = a === null ? 'Open (UPI)' : '₹' + a;
@@ -4279,7 +4317,7 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
       showToast('Payment verified. Allocating seat…', 'success');
       window._allocateOnVerify?.(targetId);
       window.sendConfirmation?.(targetId);
-      closeModal();
+      if (currentDocId === targetId) closeModal();
     } catch (e) {
       showToast('Error: ' + e.message, 'error');
       btn.disabled = false;
@@ -4300,7 +4338,7 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
       );
       await window._releaseSeat?.(targetId)?.catch(() => {});
       showToast('Booking rejected.', 'success');
-      closeModal();
+      if (currentDocId === targetId) closeModal();
     } catch (e) {
       showToast('Error: ' + e.message, 'error');
       btn.disabled = false;
@@ -4317,7 +4355,7 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
       await window._deleteDoc(window._doc(window._db, 'movieBookings', delId));
       await window._releaseSeat?.(delId)?.catch(() => {});
       showToast('Booking deleted.', 'success');
-      closeModal();
+      if (currentDocId === delId) closeModal();
     } catch (e) {
       showToast('Error: ' + e.message, 'error');
       btn.disabled = false;
@@ -4433,14 +4471,21 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
     $('a-save').textContent = 'Save Booking';
   }
 
+  let addSaving = false;
   window.openAddModal = function() {
+    if (addSaving) { $('add-overlay').classList.add('open'); return; }
     resetAddForm();
     $('add-overlay').classList.add('open');
     setTimeout(() => $('a-name').focus(), 60);
   };
   window.closeAddModal = () => $('add-overlay').classList.remove('open');
 
-  $('a-mobile').addEventListener('input', function() { this.value = this.value.replace(/\D/g, ''); });
+  $('a-mobile').removeAttribute('maxlength');
+  $('a-mobile').addEventListener('input', function() {
+    let v = this.value.replace(/\D/g, '');
+    if (v.length === 12 && v.startsWith('91')) v = v.slice(2);
+    this.value = v.slice(0, 10);
+  });
 
   function showFileName() {
     const f = $('a-file').files[0];
@@ -4456,6 +4501,7 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
   }
 
   window.saveNewBooking = async function() {
+    if (addSaving) return;
     const name    = sanitizeText($('a-name').value, 80);
     const yearNum = $('a-year').value;
     const branch  = $('a-branch').value;
@@ -4476,7 +4522,8 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
     const yrPay = yearNum ? paymentFor(yearNum) : null;
     let amountStr = '';
     let amtBad = false;
-    if (amtRaw !== '') {
+    if ($('a-amount').validity.badInput) amtBad = true;
+    else if (amtRaw !== '') {
       const n = Number(amtRaw);
       if (!Number.isInteger(n) || n < 1) amtBad = true;
       else amountStr = String(n);
@@ -4487,6 +4534,9 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
 
     if (bad || fileBad || amtBad) return;
 
+    if (!navigator.onLine) { showToast('You are offline. Reconnect, then save.', 'error'); return; }
+
+    addSaving = true;
     const btn = $('a-save');
     btn.disabled = true;
     btn.textContent = file ? 'Uploading…' : 'Saving…';
@@ -4539,6 +4589,8 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
       showToast('Could not save: ' + err.message, 'error');
       btn.disabled = false;
       btn.textContent = 'Save Booking';
+    } finally {
+      addSaving = false;
     }
   };
 
@@ -4898,7 +4950,8 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
     try { localStorage.setItem('bk_sound', soundBox.checked ? 'on' : 'off'); } catch (e) {}
   });
 
-  window.checkNewBookings = function(docs) {
+  window.checkNewBookings = function(docs, fromCache) {
+    if (!knownIds && fromCache) return;
     if (knownIds) {
       const fresh = docs.filter(d => !knownIds.has(d.id) && d.source !== 'admin');
       if (fresh.length) {
@@ -5066,7 +5119,7 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
     if (!out.ok) showToast((isResend ? 'Resend failed. ' : 'Email not sent. ') + out.error, 'error');
     else if (out.duplicate) showToast('Email was already sent. No duplicate.', 'success');
     else if (out.emailStatus === 'Sent') showToast(isResend ? 'Confirmation email resent.' : 'Confirmation email sent.', 'success');
-    else showToast('No email: ' + out.reason, 'success');
+    else showToast('No email: ' + (out.reason || out.error || 'not eligible'), 'success');
   };
 
   let emTimer = null;
@@ -5297,5 +5350,6 @@ a.tel:hover{color:var(--primary);text-decoration:underline}
   window.renderDash = function (docs) { renderDashboard(docs); render(); };
 })();
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"66761a9200ff42729b8c9caefacc4af9","r":1,"spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
