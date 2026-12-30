@@ -45,6 +45,7 @@
       background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
+      min-height: 100dvh;
       overflow-x: hidden;
       line-height: 1.4;
       -webkit-font-smoothing: antialiased;
@@ -190,17 +191,6 @@
     .qr-box img { display: block; border-radius: 4px; width: 118px; height: 118px; image-rendering: pixelated; }
     .qr-box img[src=""] { display: none; }
     .bms-qr-frame img[src=""] { visibility: hidden; }
-    .upi-copy-row {
-      margin-top: 0.4rem; display: inline-flex; align-items: center; gap: 0.35rem;
-      font-family: var(--font-display); font-size: 0.72rem; font-weight: 600; color: var(--muted);
-    }
-    .upi-copy-row span { user-select: all; color: var(--text); }
-    .upi-copy-btn {
-      border: 1px solid var(--ui-border); background: #F8FAFC; color: var(--secondary);
-      border-radius: 6px; padding: 0.14rem 0.45rem; font-size: 0.65rem; font-weight: 700;
-      cursor: pointer; font-family: var(--font-display);
-    }
-    .upi-copy-btn:hover { background: #E0F2FE; border-color: #BAE6FD; }
     .qr-unavail { padding: 0.75rem; text-align: center; background: #FFF7ED; border: 1px dashed #FED7AA; border-radius: var(--radius-md); margin-bottom: 0.75rem; }
     .qr-unavail p { font-size: 0.75rem; color: #C2410C; font-weight: 400; }
 
@@ -271,54 +261,100 @@
     .utr-input-wrap { margin-top: 0.65rem; }
     #utrInput.auto-filled { border-color: var(--primary); background: #ECFDF5; font-weight: 600; color: #047857; }
 
-    .ticket-preview-label { text-align: center; font-family: var(--font-display); font-size: 0.7rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.65rem; }
-    .bms-ticket-wrap { max-width: 340px; margin: 0 auto 1rem; width: 100%; }
+    .ticket-preview-label { text-align: center; font-family: var(--font-display); font-size: 0.62rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.4rem; }
+    .bms-ticket-wrap { max-width: 344px; margin: 0 auto 0.65rem; width: 100%; }
 
     .bms-ticket {
-      background: #FFFFFF; border-radius: var(--radius-lg); overflow: hidden; position: relative; width: 100%;
-      border: 1px solid var(--ui-border); box-shadow: var(--shadow-premium);
+      background: #FFFFFF; border-radius: 16px; overflow: hidden; position: relative; width: 100%;
+      box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.14), 0 4px 10px -4px rgba(15, 23, 42, 0.06);
+    }
+    .bms-accent-bar {
+      height: 8px; width: 100%; background: #E12D4B; display: block;
     }
 
-    .bms-top { padding: 1rem 1rem 0.85rem; position: relative; }
-    .bms-top-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
-    .bms-org-label { font-size: 0.55rem; font-weight: 700; color: var(--secondary); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1px; font-family: var(--font-display); }
-    .bms-movie-title { font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; color: var(--dark); line-height: 1.2; letter-spacing: -0.01em; }
+    .bms-top { padding: 0.75rem 1rem 0.65rem; position: relative; background: #FFFFFF; }
+    .bms-top-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding-bottom: 0.55rem; border-bottom: 1px solid #F1F5F9; }
+    .bms-org-label { font-size: 0.62rem; font-weight: 700; color: #C22544; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 1px; font-family: var(--font-display); }
+    .bms-movie-title { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; color: #1E242B; line-height: 1.15; letter-spacing: -0.02em; }
 
     .bms-status-badge {
-      background: #FEF3C7; border: 1px solid #FDE68A;
-      border-radius: 4px; padding: 2px 5px; font-size: 0.6rem; font-weight: 700; color: #D97706;
-      letter-spacing: 0.02em; text-transform: uppercase; font-family: var(--font-display);
-      white-space: nowrap;
+      background: #FEF0C7; border: none;
+      border-radius: 999px; padding: 4px 10px; font-size: 0.6rem; font-weight: 700; color: #B57B1C;
+      letter-spacing: 0.03em; text-transform: uppercase; font-family: var(--font-display);
+      white-space: nowrap; flex-shrink: 0; margin-top: 2px;
     }
-    .bms-status-badge.confirmed { background: #D1FAE5; border-color: #A7F3D0; color: #047857; }
+    .bms-status-badge.confirmed { background: #DCFCE7; color: #15803D; }
 
-    .bms-meta-strip { display: flex; gap: 8px; padding-top: 0.75rem; border-top: 1px dashed var(--ui-border); }
-    .bms-meta-item { flex: 1; min-width: 0; }
-    .bms-meta-label { font-size: 0.55rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 1px; font-family: var(--font-display); }
-    .bms-meta-value { font-size: 0.75rem; font-weight: 600; color: var(--text); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bms-meta-strip { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; padding-top: 0.55rem; align-items: start; }
+    .bms-meta-item { min-width: 0; }
+    .bms-meta-item.is-right { text-align: right; }
+    .bms-meta-label { font-size: 0.58rem; font-weight: 500; color: #6B7280; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 1px; font-family: var(--font-body); }
+    .bms-meta-value { font-size: 0.78rem; font-weight: 700; color: #1E242B; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .bms-perf { height: 14px; position: relative; display: flex; align-items: center; background: transparent; }
-    .bms-perf::before, .bms-perf::after { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); position: absolute; top: 50%; transform: translateY(-50%); z-index: 5; border: 1px solid var(--ui-border); }
+    .bms-perf { height: 16px; position: relative; display: flex; align-items: center; background: #FFFFFF; }
+    .bms-perf::before, .bms-perf::after {
+      content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--bg);
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 5;
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
     .bms-perf::before { left: -8px; }
     .bms-perf::after { right: -8px; }
-    .bms-perf-line { flex: 1; margin: 0 10px; height: 1px; background-image: radial-gradient(circle, #CBD5E1 1px, transparent 1.5px); background-size: 5px 1px; background-repeat: repeat-x; }
+    .bms-perf-line { flex: 1; margin: 0 12px; border-top: 1.5px dashed #E5E7EB; height: 0; }
 
-    .bms-qr-section { padding: 0.85rem 1rem; display: flex; align-items: center; gap: 0.85rem; background: #F8FAFC; }
-    .bms-qr-frame { flex-shrink: 0; background: #FFF; border-radius: var(--radius-md); padding: 4px; display: inline-block; border: 1px solid var(--ui-border); }
-    .bms-qr-frame img { display: block; width: 75px; height: 75px; border-radius: 4px; image-rendering: pixelated; }
-    .bms-qr-info { flex: 1; min-width: 0; }
-    .bms-booking-label { font-size: 0.55rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 1px; font-family: var(--font-display); }
-    .bms-booking-id { font-family: var(--font-display); font-weight: 800; font-size: 1rem; color: var(--dark); letter-spacing: 0.01em; line-height: 1.1; word-break: break-all; }
+    .bms-qr-section { padding: 0.5rem 1rem 0.55rem; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: #FFFFFF; }
+    .bms-qr-frame { background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0.3rem; }
+    .bms-qr-frame img { display: block; width: 78px; height: 78px; image-rendering: pixelated; }
+    .bms-qr-info { width: 100%; }
+    .bms-booking-label { font-size: 0.58rem; font-weight: 500; color: #6B7280; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0; font-family: var(--font-body); }
+    .bms-booking-id { font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; color: #1E242B; letter-spacing: 0.04em; line-height: 1.15; word-break: break-all; }
 
-    .bms-details { padding: 0.85rem 1rem; background: #FFFFFF; border-top: 1px solid var(--ui-border); }
-    .bms-details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
-    .bms-detail-item .bms-meta-label { color: var(--muted); }
-    .bms-detail-value { font-size: 0.75rem; font-weight: 600; color: var(--text); line-height: 1.2; word-break: break-word; }
+    .bms-details { padding: 0 1rem 0.6rem; background: #FFFFFF; margin: 0; position: relative; }
+    .bms-details::before { content: ''; display: block; height: 1px; background: #F1F5F9; margin-bottom: 0.55rem; }
+    .bms-details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 0.85rem; }
+    .bms-detail-item .bms-meta-label { color: #6B7280; }
+    .bms-detail-value { font-size: 0.8rem; font-weight: 700; color: #1E242B; line-height: 1.2; word-break: break-word; }
 
-    .bms-notice { margin: 0 1rem 1rem; background: #F8FAFC; border: 1px solid var(--ui-border); border-radius: var(--radius-md); padding: 0.5rem 0.65rem; text-align: center; }
-    .bms-notice p { font-size: 0.68rem; color: #64748B; font-weight: 400; line-height: 1.4; font-family: var(--font-body); }
+    .bms-notice { margin: 0 1rem 0.75rem; background: #F3F4F6; border-radius: 8px; padding: 0.45rem 0.65rem; text-align: center; }
+    .bms-notice p { font-size: 0.63rem; color: #4B5563; font-weight: 400; line-height: 1.32; font-family: var(--font-body); }
 
-    .ticket-actions { max-width: 340px; margin: 0 auto; display: flex; flex-direction: column; gap: 0.4rem; width: 100%; }
+    .ticket-actions { max-width: 344px; margin: 0 auto; display: flex; flex-direction: column; gap: 0.35rem; width: 100%; }
+    .ticket-actions .confirm-btn, .ticket-actions .download-btn, .ticket-actions .edit-btn, .ticket-actions .movie-back-btn { padding: 0.55rem; font-size: 0.8rem; margin-bottom: 0; }
+
+    body.is-ticket-view .movie-page-hero { padding: 0.55rem 1rem 0.25rem; }
+    body.is-ticket-view .movie-badge { margin-bottom: 0.2rem; padding: 0.14rem 0.45rem; font-size: 0.58rem; }
+    body.is-ticket-view .hero-title { font-size: 1.32rem; margin-bottom: 0; }
+    body.is-ticket-view .hero-sub { display: none; }
+    body.is-ticket-view .step-indicator { margin: 0.25rem auto 0.45rem; }
+    body.is-ticket-view .form-container { padding-bottom: 0.75rem; }
+    body.is-ticket-view #movieSuccessScreen { padding: 0.2rem 1.25rem 0.75rem; }
+    body.is-ticket-view .flip-link-btn { padding: 0.15rem; font-size: 0.7rem; }
+
+    @media (max-height: 700px) {
+      body.is-ticket-view .movie-page-hero { padding: 0.35rem 1rem 0.15rem; }
+      body.is-ticket-view .movie-badge { display: none; }
+      body.is-ticket-view .hero-title { font-size: 1.18rem; }
+      body.is-ticket-view .step-indicator { margin: 0.15rem auto 0.3rem; }
+      .ticket-preview-label { margin-bottom: 0.25rem; font-size: 0.58rem; }
+      .bms-ticket-wrap { margin-bottom: 0.45rem; }
+      .bms-top { padding: 0.55rem 0.9rem 0.5rem; }
+      .bms-top-row { padding-bottom: 0.4rem; }
+      .bms-meta-strip { padding-top: 0.4rem; }
+      .bms-perf { height: 12px; }
+      .bms-perf::before, .bms-perf::after { width: 12px; height: 12px; }
+      .bms-perf::before { left: -6px; }
+      .bms-perf::after { right: -6px; }
+      .bms-qr-section { padding: 0.35rem 0.9rem 0.4rem; }
+      .bms-qr-frame { margin-bottom: 0.2rem; }
+      .bms-qr-frame img { width: 66px; height: 66px; }
+      .bms-booking-id { font-size: 1.1rem; }
+      .bms-details { padding: 0 0.9rem 0.45rem; }
+      .bms-details::before { margin-bottom: 0.4rem; }
+      .bms-details-grid { gap: 0.35rem 0.75rem; }
+      .bms-notice { margin: 0 0.9rem 0.55rem; padding: 0.35rem 0.55rem; }
+      .bms-notice p { font-size: 0.6rem; line-height: 1.28; }
+      .ticket-actions { gap: 0.28rem; }
+      .ticket-actions .confirm-btn, .ticket-actions .download-btn, .ticket-actions .edit-btn, .ticket-actions .movie-back-btn { padding: 0.48rem; font-size: 0.76rem; }
+    }
     .confirm-btn { background: var(--bms-red); }
     .confirm-btn:hover:not(:disabled) { background: #E52E5C; box-shadow: 0 4px 12px rgba(255, 51, 102, 0.2); }
 
@@ -333,22 +369,67 @@
     #movieSuccessScreen { display: none; padding: 0.5rem 1.25rem 2rem; max-width: 400px; margin: 0 auto; width: 100%; perspective: 1100px; }
     .flip-stage {
       transform-style: preserve-3d;
-      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
-      will-change: transform, opacity;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.22s ease;
     }
-    .flip-stage.flip-out { transform: rotateY(88deg) scale(0.97); opacity: 0.2; }
-    .flip-stage.flip-prep { transform: rotateY(-88deg) scale(0.97); opacity: 0.2; transition: none; }
+    .flip-stage.flip-out { transform: rotateY(88deg) scale(0.97); opacity: 0.15; }
+    .flip-stage.flip-prep { transform: rotateY(-88deg) scale(0.97); opacity: 0.15; transition: none; }
 
     .success-card {
-      background: var(--surface); border: 1px solid var(--ui-border); border-radius: var(--radius-lg);
-      padding: 1.5rem 1.15rem 1.25rem; box-shadow: var(--shadow-premium); text-align: center;
+      background: var(--surface); border: 1px solid var(--ui-border); border-radius: 18px;
+      padding: 1.75rem 1.25rem 1.35rem; box-shadow: var(--shadow-premium); text-align: center;
+    }
+    .success-title {
+      font-family: var(--font-display); font-weight: 800; font-size: 1.22rem; color: #1E242B;
+      margin-bottom: 0.35rem; user-select: none; -webkit-user-select: none;
+    }
+    @keyframes gpayPop {
+      0% { transform: scale(0.4); opacity: 0; }
+      60% { transform: scale(1.08); opacity: 1; }
+      80% { transform: scale(0.96); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes gpayRipple {
+      0% { transform: scale(0.75); opacity: 0.45; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+    @keyframes gpayRingSoft {
+      0% { transform: scale(0.8); opacity: 0; }
+      50% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes gpayTickDraw {
+      0% { stroke-dashoffset: 54; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .gpay-check-wrap {
+      position: relative; width: 78px; height: 78px; margin: 0 auto 1rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .gpay-check-wrap::before {
+      content: ''; position: absolute; inset: 0; border-radius: 50%;
+      background: rgba(30, 142, 62, 0.12);
+      animation: gpayRingSoft 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .gpay-check-wrap::after {
+      content: ''; position: absolute; inset: 8px; border-radius: 50%;
+      border: 2px solid rgba(30, 142, 62, 0.38);
+      animation: gpayRipple 0.9s 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     .gpay-check {
-      width: 52px; height: 52px; border-radius: 50%; background: var(--primary);
-      display: flex; align-items: center; justify-content: center; margin: 0 auto 0.85rem;
-      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28); animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      position: relative; z-index: 1;
+      width: 58px; height: 58px; border-radius: 50%;
+      background: #1E8E3E;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 18px rgba(30, 142, 62, 0.3);
+      animation: gpayPop 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
-    .gpay-tick { stroke-dasharray: 60; stroke-dashoffset: 60; animation: drawTick 0.45s 0.12s ease forwards; }
+    .gpay-check svg { width: 32px; height: 32px; display: block; }
+    .gpay-tick {
+      stroke-dasharray: 54; stroke-dashoffset: 54;
+      animation: gpayTickDraw 0.38s 0.22s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+    }
 
     .success-verified-note {
       display: inline-flex; align-items: center; gap: 0.25rem; background: #ECFDF5;
@@ -394,6 +475,23 @@
     .spinner-box { background: #FFFFFF; border: 1px solid var(--ui-border); border-radius: var(--radius-lg); padding: 1.5rem; text-align: center; width: 220px; box-shadow: var(--shadow-premium); display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
     .circular-spinner { width: 36px; height: 36px; border: 3px solid var(--ui-border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
     .spinner-text { font-family: var(--font-display); font-size: 0.8rem; font-weight: 600; color: var(--dark); line-height: 1.3; }
+
+    .upload-zone { justify-content: flex-start; text-align: left; gap: 0.75rem; padding: 0.75rem 0.9rem; }
+    .upload-info { min-width: 0; }
+    .upload-info .upload-hint { text-align: left; font-size: 0.7rem; }
+    .upload-zone.has-file, .upload-zone.has-file:hover { border: 1px solid #16A34A; background: #F0FDF4; }
+    .upload-zone.has-file .upload-icon { color: #2563EB; }
+    .upload-zone.has-file .upload-text { font-weight: 700; word-break: break-all; }
+    .upload-status-row.show.done, .upload-status-row.show.local { display: none; }
+    #msubmitBtn { display: none; }
+    #msubmitBtn.ready { display: flex; }
+
+    #uploadProgressWrap { display: none !important; }
+    .upload-zone { padding: 0.55rem 0.75rem; min-height: 42px; }
+    .upload-zone .upload-state-badge { margin-left: auto; }
+    .upload-zone.has-file .upload-hint { display: none; }
+    .upload-zone.has-error, .upload-zone.has-error:hover { border: 1px solid #FCA5A5; background: #FEF2F2; }
+    .upload-zone.has-error .upload-retry-btn { display: inline-flex; position: relative; z-index: 2; }
   </style>
 </head>
 <body>
@@ -480,10 +578,6 @@
         <div class="qr-section">
           <div class="qr-label" id="movieQRLabel"></div>
           <div class="qr-box"><img id="movieQRImg" src="" alt="UPI QR"/></div>
-          <div class="upi-copy-row">
-            UPI ID: <span id="movieUpiId"></span>
-            <button type="button" class="upi-copy-btn" id="copyUpiBtn" onclick="copyUpiId()">Copy</button>
-          </div>
         </div>
       </div>
       <div id="movieQRUnavail" class="qr-unavail" style="display:none;">
@@ -498,9 +592,12 @@
           <div class="upload-icon">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
           </div>
-          <div class="upload-text"><span>Tap to upload</span> payment screenshot</div>
+          <div class="upload-info">
+            <div class="upload-text" id="mUploadTitle"><span>Tap to upload</span> payment screenshot</div>
+          </div>
+          <div class="upload-state-badge" id="uploadStateBadge"></div>
+          <button type="button" class="upload-retry-btn" onclick="retrySelectedUpload()">Retry</button>
         </div>
-        <div class="upload-hint">JPG, PNG, WEBP · Max 5 MB · UTR auto-detected</div>
 
         <div class="upload-status-row" id="uploadProgressWrap" role="status" aria-live="polite">
           <img id="mpreviewImg" class="upload-thumb" src="" alt="preview" style="display:none;"/>
@@ -508,10 +605,6 @@
           <div class="upload-track">
             <div class="upload-fill" id="uploadFill"></div>
           </div>
-          <div class="upload-state-badge" id="uploadStateBadge" title="Uploading…">
-            <span class="mini-spinner"></span>
-          </div>
-          <button type="button" class="upload-retry-btn" onclick="retrySelectedUpload()">Retry</button>
         </div>
 
         <div class="error-msg" id="merr-proof">Please upload your payment screenshot to continue</div>
@@ -532,6 +625,7 @@
     <p class="ticket-preview-label">Review your booking details</p>
     <div class="bms-ticket-wrap">
       <div class="bms-ticket">
+        <div class="bms-accent-bar"></div>
         <div class="bms-top">
           <div class="bms-top-row">
             <div>
@@ -543,7 +637,7 @@
           <div class="bms-meta-strip">
             <div class="bms-meta-item"><div class="bms-meta-label">Type</div><div class="bms-meta-value">Telugu Film</div></div>
             <div class="bms-meta-item"><div class="bms-meta-label">Venue</div><div class="bms-meta-value">Gold Cinema</div></div>
-            <div class="bms-meta-item"><div class="bms-meta-label">Amount</div><div class="bms-meta-value amt-ticket"></div></div>
+            <div class="bms-meta-item is-right"><div class="bms-meta-label">Amount</div><div class="bms-meta-value amt-ticket"></div></div>
           </div>
         </div>
         <div class="bms-perf"><div class="bms-perf-line"></div></div>
@@ -577,12 +671,14 @@
   <div class="flip-stage" id="flipStage">
     <div id="successMessageBlock">
       <div class="success-card">
-        <div class="gpay-check" id="successTickCircle">
-          <svg width="26" height="26" viewBox="0 0 44 44" fill="none">
-            <path class="gpay-tick" d="M10 22 L19 31 L34 13" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+        <div class="gpay-check-wrap" id="successTickCircle" aria-hidden="true">
+          <div class="gpay-check">
+            <svg viewBox="0 0 36 36" fill="none">
+              <path class="gpay-tick" d="M8.5 18.5L15 25L27.5 11.5" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
         </div>
-        <div style="font-family:var(--font-display);font-weight:800;font-size:1.25rem;color:var(--dark);margin-bottom:0.35rem;">Data Submitted Successfully!</div>
+        <div class="success-title">Data Submitted Successfully!</div>
         <div class="success-verified-note">✓ Recorded &amp; Submitted</div>
         <div id="msuccessNameMsg">Your payment record and booking have been successfully saved.</div>
         <div class="success-email-box" id="successEmailBox"></div>
@@ -600,18 +696,19 @@
       <div id="screenshotWarnNoteTicket" class="screenshot-warn-note"></div>
       <div class="bms-ticket-wrap">
         <div class="bms-ticket">
+          <div class="bms-accent-bar"></div>
           <div class="bms-top">
             <div class="bms-top-row">
               <div>
                 <div class="bms-org-label">NITS Telugu Network</div>
                 <div class="bms-movie-title">Movie Pass</div>
               </div>
-              <div class="bms-status-badge confirmed">Submitted ✓</div>
+              <div class="bms-status-badge confirmed">Submitted</div>
             </div>
             <div class="bms-meta-strip">
               <div class="bms-meta-item"><div class="bms-meta-label">Type</div><div class="bms-meta-value">Telugu Film</div></div>
               <div class="bms-meta-item"><div class="bms-meta-label">Venue</div><div class="bms-meta-value">Gold Cinema</div></div>
-              <div class="bms-meta-item"><div class="bms-meta-label">Amount</div><div class="bms-meta-value amt-ticket"></div></div>
+              <div class="bms-meta-item is-right"><div class="bms-meta-label">Amount</div><div class="bms-meta-value amt-ticket"></div></div>
             </div>
           </div>
           <div class="bms-perf"><div class="bms-perf-line"></div></div>
@@ -656,7 +753,7 @@
 
 <script type="module">
   import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp, doc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+  import { getFirestore, collection, addDoc, setDoc, onSnapshot, serverTimestamp, doc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
   import {
     initializeAuth,
     getAuth,
@@ -730,10 +827,13 @@
     try {
       const idToken = await user.getIdToken();
       for (const item of items) {
+        const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
         try {
           const res = await fetch(EMAIL_API_URL, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
+            signal: ctrl ? ctrl.signal : undefined,
             body: JSON.stringify({
               action: "register",
               idToken,
@@ -748,6 +848,8 @@
           }
         } catch (e) {
           break;
+        } finally {
+          if (timer) clearTimeout(timer);
         }
       }
     } catch (e) {
@@ -890,12 +992,21 @@
     const linkStudent = id => {
       if (!user || !claim) return;
       writePending([...readPending(), { id, claim, uid: user.uid, at: Date.now() }]);
-      registerPending();
+      const jitter = 250 + Math.floor(Math.random() * 1500);
+      setTimeout(() => registerPending(), jitter);
     };
 
     const colRef = collection(db, "movieBookings");
+    const submitDocId = String(data.submissionDocId || "");
+    const writeWithTimeout = (body, ms) => Promise.race([
+      submitDocId
+        ? setDoc(doc(colRef, submitDocId), body).then(() => ({ id: submitDocId }))
+        : addDoc(colRef, body),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("Request timed out")), ms))
+    ]);
+
     try {
-      const docRef = await addDocWithTimeout(colRef, payload, 25000);
+      const docRef = await writeWithTimeout(payload, 25000);
       try { localStorage.setItem("movieBookingId", payload.bookingId); } catch (e) {}
       linkStudent(docRef.id);
       return { id: docRef.id, screenshotType: payload.screenshotType };
@@ -904,15 +1015,15 @@
       if (!timedOut && payload.screenshotUrl) {
         try {
           const retry = { ...payload, screenshotUrl: "", screenshotType: "missing" };
-          const docRef = await addDocWithTimeout(colRef, retry, 15000);
+          const docRef = await writeWithTimeout(retry, 15000);
           try { localStorage.setItem("movieBookingId", retry.bookingId); } catch (e) {}
           linkStudent(docRef.id);
           return { id: docRef.id, screenshotType: "missing" };
         } catch (err2) {
-          return null;
+          return { error: err2 && err2.code ? err2.code : "unknown", timedOut: false };
         }
       }
-      return null;
+      return { error: err && err.code ? err.code : "unknown", timedOut };
     }
   };
 
@@ -952,7 +1063,23 @@
   let mBookingId = "";
   let mPrefetchedId = "";
   let mPrefetchYear = "";
+  let mSubmissionDocId = "";
+  let mHadSubmitTimeout = false;
+  let mLastQrKey = "";
   let isSubmitting = false;
+
+  function makeSubmissionDocId() {
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    const buf = new Uint8Array(20);
+    crypto.getRandomValues(buf);
+    let out = "";
+    for (let i = 0; i < buf.length; i++) out += chars[buf[i] % chars.length];
+    return out;
+  }
+
+  window.addEventListener("beforeunload", function(e) {
+    if (isSubmitting) { e.preventDefault(); e.returnValue = ""; }
+  });
 
   let mSelectedFile = null;
   let mCompressedDataUrl = "";
@@ -1067,22 +1194,23 @@
   };
 
   function generateBookingId(year) {
-    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-    const len = 7;
+    const key = "movieBookingDraft_" + year;
+    try {
+      const saved = sessionStorage.getItem(key);
+      if (saved && new RegExp("^" + year + "[A-Z]{4}$").test(saved)) return saved;
+    } catch (e) {}
+
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const buf = new Uint8Array(1);
     let rand = "";
-    if (window.crypto && window.crypto.getRandomValues) {
-      const limit = 256 - (256 % chars.length);
-      const buf = new Uint8Array(16);
-      while (rand.length < len) {
-        crypto.getRandomValues(buf);
-        for (let i = 0; i < buf.length && rand.length < len; i++) {
-          if (buf[i] < limit) rand += chars.charAt(buf[i] % chars.length);
-        }
-      }
-    } else {
-      for (let i = 0; i < len; i++) rand += chars.charAt(Math.floor(Math.random() * chars.length));
+    while (rand.length < 4) {
+      crypto.getRandomValues(buf);
+      if (buf[0] < 234) rand += letters[buf[0] % 26];
     }
-    return `${year}${rand}`;
+
+    const id = year + rand;
+    try { sessionStorage.setItem(key, id); } catch (e) {}
+    return id;
   }
 
   document.getElementById("mgradYear").addEventListener("change", function() {
@@ -1114,27 +1242,29 @@
     const url = SHEET_URLS[year];
     if (!url) return;
     const body = JSON.stringify(payload);
-    fetch(url, {
-      method: "POST",
-      mode: "no-cors",
-      keepalive: body.length < 60000,
-      headers: { "Content-Type": "text/plain" },
-      body
-    }).catch(() => {
-      if (attempt < 3) {
-        const delay = attempt * 1000 + Math.floor(Math.random() * 1200);
-        setTimeout(() => sendToGoogleSheet(year, payload, attempt + 1), delay);
-      }
-    });
+    const delay = attempt === 1
+      ? 200 + Math.floor(Math.random() * 2200)
+      : attempt * 1500 + Math.floor(Math.random() * 1800);
+    setTimeout(() => {
+      fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        keepalive: body.length < 60000,
+        headers: { "Content-Type": "text/plain" },
+        body
+      }).catch(() => {
+        if (attempt < 3) sendToGoogleSheet(year, payload, attempt + 1);
+      });
+    }, delay);
   }
 
-  function makeInstantQR(dataString) {
+  function makeInstantQR(dataString, ecLevel = "M", cellSize = 4, margin = 2) {
     try {
       if (typeof qrcode !== "function") return "";
-      const qr = qrcode(0, "M");
+      const qr = qrcode(0, ecLevel);
       qr.addData(dataString);
       qr.make();
-      return qr.createDataURL(4, 2);
+      return qr.createDataURL(cellSize, margin);
     } catch (e) {
       return "";
     }
@@ -1142,40 +1272,13 @@
 
   function makePaymentQR(upiId, fixedAmount) {
     const amPart = fixedAmount > 0 ? `&am=${fixedAmount}` : "";
-    const data = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent("NITS Telugu Network")}${amPart}&cu=INR`;
+    const tnPart = mBookingId ? `&tn=${encodeURIComponent(mBookingId)}` : "";
+    const data = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent("NITS Telugu Network")}${amPart}&cu=INR${tnPart}`;
     return makeInstantQR(data);
   }
 
   function makeTicketQR(name, year, dept, mobile, bid) {
-    return makeInstantQR(JSON.stringify({ id: bid, name, year, dept, mobile, amount: mOpenAmount ? "" : String(mAmount) }));
-  }
-
-  function copyUpiId() {
-    const upi = document.getElementById("movieUpiId").textContent.trim();
-    const btn = document.getElementById("copyUpiBtn");
-    if (!upi) return;
-    const markCopied = () => {
-      btn.textContent = "Copied";
-      setTimeout(() => { btn.textContent = "Copy"; }, 1800);
-    };
-    const fallbackCopy = () => {
-      try {
-        const ta = document.createElement("textarea");
-        ta.value = upi;
-        ta.setAttribute("readonly", "");
-        ta.style.cssText = "position:fixed;opacity:0;pointer-events:none;left:-9999px;";
-        document.body.appendChild(ta);
-        ta.select();
-        const ok = document.execCommand("copy");
-        document.body.removeChild(ta);
-        if (ok) markCopied();
-      } catch (e) {}
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(upi).then(markCopied).catch(fallbackCopy);
-    } else {
-      fallbackCopy();
-    }
+    return makeInstantQR(String(bid || "").trim(), "L", 6, 1);
   }
 
   function preprocessImageForOCR(file) {
@@ -1183,7 +1286,7 @@
       const img = new Image();
       const url = URL.createObjectURL(file);
       img.onload = () => {
-        const MAX = 1400;
+        const MAX = 1000;
         let w = img.naturalWidth, h = img.naturalHeight;
         if (w > MAX || h > MAX) {
           const ratio = Math.min(MAX / w, MAX / h);
@@ -1298,6 +1401,16 @@
   }
 
   function setUploadUI(mode, pct, tooltip) {
+    const uploaded = mode === "done" || mode === "local";
+    document.getElementById("msubmitBtn").classList.toggle("ready", uploaded);
+    const zone = document.getElementById("mUploadZone");
+    const picked = mode !== "hidden" && !!mSelectedFile;
+    zone.classList.toggle("has-file", picked && mode !== "error");
+    zone.classList.toggle("has-error", mode === "error");
+    const title = document.getElementById("mUploadTitle");
+    if (picked) title.textContent = mSelectedFile.name;
+    else title.innerHTML = "<span>Tap to upload</span> payment screenshot";
+
     const wrap = document.getElementById("uploadProgressWrap");
     const fill = document.getElementById("uploadFill");
     const badge = document.getElementById("uploadStateBadge");
@@ -1308,6 +1421,7 @@
       fill.classList.remove("indeterminate");
       wrap.title = "";
       badge.title = "";
+      badge.innerHTML = "";
       return;
     }
 
@@ -1389,7 +1503,7 @@
       const xhr = new XMLHttpRequest();
       activeUploadXHR = xhr;
       xhr.open("POST", CLOUDINARY_URL, true);
-      xhr.timeout = 15000;
+      xhr.timeout = 20000;
 
       xhr.upload.onprogress = (ev) => {
         if (token !== uploadRunId) return;
@@ -1548,10 +1662,6 @@
 
     mSelectedFile = file;
     document.getElementById("mFileName").textContent = file.name;
-    const img = document.getElementById("mpreviewImg");
-    const r = new FileReader();
-    r.onload = ev => { img.src = ev.target.result; img.style.display = "block"; };
-    r.readAsDataURL(file);
 
     startScreenshotUpload(file);
     runOCROnFile(file, ocrRunId);
@@ -1606,6 +1716,7 @@
     const previewBtn = document.getElementById("msubmitBtn");
 
     if (!upiValid) {
+      mLastQrKey = "";
       instrEl.textContent = "Payment setup for your year is pending. Please check back shortly.";
       qrSection.style.display = "none";
       qrUnavail.querySelector("p").textContent = "Payment QR for your year will be shared by the admin shortly. Please contact the committee.";
@@ -1613,20 +1724,26 @@
       previewBtn.disabled = true;
       previewBtn.textContent = "Payment Unavailable";
     } else if (hasFixedAmt) {
+      const qrKey = cfg.upi + "|" + rawAmt + "|" + mBookingId;
+      if (qrKey !== mLastQrKey) {
+        mLastQrKey = qrKey;
+        document.getElementById("movieQRImg").src = makePaymentQR(cfg.upi, rawAmt);
+      }
       instrEl.innerHTML = 'Please scan the QR code to pay <strong style="color: var(--dark);">₹' + rawAmt + '</strong>.';
       qrLabelEl.textContent = "UPI QR Gate (Amount: ₹" + rawAmt + ")";
-      document.getElementById("movieUpiId").textContent = cfg.upi;
-      document.getElementById("movieQRImg").src = makePaymentQR(cfg.upi, rawAmt);
       qrSection.style.display = "block";
       qrUnavail.style.display = "none";
       previewBtn.disabled = false;
       previewBtn.textContent = "Preview Ticket →";
       setTicketAmountLabel(rawAmt, false);
     } else {
+      const qrKey = cfg.upi + "|0|" + mBookingId;
+      if (qrKey !== mLastQrKey) {
+        mLastQrKey = qrKey;
+        document.getElementById("movieQRImg").src = makePaymentQR(cfg.upi, 0);
+      }
       instrEl.textContent = "Scan the QR code and enter the amount in your UPI app.";
       qrLabelEl.textContent = "UPI QR Gate (Enter amount in UPI app)";
-      document.getElementById("movieUpiId").textContent = cfg.upi;
-      document.getElementById("movieQRImg").src = makePaymentQR(cfg.upi, 0);
       qrSection.style.display = "block";
       qrUnavail.style.display = "none";
       previewBtn.disabled = false;
@@ -1672,6 +1789,7 @@
     renderStep2Payment(year);
 
     markStep("mdot1", "mline1", "mdot2");
+    document.body.classList.remove("is-ticket-view");
     document.getElementById("mpStep1").style.display = "none";
     document.getElementById("mpStep2").style.display = "block";
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1726,6 +1844,7 @@
     document.getElementById("t-qr").src = makeTicketQR(name, yl, dept, "+91 " + mob, mBookingId);
 
     markStep("mdot2", "mline2", "mdot3");
+    document.body.classList.add("is-ticket-view");
     document.getElementById("mpStep2").style.display = "none";
     document.getElementById("mpStep3").style.display = "block";
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1738,7 +1857,8 @@
 
   function movieGoBackToStep1() {
     clearFlipTimers();
-    mBookingId = ""; mPrefetchedId = ""; mPrefetchYear = ""; mSelectedYear = "";
+    mBookingId = ""; mPrefetchedId = ""; mPrefetchYear = ""; mSelectedYear = ""; mSubmissionDocId = ""; mHadSubmitTimeout = false; mLastQrKey = "";
+    document.body.classList.remove("is-ticket-view");
     document.getElementById("mpStep3").style.display = "none";
     document.getElementById("mpStep2").style.display = "none";
     document.getElementById("mpStep1").style.display = "block";
@@ -1776,6 +1896,7 @@
 
     stage.classList.add("flip-out");
     setTimeout(() => {
+      document.body.classList.toggle("is-ticket-view", showTicket);
       msgBlock.style.display = showTicket ? "none" : "block";
       ticketBlock.style.display = showTicket ? "block" : "none";
       stage.classList.remove("flip-out");
@@ -1805,6 +1926,7 @@
     const fill = document.getElementById("flipCountdownFill");
     const txt = document.getElementById("flipCountdownText");
 
+    document.body.classList.remove("is-ticket-view");
     msgBlock.style.display = "block";
     ticketBlock.style.display = "none";
 
@@ -1899,8 +2021,11 @@
         screenshotUrl = mCompressedDataUrl || await compressToDataURL(mSelectedFile);
       }
 
+      if (!mSubmissionDocId) mSubmissionDocId = makeSubmissionDocId();
+
       updateLoadingText("Saving booking…");
       const saveResult = await window.saveToFirestore({
+        submissionDocId: mSubmissionDocId,
         bookingId: mBookingId,
         name,
         year: yl,
@@ -1912,9 +2037,19 @@
         timestamp: ts
       });
 
-      if (!saveResult) {
+      if (!saveResult || !saveResult.id) {
+        if (saveResult && saveResult.timedOut) {
+          mHadSubmitTimeout = true;
+          throw new Error("The server is busy and the request timed out. Please wait a few seconds and tap Confirm again.");
+        }
+        if (mHadSubmitTimeout && saveResult && saveResult.error === "permission-denied") {
+          throw new Error("Your previous submission may have already gone through while the server was busy. Please do NOT pay again — check with the committee using your Booking ID (" + mBookingId + ").");
+        }
         throw new Error("Could not save your booking. Please check your connection and try again — your booking has NOT been recorded yet.");
       }
+      mHadSubmitTimeout = false;
+
+      try { sessionStorage.removeItem("movieBookingDraft_" + year); } catch (e) {}
 
       if (activeUploadXHR) { try { activeUploadXHR.abort(); } catch (e) {} activeUploadXHR = null; }
       window.stopSettingsListeners?.();
@@ -2018,52 +2153,52 @@
     const amtTxt = mOpenAmount ? "As paid" : "₹" + mAmount;
 
     const clone = document.createElement("div");
-    clone.style.cssText = "position:fixed;left:-9999px;top:0;width:360px;background:#F1F5F9;padding:20px;font-family:'Inter',Arial,sans-serif;z-index:-1;pointer-events:none;box-sizing:border-box;";
+    clone.style.cssText = "position:fixed;left:-9999px;top:0;width:380px;background:#F1F5F9;padding:20px;font-family:'Inter',Arial,sans-serif;z-index:-1;pointer-events:none;box-sizing:border-box;";
 
     clone.innerHTML = `
-      <div style="background:#FFFFFF; border-radius:16px; border:1px solid #E2E8F0; overflow:hidden; width:100%; box-sizing:border-box; box-shadow: 0 10px 25px rgba(0,0,0,0.05);">
-        <div style="padding:20px 20px 16px; position:relative; box-sizing:border-box;">
-          <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:12px;">
+      <div style="background:#FFFFFF; border-radius:18px; overflow:hidden; width:100%; box-sizing:border-box; box-shadow:0 14px 34px -10px rgba(15,23,42,0.14);">
+        <div style="height:12px; width:100%; background:#E12D4B;"></div>
+        <div style="padding:20px 22px 18px; background:#FFFFFF; box-sizing:border-box;">
+          <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding-bottom:16px; border-bottom:1px solid #F1F5F9;">
             <div>
-              <div style="font-size:10px; font-weight:700; color:#0EA5E9; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px; font-family:'Plus Jakarta Sans',sans-serif;">NITS Telugu Network</div>
-              <div style="font-weight:800; font-size:20px; color:#1E293B; line-height:1.2; letter-spacing:-0.01em; font-family:'Plus Jakarta Sans',sans-serif;">Movie Pass</div>
+              <div style="font-size:11px; font-weight:700; color:#C22544; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px; font-family:'Plus Jakarta Sans',sans-serif;">NITS Telugu Network</div>
+              <div style="font-weight:800; font-size:22px; color:#1E242B; line-height:1.15; letter-spacing:-0.02em; font-family:'Plus Jakarta Sans',sans-serif;">Movie Pass</div>
             </div>
-            <div style="background:#D1FAE5; border:1px solid #A7F3D0; border-radius:4px; padding:4px 8px; font-size:10px; font-weight:700; color:#047857; letter-spacing:0.02em; text-transform:uppercase; font-family:'Plus Jakarta Sans',sans-serif; white-space:nowrap;">Submitted ✓</div>
+            <div style="background:#DCFCE7; border-radius:999px; padding:6px 14px; font-size:11px; font-weight:700; color:#15803D; letter-spacing:0.03em; text-transform:uppercase; font-family:'Plus Jakarta Sans',sans-serif; white-space:nowrap; margin-top:2px;">Submitted</div>
           </div>
-          <div style="display:flex; gap:12px; padding-top:14px; border-top:1px dashed #E2E8F0; box-sizing:border-box;">
-            <div style="flex:1;"><div style="font-size:9px; font-weight:600; color:#64748B; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px; font-family:'Plus Jakarta Sans',sans-serif;">Type</div><div style="font-size:12px; font-weight:600; color:#1E293B;">Telugu Film</div></div>
-            <div style="flex:1;"><div style="font-size:9px; font-weight:600; color:#64748B; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px; font-family:'Plus Jakarta Sans',sans-serif;">Venue</div><div style="font-size:12px; font-weight:600; color:#1E293B; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Gold Cinema</div></div>
-            <div style="flex:1;"><div style="font-size:9px; font-weight:600; color:#64748B; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px; font-family:'Plus Jakarta Sans',sans-serif;">Amount</div><div style="font-size:12px; font-weight:600; color:#1E293B;">${escHtml(amtTxt)}</div></div>
-          </div>
-        </div>
-
-        <div style="height:14px; position:relative; display:flex; align-items:center; background:transparent;">
-          <div style="width:14px; height:14px; border-radius:50%; background:#F1F5F9; position:absolute; left:-7px; z-index:5; border:1px solid #E2E8F0;"></div>
-          <div style="width:14px; height:14px; border-radius:50%; background:#F1F5F9; position:absolute; right:-7px; z-index:5; border:1px solid #E2E8F0;"></div>
-          <div style="flex:1; margin:0 10px; height:1px; background-image:radial-gradient(circle, #CBD5E1 1px, transparent 1.5px); background-size:5px 1px; background-repeat:repeat-x;"></div>
-        </div>
-
-        <div style="padding:16px 20px; display:flex; align-items:center; gap:20px; background:#F8FAFC; box-sizing:border-box;">
-          <div style="background:#FFF; border-radius:12px; padding:6px; display:inline-block; border:1px solid #E2E8F0; flex-shrink:0;">
-            <img id="dl-qr-img" src="${qrSrc}" style="display:block; width:100px; height:100px; border-radius:4px; image-rendering:pixelated;"/>
-          </div>
-          <div style="flex:1; min-width:0;">
-            <div style="font-size:10px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px; font-family:'Plus Jakarta Sans',sans-serif;">Booking ID</div>
-            <div style="font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:22px; color:#0F172A; letter-spacing:0.01em; line-height:1.1; word-break:break-all;">${escHtml(bid)}</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:10px; padding-top:16px; box-sizing:border-box;">
+            <div><div style="font-size:10px; font-weight:500; color:#6B7280; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:3px;">Type</div><div style="font-size:14px; font-weight:700; color:#1E242B;">Telugu Film</div></div>
+            <div><div style="font-size:10px; font-weight:500; color:#6B7280; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:3px;">Venue</div><div style="font-size:14px; font-weight:700; color:#1E242B;">Gold Cinema</div></div>
+            <div style="text-align:right;"><div style="font-size:10px; font-weight:500; color:#6B7280; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:3px;">Amount</div><div style="font-size:14px; font-weight:700; color:#1E242B;">${escHtml(amtTxt)}</div></div>
           </div>
         </div>
 
-        <div style="padding:18px 20px; background:#FFFFFF; border-top:1px solid #E2E8F0; box-sizing:border-box;">
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px 16px;">
-            <div><div style="font-size:9px; font-weight:600; color:#64748B; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px; font-family:'Plus Jakarta Sans',sans-serif;">Name</div><div style="font-size:13px; font-weight:600; color:#1E293B; word-break:break-word;">${escHtml(name)}</div></div>
-            <div><div style="font-size:9px; font-weight:600; color:#64748B; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px; font-family:'Plus Jakarta Sans',sans-serif;">Mobile</div><div style="font-size:13px; font-weight:600; color:#1E293B;">${escHtml(mobile)}</div></div>
-            <div><div style="font-size:9px; font-weight:600; color:#64748B; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px; font-family:'Plus Jakarta Sans',sans-serif;">Year</div><div style="font-size:13px; font-weight:600; color:#1E293B;">${escHtml(year)}</div></div>
-            <div><div style="font-size:9px; font-weight:600; color:#64748B; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px; font-family:'Plus Jakarta Sans',sans-serif;">Branch</div><div style="font-size:13px; font-weight:600; color:#1E293B;">${escHtml(dept)}</div></div>
+        <div style="height:22px; position:relative; display:flex; align-items:center; background:#FFFFFF;">
+          <div style="width:22px; height:22px; border-radius:50%; background:#F1F5F9; position:absolute; left:-11px; z-index:5;"></div>
+          <div style="width:22px; height:22px; border-radius:50%; background:#F1F5F9; position:absolute; right:-11px; z-index:5;"></div>
+          <div style="flex:1; margin:0 16px; border-top:1.5px dashed #E5E7EB; height:0;"></div>
+        </div>
+
+        <div style="padding:16px 22px 18px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:#FFFFFF; box-sizing:border-box;">
+          <div style="background:#FFFFFF; margin-bottom:10px;">
+            <img id="dl-qr-img" src="${qrSrc}" style="display:block; width:104px; height:104px; image-rendering:pixelated;"/>
+          </div>
+          <div style="font-size:10px; font-weight:500; color:#6B7280; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:2px;">Booking ID</div>
+          <div style="font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:23px; color:#1E242B; letter-spacing:0.04em; line-height:1.15; word-break:break-all;">${escHtml(bid)}</div>
+        </div>
+
+        <div style="padding:0 22px 16px; background:#FFFFFF; box-sizing:border-box;">
+          <div style="height:1px; background:#F1F5F9; margin-bottom:16px;"></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+            <div><div style="font-size:10px; font-weight:500; color:#6B7280; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:3px;">Name</div><div style="font-size:14px; font-weight:700; color:#1E242B; word-break:break-word;">${escHtml(name)}</div></div>
+            <div><div style="font-size:10px; font-weight:500; color:#6B7280; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:3px;">Mobile</div><div style="font-size:14px; font-weight:700; color:#1E242B;">${escHtml(mobile)}</div></div>
+            <div><div style="font-size:10px; font-weight:500; color:#6B7280; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:3px;">Year</div><div style="font-size:14px; font-weight:700; color:#1E242B;">${escHtml(year)}</div></div>
+            <div><div style="font-size:10px; font-weight:500; color:#6B7280; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:3px;">Branch</div><div style="font-size:14px; font-weight:700; color:#1E242B;">${escHtml(dept)}</div></div>
           </div>
         </div>
 
-        <div style="margin:0 16px 16px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:10px; text-align:center; box-sizing:border-box;">
-          <p style="font-size:10px; color:#64748B; font-weight:400; line-height:1.4; margin:0;">Present your Booking ID to the distributor to collect the physical ticket a day before the event. System-generated ticket is not the original ticket.</p>
+        <div style="margin:4px 22px 22px; background:#F3F4F6; border-radius:10px; padding:13px 16px; text-align:center; box-sizing:border-box;">
+          <p style="font-size:11px; color:#4B5563; font-weight:400; line-height:1.45; margin:0;">Present your Booking ID to the distributor to collect the physical ticket a day before the event. System-generated ticket is not the original ticket.</p>
         </div>
       </div>
     `;
@@ -2071,6 +2206,9 @@
     document.body.appendChild(clone);
 
     try {
+      if (document.fonts && document.fonts.ready) {
+        await Promise.race([document.fonts.ready, wait(1200)]).catch(() => {});
+      }
       const qrImg = clone.querySelector("#dl-qr-img");
       if (qrImg && typeof qrImg.decode === "function") {
         await qrImg.decode().catch(() => {});
@@ -2080,16 +2218,25 @@
         useCORS: true,
         scale: 3,
         backgroundColor: "#F1F5F9",
-        windowWidth: 360,
+        windowWidth: 380,
         windowHeight: clone.offsetHeight
       });
 
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
       const link = document.createElement("a");
       link.download = `MoviePass-${bid}.png`;
-      link.href = canvas.toDataURL("image/png");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      if (blob) {
+        const objUrl = URL.createObjectURL(blob);
+        link.href = objUrl;
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(() => { link.remove(); URL.revokeObjectURL(objUrl); }, 200);
+      } else {
+        link.href = canvas.toDataURL("image/png");
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
     } catch (e) {
       alert("Download failed. Please take a screenshot of the pass directly.");
     } finally {
